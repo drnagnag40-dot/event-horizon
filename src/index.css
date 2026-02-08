@@ -116,6 +116,24 @@
     overflow-x: hidden;
   }
 
+  /* Smooth theme transitions */
+  body,
+  body *,
+  body *::before,
+  body *::after {
+    transition: background-color 0.4s ease, color 0.3s ease, border-color 0.35s ease, box-shadow 0.4s ease, fill 0.3s ease, stroke 0.3s ease;
+  }
+
+  /* Exclude elements where transitions cause jank */
+  canvas,
+  video,
+  [data-no-theme-transition],
+  .shimmer,
+  .animate-spin-slow,
+  [class*="animate-"] {
+    transition: none !important;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Syne', sans-serif;
   }
