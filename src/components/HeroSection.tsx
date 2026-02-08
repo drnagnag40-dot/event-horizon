@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import { Search, ArrowDown } from 'lucide-react';
+import { Search, ArrowDown, Map } from 'lucide-react';
 import GlobeScene from './GlobeScene';
 
-export default function HeroSection({ onSearchClick }: { onSearchClick: () => void }) {
+export default function HeroSection({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background gradient layers */}
@@ -34,7 +34,7 @@ export default function HeroSection({ onSearchClick }: { onSearchClick: () => vo
           </motion.p>
 
           <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-extrabold leading-[0.9] mb-8">
-            <span className="gradient-text">Dental</span>
+            <span className="gradient-text">Smile</span>
             <br />
             <span className="text-foreground">Events</span>
             <br />
@@ -64,7 +64,11 @@ export default function HeroSection({ onSearchClick }: { onSearchClick: () => vo
               <span className="relative z-10">Explore Events</span>
             </button>
 
-            <button className="glass px-8 py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-base">
+            <button
+              onClick={onMapClick}
+              className="glass px-8 py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-base flex items-center gap-3"
+            >
+              <Map className="w-5 h-5" />
               View Globe
             </button>
           </motion.div>
