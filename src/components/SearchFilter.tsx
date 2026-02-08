@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, Sparkles } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS } from '@/data/events';
+import { getEventThumbnail } from '@/data/eventThumbnails';
 
 const ALL_CATEGORIES: EventCategory[] = [
   'Orthodontics', 'Implants', 'Cosmetic', 'Endodontics',
@@ -136,10 +137,13 @@ export default function SearchFilter({ events, onFilter, isOpen, onClose }: Sear
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
                     >
-                      <div
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ background: CATEGORY_COLORS[event.category] }}
-                      />
+                      <div className="w-12 h-8 rounded-md overflow-hidden shrink-0 relative">
+                        <img
+                          src={getEventThumbnail(event.id)}
+                          alt={event.title}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">{event.title}</p>
                         <p className="text-xs text-muted-foreground">{event.city} · {new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>

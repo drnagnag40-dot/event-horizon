@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { MapPin, Calendar, Users, Heart, ExternalLink } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { getEventThumbnail } from '@/data/eventThumbnails';
 
 function HolographicCard({ event, index, onClick }: { event: DentalEvent; index: number; onClick: () => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -62,18 +63,16 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
             </button>
           </div>
 
-          {/* Event image area */}
-          <div
-            className="h-40 rounded-xl mb-4 relative overflow-hidden"
-            style={{
-              background: `linear-gradient(135deg, ${categoryColor}30, ${categoryColor}10)`,
-            }}
-          >
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-5xl opacity-30">🦷</span>
-            </div>
+          {/* Netflix-style thumbnail */}
+          <div className="h-40 rounded-xl mb-4 relative overflow-hidden group/thumb">
+            <img
+              src={getEventThumbnail(event.id)}
+              alt={event.title}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
             {event.isFeatured && (
-              <span className="absolute top-3 left-3 text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-glow-gold/20 text-glow-gold border border-glow-gold/30">
+              <span className="absolute top-3 left-3 text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-glow-gold/20 text-glow-gold border border-glow-gold/30 backdrop-blur-sm">
                 Featured
               </span>
             )}
@@ -147,6 +146,15 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
         </div>
 
         <div className="relative p-6">
+          {/* Netflix-style thumbnail */}
+          <div className="h-36 -mx-6 -mt-6 mb-4 relative overflow-hidden group/thumb">
+            <img
+              src={getEventThumbnail(event.id)}
+              alt={event.title}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <span
               className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full"
@@ -230,6 +238,15 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
         </div>
 
         <div className="relative p-6">
+          {/* Netflix-style thumbnail */}
+          <div className="h-36 -mx-6 -mt-6 mb-4 relative overflow-hidden group/thumb">
+            <img
+              src={getEventThumbnail(event.id)}
+              alt={event.title}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-transparent" />
+          </div>
           <span
             className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full mb-4 inline-block"
             style={{ background: `${categoryColor}20`, color: categoryColor }}
