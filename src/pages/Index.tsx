@@ -12,6 +12,7 @@ const TimelineCalendar = lazy(() => import('@/components/TimelineCalendar'));
 const SearchFilter = lazy(() => import('@/components/SearchFilter'));
 const MapView = lazy(() => import('@/components/MapView'));
 const EventDetailModal = lazy(() => import('@/components/EventDetailModal'));
+const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -103,19 +104,9 @@ const Index = () => {
             </AnimatePresence>
           </Suspense>
 
-          <motion.footer
-            className="py-12 sm:py-16 px-6 border-t border-border"
-            variants={sectionVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          >
-            <div className="max-w-7xl mx-auto text-center">
-              <p className="text-sm text-muted-foreground">
-                © 2026 Smile Events. The future of dental event discovery.
-              </p>
-            </div>
-          </motion.footer>
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <CinematicFooter />
+            </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

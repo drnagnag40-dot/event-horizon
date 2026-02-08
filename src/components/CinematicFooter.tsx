@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Send, Instagram, Twitter, Linkedin, Youtube, ArrowUpRight, Sparkles } from 'lucide-react';
+import footerMap from '@/assets/footer-worldmap.jpg';
+
+const SOCIAL_LINKS = [
+  { icon: Instagram, label: 'Instagram', href: '#' },
+  { icon: Twitter, label: 'X / Twitter', href: '#' },
+  { icon: Linkedin, label: 'LinkedIn', href: '#' },
+  { icon: Youtube, label: 'YouTube', href: '#' },
+];
+
+const FOOTER_LINKS = {
+  Discover: ['Upcoming Events', 'Featured Speakers', 'Categories', 'Timeline'],
+  Company: ['About Us', 'Careers', 'Press', 'Contact'],
+  Resources: ['Blog', 'Newsletter', 'Help Center', 'Privacy Policy'],
+};
+
+export default function CinematicFooter() {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      setSubscribed(true);
+      setEmail('');
+      setTimeout(() => setSubscribed(false), 4000);
+    }
+  };
+
+  return (
+    <footer className="relative overflow-hidden border-t border-border">
+      {/* World map background */}
+      <div className="absolute inset-0 pointer-events-none">
+        <img
+          src={footerMap}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-[0.15]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+      </div>
+
+      {/* Glow orbs */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/5 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-glow-accent/5 blur-[100px] pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
+        {/* Newsletter CTA */}
+        <motion.div
+          className="py-16 sm:py-24 text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs text-muted-foreground mb-6 tracking-widest uppercase">
+            <Sparkles className="w-3 h-3 text-primary" />
+            Stay Connected
+          </div>
+          <h3 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold gradient-text mb-4">
+            Never Miss an Event
+          </h3>
+          <p className="text-muted-foreground text-sm sm:text-base max-w-md mx-auto mb-8">
+            Get curated event recommendations, early-bird access, and exclusive speaker announcements delivered weekly.
+          </p>
+
+          <form onSubmit={handleSubmit} className="flex items-center max-w-md mx-auto">
+            <div className="relative flex-1 group">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="w-full px-5 py-3.5 rounded-l-full bg-card border border-border border-r-0 text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors"
+                required
+              />
+              <div className="absolute inset-0 rounded-l-full opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none"
+                style={{ boxShadow: '0 0 30px hsl(var(--primary) / 0.15)' }}
+              />
+            </div>
+            <motion.button
+              type="submit"
+              className="btn-magnetic px-6 py-3.5 rounded-r-full text-primary-foreground text-sm font-medium flex items-center gap-2 shrink-0"
+              whileTap={{ scale: 0.95 }}
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                {subscribed ? 'Subscribed ✓' : (
+                  <>Subscribe <Send className="w-3.5 h-3.5" /></>
+                )}
+              </span>
+            </motion.button>
+          </form>
+        </motion.div>
+
+        {/* Link columns + Social */}
+        <motion.div
+          className="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-12 pb-12 border-t border-border/50 pt-12"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          {Object.entries(FOOTER_LINKS).map(([section, links]) => (
+            <div key={section}>
+              <h4 className="font-display text-xs font-bold tracking-[0.2em] uppercase text-foreground mb-4">
+                {section}
+              </h4>
+              <ul className="space-y-2.5">
+                {links.map((link) => (
+                  <li key={link}>
+                    <a
+                      href="#"
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300 flex items-center gap-1 group/link"
+                    >
+                      {link}
+                      <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all duration-300" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          {/* Social links column */}
+          <div>
+            <h4 className="font-display text-xs font-bold tracking-[0.2em] uppercase text-foreground mb-4">
+              Follow Us
+            </h4>
+            <div className="flex flex-wrap gap-3">
+              {SOCIAL_LINKS.map(({ icon: Icon, label, href }) => (
+                <motion.a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  className="w-10 h-10 rounded-full glass flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all duration-300"
+                  whileHover={{ scale: 1.15, y: -2 }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <Icon className="w-4 h-4" />
+                </motion.a>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground mt-4 leading-relaxed">
+              Join 50,000+ dental professionals worldwide.
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Bottom bar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-8 border-t border-border/30">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <span className="font-display text-sm font-bold text-foreground">
+              Smile Events
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground text-center">
+            © 2026 Smile Events. The future of dental event discovery.
+          </p>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <a href="#" className="hover:text-foreground transition-colors">Terms</a>
+            <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
+            <a href="#" className="hover:text-foreground transition-colors">Cookies</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
