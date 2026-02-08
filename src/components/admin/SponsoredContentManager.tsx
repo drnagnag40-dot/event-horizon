@@ -168,7 +168,7 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
                     <span className="text-xs font-mono text-muted-foreground">{getClickCount(ad.slotId)}</span>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell text-center">
-                    <span className="text-xs font-mono text-muted-foreground">{ad.displayDuration ?? 8}s · {ad.transition ?? 'fade'}</span>
+                    <span className="text-xs font-mono text-muted-foreground">{ad.displayDuration ?? 8}s · {ad.transition ?? 'fade'} · {ad.transitionSpeed ?? 'normal'}</span>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">

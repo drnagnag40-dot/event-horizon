@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { SponsoredAd, AdTransition } from '@/data/sponsoredAds';
+import { SponsoredAd, AdTransition, AD_TRANSITION_SPEED_OPTIONS } from '@/data/sponsoredAds';
 import AdBanner from './AdBanner';
 
 const TRANSITION_VARIANTS: Record<AdTransition, { initial: Record<string, number>; animate: Record<string, number>; exit: Record<string, number> }> = {
@@ -33,6 +33,7 @@ export default function RotatingAdSlot({ ads, fallbackImage }: Props) {
   const duration = (currentAd?.displayDuration ?? 8) * 1000;
   const effect = currentAd?.transition ?? 'fade';
   const variants = TRANSITION_VARIANTS[effect];
+  const speed = AD_TRANSITION_SPEED_OPTIONS.find((s) => s.value === (currentAd?.transitionSpeed ?? 'normal'))?.seconds ?? 0.45;
 
   const advance = useCallback(() => {
     if (ads.length <= 1) return;
@@ -55,7 +56,7 @@ export default function RotatingAdSlot({ ads, fallbackImage }: Props) {
           initial={variants.initial}
           animate={variants.animate}
           exit={variants.exit}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: speed, ease: [0.22, 1, 0.36, 1] }}
         >
           <AdBanner
             slotId={currentAd.slotId}
