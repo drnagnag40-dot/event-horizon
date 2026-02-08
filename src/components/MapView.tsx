@@ -1,11 +1,30 @@
 import { useRef, useMemo, useState, useCallback } from 'react';
-import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber';
-import { Sphere, OrbitControls, Html } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Sphere, OrbitControls, Html, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import { TextureLoader } from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MapPin, Calendar, Users, ExternalLink, ArrowLeft } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { getEventThumbnail } from '@/data/eventThumbnails';
+
+function useSunPosition() {
+  return useMemo(() => {
+    const now = new Date();
+    const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
+    const sunLng = (12 - utcHours) * 15;
+    const dayOfYear = Math.floor(
+      (now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000
+    );
+    const sunLat = 23.44 * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
+    const phi = (90 - sunLat) * (Math.PI / 180);
+    const theta = (sunLng + 180) * (Math.PI / 180);
+    const r = 15;
+    const x = -(r * Math.sin(phi) * Math.cos(theta));
+    const y = r * Math.cos(phi);
+    const z = r * Math.sin(phi) * Math.sin(theta);
+    return [x, y, z] as [number, number, number];
+  }, []);
+}
 
 interface MarkerData {
   position: [number, number, number];
@@ -22,10 +41,10 @@ function latLngToVector3(lat: number, lng: number, radius: number): [number, num
   return [x, y, z];
 }
 
-function MapGlobe({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void }) {
+function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
-  const earthTexture = useLoader(TextureLoader, '/earth-texture.jpg');
+  const earthTexture = useTexture('/earth-texture.jpg');
 
   useFrame(({ clock }) => {
     if (meshRef.current) {
@@ -38,32 +57,33 @@ function MapGlobe({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, scree
 
   return (
     <group>
-      {/* Earth with real texture */}
       <Sphere ref={meshRef} args={[2.5, 64, 64]}>
         <meshStandardMaterial
           map={earthTexture}
           transparent
           opacity={0.9}
-          emissive="#1a1a4e"
+          emissive="#0a0a2e"
           emissiveIntensity={0.15}
+          roughness={0.8}
+          metalness={0.1}
         />
       </Sphere>
-      {/* Atmosphere glow */}
       <Sphere ref={glowRef} args={[2.56, 64, 64]}>
         <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
       </Sphere>
       <Sphere args={[2.85, 32, 32]}>
         <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
       </Sphere>
-      <MapMarkers onMarkerClick={onMarkerClick} />
+      <MapMarkers onMarkerClick={onMarkerClick} sunPosition={sunPosition} />
       <ConnectionLines />
     </group>
   );
 }
 
-function MapMarkers({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void }) {
+function MapMarkers({ onMarkerClick, sunPosition }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }) {
   const groupRef = useRef<THREE.Group>(null);
   const { camera, gl } = useThree();
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
 
   const markers: MarkerData[] = useMemo(() => {
     return MOCK_EVENTS.map((event) => ({
@@ -81,7 +101,6 @@ function MapMarkers({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, scr
 
   const handleClick = useCallback((marker: MarkerData) => {
     const vec = new THREE.Vector3(...marker.position);
-    // Apply group rotation
     if (groupRef.current) {
       vec.applyMatrix4(groupRef.current.matrixWorld);
     }
@@ -95,16 +114,18 @@ function MapMarkers({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, scr
   return (
     <group ref={groupRef}>
       {markers.map((m, i) => (
-        <InteractiveMarker key={m.event.id} marker={m} index={i} onClick={() => handleClick(m)} />
+        <InteractiveMarker key={m.event.id} marker={m} index={i} onClick={() => handleClick(m)} sunDir={sunDir} />
       ))}
     </group>
   );
 }
 
-function InteractiveMarker({ marker, index, onClick }: { marker: MarkerData; index: number; onClick: () => void }) {
+function InteractiveMarker({ marker, index, onClick, sunDir }: { marker: MarkerData; index: number; onClick: () => void; sunDir: THREE.Vector3 }) {
   const [hovered, setHovered] = useState(false);
   const ringRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const [litAmount, setLitAmount] = useState(0.5);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -128,16 +149,21 @@ function InteractiveMarker({ marker, index, onClick }: { marker: MarkerData; ind
         );
       }
     }
+    // Day/night calculation
+    if (groupRef.current) {
+      const worldPos = new THREE.Vector3();
+      groupRef.current.getWorldPosition(worldPos);
+      const dir = worldPos.clone().normalize();
+      const dot = dir.dot(sunDir);
+      setLitAmount(THREE.MathUtils.clamp(dot * 0.7 + 0.5, 0.08, 1));
+    }
   });
 
   return (
-    <group position={marker.position}>
-      {/* Region glow spotlight */}
+    <group ref={groupRef} position={marker.position}>
       <Sphere ref={glowRef} args={[0.5, 24, 24]} scale={0.3}>
         <meshBasicMaterial color={marker.color} transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
       </Sphere>
-
-      {/* Core dot */}
       <Sphere
         args={[hovered ? 0.07 : 0.05, 16, 16]}
         onClick={(e) => { e.stopPropagation(); onClick(); }}
@@ -146,23 +172,51 @@ function InteractiveMarker({ marker, index, onClick }: { marker: MarkerData; ind
       >
         <meshBasicMaterial color={marker.color} />
       </Sphere>
-
-      {/* Pulsing ring */}
       <Sphere ref={ringRef} args={[0.12, 16, 16]}>
         <meshBasicMaterial color={marker.color} transparent opacity={0.2} />
       </Sphere>
-
-      {/* Outer radar ring */}
       <Sphere args={[0.18, 16, 16]}>
         <meshBasicMaterial color={marker.color} transparent opacity={0.05} />
       </Sphere>
 
-      {/* Label on hover */}
+      {/* City label — always visible, brightness based on sun */}
+      <Html
+        position={[0, 0.2, 0]}
+        center
+        distanceFactor={8}
+        style={{ pointerEvents: 'none', whiteSpace: 'nowrap', userSelect: 'none' }}
+      >
+        <div
+          style={{
+            fontFamily: "'Syne', sans-serif",
+            fontSize: '10px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: marker.color,
+            opacity: litAmount,
+            textShadow: litAmount > 0.5
+              ? `0 0 8px ${marker.color}80, 0 0 20px ${marker.color}40`
+              : 'none',
+            transition: 'opacity 0.5s ease, text-shadow 0.5s ease',
+          }}
+        >
+          {marker.event.city}
+        </div>
+      </Html>
+
+      {/* Hover tooltip with thumbnail */}
       {hovered && (
         <Html distanceFactor={8} center style={{ pointerEvents: 'none' }}>
-          <div className="glass px-3 py-1.5 rounded-lg text-center whitespace-nowrap" style={{ transform: 'translateY(-30px)' }}>
-            <p className="text-xs font-medium text-foreground">{marker.event.city}</p>
-            <p className="text-[10px] text-muted-foreground">{marker.event.title}</p>
+          <div className="glass rounded-xl overflow-hidden text-center whitespace-nowrap" style={{ transform: 'translateY(-55px)', width: 160 }}>
+            <div className="w-full h-16 relative">
+              <img src={getEventThumbnail(marker.event.id)} alt={marker.event.title} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            </div>
+            <div className="px-2.5 py-1.5">
+              <p className="text-[10px] font-bold text-foreground truncate">{marker.event.title}</p>
+              <p className="text-[9px] text-muted-foreground">{marker.event.city}, {marker.event.country}</p>
+            </div>
           </div>
         </Html>
       )}
@@ -175,9 +229,9 @@ function ConnectionLines() {
 
   const connections = useMemo(() => {
     const pairs = [
-      [MOCK_EVENTS[0], MOCK_EVENTS[3]], // Tokyo - SF
-      [MOCK_EVENTS[1], MOCK_EVENTS[2]], // Berlin - Dubai
-      [MOCK_EVENTS[3], MOCK_EVENTS[5]], // SF - São Paulo
+      [MOCK_EVENTS[0], MOCK_EVENTS[3]],
+      [MOCK_EVENTS[1], MOCK_EVENTS[2]],
+      [MOCK_EVENTS[3], MOCK_EVENTS[5]],
     ];
 
     return pairs.map(([a, b]) => {
@@ -238,7 +292,6 @@ function MapParticles() {
   );
 }
 
-/* ========= Event flyout card ========= */
 function EventFlyout({ event, screenPos, onClose }: { event: DentalEvent; screenPos: { x: number; y: number }; onClose: () => void }) {
   const categoryColor = CATEGORY_COLORS[event.category];
 
@@ -252,17 +305,19 @@ function EventFlyout({ event, screenPos, onClose }: { event: DentalEvent; screen
       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
     >
       <div className="glass-heavy rounded-2xl overflow-hidden border border-primary/20 shadow-[0_20px_60px_-10px] shadow-primary/30">
-        {/* Header gradient */}
-        <div className="h-24 relative" style={{ background: `linear-gradient(135deg, ${categoryColor}40, ${categoryColor}10)` }}>
+        {/* Thumbnail header */}
+        <div className="h-28 relative overflow-hidden">
+          <img src={getEventThumbnail(event.id)} alt={event.title} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 p-1.5 rounded-full bg-background/50 hover:bg-background/80 transition-colors"
+            className="absolute top-3 right-3 p-1.5 rounded-full bg-background/50 hover:bg-background/80 transition-colors backdrop-blur-sm"
           >
             <X className="w-3.5 h-3.5 text-foreground" />
           </button>
           <div className="absolute bottom-3 left-4">
             <span
-              className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full"
+              className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full backdrop-blur-sm"
               style={{ background: `${categoryColor}30`, color: categoryColor }}
             >
               {event.category}
@@ -310,6 +365,7 @@ function EventFlyout({ event, screenPos, onClose }: { event: DentalEvent; screen
 /* ========= Main Map View ========= */
 export default function MapView({ onClose }: { onClose: () => void }) {
   const [selectedEvent, setSelectedEvent] = useState<{ event: DentalEvent; pos: { x: number; y: number } } | null>(null);
+  const sunPosition = useSunPosition();
 
   const handleMarkerClick = useCallback((event: DentalEvent, screenPos: { x: number; y: number }) => {
     setSelectedEvent({ event, pos: screenPos });
@@ -323,7 +379,6 @@ export default function MapView({ onClose }: { onClose: () => void }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Background ambient */}
       <div
         className="absolute inset-0 opacity-40"
         style={{
@@ -331,17 +386,28 @@ export default function MapView({ onClose }: { onClose: () => void }) {
         }}
       />
 
-      {/* 3D Canvas */}
       <Canvas
         camera={{ position: [0, 0, 6], fov: 50 }}
         gl={{ antialias: true, alpha: true }}
         style={{ background: 'transparent' }}
       >
-        <ambientLight intensity={0.2} />
-        <pointLight position={[10, 10, 10]} intensity={0.5} color="#6366f1" />
-        <pointLight position={[-10, -5, -10]} intensity={0.3} color="#ec4899" />
-        <pointLight position={[0, -10, 5]} intensity={0.2} color="#22d3ee" />
-        <MapGlobe onMarkerClick={handleMarkerClick} />
+        {/* Dim ambient for night side */}
+        <ambientLight intensity={0.08} color="#1a1a4e" />
+
+        {/* Sun directional light based on real time */}
+        <directionalLight position={sunPosition} intensity={1.8} color="#fffaf0" />
+        <pointLight position={sunPosition} intensity={0.4} color="#ffd700" distance={30} decay={2} />
+
+        {/* Faint blue rim on night side */}
+        <pointLight
+          position={[-sunPosition[0] * 0.5, -sunPosition[1] * 0.5, -sunPosition[2] * 0.5]}
+          intensity={0.15}
+          color="#4facfe"
+          distance={20}
+          decay={2}
+        />
+
+        <MapGlobe onMarkerClick={handleMarkerClick} sunPosition={sunPosition} />
         <MapParticles />
         <OrbitControls
           enableZoom
