@@ -42,7 +42,7 @@ function TimelineCard({
       transition={{ delay: index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onClick={onClick}
+      onDoubleClick={(e) => { e.stopPropagation(); onClick(); }}
     >
       {/* Connector stem to the timeline track */}
       <div
@@ -142,7 +142,7 @@ function TimelineCard({
               style={{ color }}
               animate={{ x: hovered ? 2 : 0 }}
             >
-              Details <ArrowRight className="w-2.5 h-2.5" />
+              {hovered ? 'Double-click' : 'Details'} <ArrowRight className="w-2.5 h-2.5" />
             </motion.span>
           </div>
         </div>
