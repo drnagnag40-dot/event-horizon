@@ -1,0 +1,43 @@
+import { motion } from 'framer-motion';
+import { Globe, Sparkles, Calendar, ArrowRight } from 'lucide-react';
+
+export default function Navbar({ onSearchClick }: { onSearchClick: () => void }) {
+  return (
+    <motion.nav
+      className="fixed top-0 left-0 right-0 z-40 glass-heavy"
+      initial={{ y: -80 }}
+      animate={{ y: 0 }}
+      transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-primary" />
+          </div>
+          <span className="font-display font-bold text-lg text-foreground">DentVerse</span>
+        </div>
+
+        <div className="hidden sm:flex items-center gap-6">
+          <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Globe className="w-4 h-4" /> Explore
+          </button>
+          <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Calendar className="w-4 h-4" /> Calendar
+          </button>
+          <button
+            onClick={onSearchClick}
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2"
+          >
+            Search
+            <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">⌘K</kbd>
+          </button>
+          <button className="btn-magnetic text-primary-foreground px-5 py-2 rounded-full text-sm font-medium relative overflow-hidden flex items-center gap-1.5">
+            <span className="relative z-10 flex items-center gap-1.5">
+              Get Started <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
+        </div>
+      </div>
+    </motion.nav>
+  );
+}
