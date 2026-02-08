@@ -211,9 +211,9 @@ export default function EventDetailModal({
         exit={{ opacity: 0 }}
       />
 
-      {/* Modal panel */}
+      {/* Modal panel — full width on mobile, side panel on desktop */}
       <motion.div
-        className="relative w-full max-w-2xl h-full bg-card/95 backdrop-blur-xl border-l border-border overflow-hidden flex flex-col"
+        className="relative w-full sm:max-w-2xl h-full bg-card/95 backdrop-blur-xl sm:border-l border-border overflow-hidden flex flex-col"
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -223,7 +223,7 @@ export default function EventDetailModal({
         <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-hide">
           {/* Parallax hero */}
           <motion.div
-            className="relative h-64 overflow-hidden"
+            className="relative h-48 sm:h-64 overflow-hidden"
             style={{ scale: heroScale, opacity: heroOpacity, y: heroY }}
           >
             <div
@@ -286,7 +286,7 @@ export default function EventDetailModal({
           </motion.button>
 
           {/* Content */}
-          <div className="px-6 pb-8 -mt-8 relative z-10 space-y-6">
+          <div className="px-4 sm:px-6 pb-8 -mt-8 relative z-10 space-y-5 sm:space-y-6">
             {/* Title area */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -397,30 +397,30 @@ export default function EventDetailModal({
 
         {/* Sticky registration CTA */}
         <motion.div
-          className="flex-shrink-0 border-t border-border px-6 py-4 glass-heavy"
+          className="flex-shrink-0 border-t border-border px-4 sm:px-6 py-3 sm:py-4 glass-heavy"
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.5, type: 'spring', stiffness: 300, damping: 25 }}
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-display text-xl font-bold text-foreground">{event.price}</p>
-              <p className="text-xs text-muted-foreground">
-                {daysUntilDeadline > 0 ? `${daysUntilDeadline} days until deadline` : 'Registration closed'}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex-shrink-0">
+              <p className="font-display text-lg sm:text-xl font-bold text-foreground">{event.price}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">
+                {daysUntilDeadline > 0 ? `${daysUntilDeadline}d left` : 'Closed'}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setSaved(!saved)}
-                className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
+                className="p-2 sm:p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
               >
                 <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
               </button>
-              <button className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
+              <button className="hidden sm:flex p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
                 <Share2 className="w-4 h-4 text-muted-foreground" />
               </button>
               <motion.button
-                className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-primary-foreground"
+                className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold text-primary-foreground"
                 style={{
                   background: `linear-gradient(135deg, ${color}, ${color}cc)`,
                   boxShadow: `0 8px 30px ${color}40`,
@@ -428,8 +428,8 @@ export default function EventDetailModal({
                 whileHover={{ scale: 1.03, boxShadow: `0 12px 40px ${color}60` }}
                 whileTap={{ scale: 0.97 }}
               >
-                <Ticket className="w-4 h-4" />
-                Register Now
+                <Ticket className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
+                Register
               </motion.button>
             </div>
           </div>

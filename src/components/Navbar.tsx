@@ -1,7 +1,10 @@
-import { motion } from 'framer-motion';
-import { Globe, Sparkles, Calendar, ArrowRight, Map } from 'lucide-react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search } from 'lucide-react';
 
 export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <motion.nav
       className="fixed top-0 left-0 right-0 z-40 glass-heavy"
@@ -9,7 +12,7 @@ export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: (
       animate={{ y: 0 }}
       transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-primary" />
@@ -17,7 +20,8 @@ export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: (
           <span className="font-display font-bold text-lg text-foreground">Smile Events</span>
         </div>
 
-        <div className="hidden sm:flex items-center gap-6">
+        {/* Desktop nav */}
+        <div className="hidden md:flex items-center gap-6">
           <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Globe className="w-4 h-4" /> Explore
           </button>
@@ -43,7 +47,60 @@ export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: (
             </span>
           </button>
         </div>
+
+        {/* Mobile buttons */}
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            onClick={onSearchClick}
+            className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
+          >
+            <Search className="w-4 h-4 text-foreground" />
+          </button>
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
+          >
+            {menuOpen ? <X className="w-4 h-4 text-foreground" /> : <Menu className="w-4 h-4 text-foreground" />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="md:hidden border-t border-border glass-heavy"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+          >
+            <div className="px-4 py-4 space-y-1">
+              {[
+                { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => setMenuOpen(false) },
+                { icon: <Map className="w-4 h-4" />, label: 'Map', onClick: () => { onMapClick(); setMenuOpen(false); } },
+                { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => setMenuOpen(false) },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  onClick={item.onClick}
+                  className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
+                >
+                  {item.icon}
+                  {item.label}
+                </button>
+              ))}
+              <div className="pt-2">
+                <button className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5">
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    Get Started <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.nav>
   );
 }

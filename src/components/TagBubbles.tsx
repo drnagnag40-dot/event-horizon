@@ -42,17 +42,18 @@ const TAGS: { label: string; category: EventCategory }[] = [
   { label: 'Ceramics', category: 'Cosmetic' },
 ];
 
-const BUBBLE_PADDING = 60;
+const BUBBLE_PADDING = 30;
 
 function createBubbles(width: number): Bubble[] {
+  const isMobile = width < 500;
   return TAGS.map((tag, i) => {
-    const radius = 32 + tag.label.length * 3;
-    const cols = 4;
+    const radius = isMobile ? 26 + tag.label.length * 2 : 32 + tag.label.length * 3;
+    const cols = isMobile ? 3 : 4;
     const spacingX = (width - BUBBLE_PADDING * 2) / cols;
     const row = Math.floor(i / cols);
     const col = i % cols;
-    const x = BUBBLE_PADDING + col * spacingX + spacingX / 2 + (Math.random() - 0.5) * 30;
-    const y = 60 + row * 80 + (Math.random() - 0.5) * 20;
+    const x = BUBBLE_PADDING + col * spacingX + spacingX / 2 + (Math.random() - 0.5) * (isMobile ? 10 : 30);
+    const y = (isMobile ? 40 : 60) + row * (isMobile ? 55 : 80) + (Math.random() - 0.5) * 10;
 
     return {
       id: tag.label,
@@ -239,7 +240,7 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
 
         <div
           ref={containerRef}
-          className="relative w-full h-[320px] rounded-2xl glass overflow-hidden cursor-none"
+          className="relative w-full h-[240px] sm:h-[320px] rounded-2xl glass overflow-hidden cursor-none touch-pan-x"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >

@@ -33,7 +33,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             Discover · Connect · Transform
           </motion.p>
 
-          <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-extrabold leading-[0.9] mb-8">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-extrabold leading-[0.9] mb-6 sm:mb-8">
             <span className="gradient-text">Smile</span>
             <br />
             <span className="text-foreground">Events</span>
@@ -42,12 +42,12 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           </h1>
 
           <motion.p
-            className="text-lg sm:text-xl text-muted-foreground max-w-xl mx-auto mb-10 font-light"
+            className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-8 sm:mb-10 font-light px-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 1 }}
           >
-            The world's most immersive platform for dental professionals to discover conferences, workshops, and summits across the globe.
+            The world's most immersive platform for dental professionals to discover conferences, workshops, and summits.
           </motion.p>
 
           <motion.div
@@ -58,7 +58,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           >
             <button
               onClick={onSearchClick}
-              className="btn-magnetic text-primary-foreground px-8 py-4 rounded-full font-medium text-base flex items-center gap-3 relative overflow-hidden group"
+              className="btn-magnetic text-primary-foreground px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 sm:gap-3 relative overflow-hidden group w-full sm:w-auto justify-center"
             >
               <Search className="w-5 h-5 relative z-10" />
               <span className="relative z-10">Explore Events</span>
@@ -66,7 +66,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
 
             <button
               onClick={onMapClick}
-              className="glass px-8 py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-base flex items-center gap-3"
+              className="glass px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-sm sm:text-base flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center"
             >
               <Map className="w-5 h-5" />
               View Globe
@@ -76,7 +76,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
 
         {/* Stats */}
         <motion.div
-          className="mt-20 grid grid-cols-3 gap-8 max-w-md mx-auto"
+          className="mt-12 sm:mt-20 grid grid-cols-3 gap-4 sm:gap-8 max-w-md mx-auto"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 1 }}

@@ -270,21 +270,38 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
 export default function EventCards({ events, onEventClick }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void }) {
   return (
-    <section className="relative py-24 px-6">
+    <section className="relative py-16 sm:py-24 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-10 sm:mb-16"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
         >
-          <p className="text-sm tracking-[0.3em] uppercase text-muted-foreground mb-3">Curated Selection</p>
-          <h2 className="font-display text-4xl sm:text-5xl font-bold gradient-text">Upcoming Events</h2>
+          <p className="text-xs sm:text-sm tracking-[0.3em] uppercase text-muted-foreground mb-2 sm:mb-3">Curated Selection</p>
+          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold gradient-text">Upcoming Events</h2>
         </motion.div>
 
-        {/* Bento grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-auto">
+        {/* Mobile: horizontal swipe cards */}
+        <div className="md:hidden">
+          <div className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-4 -mx-4 px-4">
+            {events.map((event, i) => {
+              const handleClick = () => onEventClick?.(event);
+              return (
+                <div key={event.id} className="snap-center flex-shrink-0 w-[85vw] max-w-[340px]">
+                  {event.cardType === 'holographic' && <HolographicCard event={event} index={i} onClick={handleClick} />}
+                  {event.cardType === 'liquid' && <LiquidCard event={event} index={i} onClick={handleClick} />}
+                  {event.cardType === 'portal' && <PortalCard event={event} index={i} onClick={handleClick} />}
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-center text-xs text-muted-foreground mt-2">← Swipe to browse →</p>
+        </div>
+
+        {/* Desktop: Bento grid */}
+        <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-auto">
           {events.map((event, i) => {
             const isFeaturedLarge = event.isFeatured && i < 2;
             const handleClick = () => onEventClick?.(event);
