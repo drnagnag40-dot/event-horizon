@@ -195,6 +195,200 @@ function CityLights({ sunPosition }: { sunPosition: [number, number, number] }) 
   );
 }
 
+/** Shooting stars that streak across the night side */
+function ShootingStars({ sunPosition }: { sunPosition: [number, number, number] }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+
+  const COUNT = 6;
+  const stars = useMemo(() => {
+    return Array.from({ length: COUNT }, (_, i) => ({
+      speed: 0.8 + Math.random() * 1.2,
+      phase: (i / COUNT) * Math.PI * 2 + Math.random(),
+      tilt: (Math.random() - 0.5) * 1.2,
+      radius: 2.08 + Math.random() * 0.06,
+      length: 0.3 + Math.random() * 0.25,
+    }));
+  }, []);
+
+  // Create line objects imperatively to avoid SVG type collision
+  useMemo(() => {
+    if (!groupRef.current) return;
+    // cleanup handled by React unmount
+  }, []);
+
+  const linesRef = useRef<THREE.Line[]>([]);
+
+  // Create lines on mount
+  const initRef = useRef(false);
+  useFrame(({ clock }) => {
+    if (!groupRef.current) return;
+
+    // Lazy init lines
+    if (!initRef.current) {
+      initRef.current = true;
+      stars.forEach(() => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+        const mat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
+        const line = new THREE.Line(geo, mat);
+        linesRef.current.push(line);
+        groupRef.current!.add(line);
+      });
+    }
+
+    const t = clock.getElapsedTime();
+    stars.forEach((star, i) => {
+      const line = linesRef.current[i];
+      if (!line) return;
+
+      const cycle = (t * star.speed + star.phase) % (Math.PI * 2);
+      const theta = cycle;
+      const phi = Math.PI / 2 + star.tilt * Math.sin(t * 0.3 + i);
+
+      const r = star.radius;
+      const headX = -(r * Math.sin(phi) * Math.cos(theta));
+      const headY = r * Math.cos(phi);
+      const headZ = r * Math.sin(phi) * Math.sin(theta);
+      const head = new THREE.Vector3(headX, headY, headZ);
+
+      const dot = head.clone().normalize().dot(sunDir);
+      const nightFactor = THREE.MathUtils.clamp(-dot * 2, 0, 1);
+
+      const tailTheta = theta - star.length;
+      const tailX = -(r * Math.sin(phi) * Math.cos(tailTheta));
+      const tailY = r * Math.cos(phi);
+      const tailZ = r * Math.sin(phi) * Math.sin(tailTheta);
+
+      const positions = line.geometry.attributes.position as THREE.BufferAttribute;
+      positions.setXYZ(0, tailX, tailY, tailZ);
+      positions.setXYZ(1, headX, headY, headZ);
+      positions.needsUpdate = true;
+
+      const mat = line.material as THREE.LineBasicMaterial;
+      const fadeIn = Math.sin(cycle) * 0.5 + 0.5;
+      mat.opacity = nightFactor * fadeIn * 0.7;
+    });
+  });
+
+  return <group ref={groupRef} />;
+}
+
+/** Aurora borealis ribbons near the poles on the night side */
+function AuroraBorealis({ sunPosition }: { sunPosition: [number, number, number] }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+
+  const RIBBON_COUNT = 4;
+  const SEGMENTS = 40;
+
+  const ribbons = useMemo(() => {
+    return Array.from({ length: RIBBON_COUNT }, (_, i) => {
+      const isNorth = i < 2;
+      const baseLat = isNorth ? 65 + i * 5 : -(65 + (i - 2) * 5);
+      const color = isNorth
+        ? (i === 0 ? '#00ff88' : '#44ffaa')
+        : (i === 2 ? '#8844ff' : '#aa66ff');
+      return { baseLat, color, phase: i * 1.5 };
+    });
+  }, []);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (groupRef.current) {
+      groupRef.current.rotation.y = t * 0.1;
+    }
+
+    ribbons.forEach((ribbon, ri) => {
+      const mesh = meshRefs.current[ri];
+      if (!mesh) return;
+
+      const positions = mesh.geometry.attributes.position;
+      let anyVisible = false;
+
+      for (let j = 0; j <= SEGMENTS; j++) {
+        const lng = (j / SEGMENTS) * 360 - 180;
+        const wave = Math.sin(t * 0.8 + j * 0.3 + ribbon.phase) * 3;
+        const lat = ribbon.baseLat + wave;
+        const height = 2.06 + Math.sin(t * 1.2 + j * 0.5 + ribbon.phase) * 0.04;
+
+        const phi = (90 - lat) * (Math.PI / 180);
+        const theta = (lng + 180) * (Math.PI / 180);
+        const x = -(height * Math.sin(phi) * Math.cos(theta));
+        const y = height * Math.cos(phi);
+        const z = height * Math.sin(phi) * Math.sin(theta);
+
+        // Bottom vertex (on surface)
+        const bx = -(2.01 * Math.sin(phi) * Math.cos(theta));
+        const by = 2.01 * Math.cos(phi);
+        const bz = 2.01 * Math.sin(phi) * Math.sin(theta);
+
+        positions.setXYZ(j * 2, bx, by, bz);
+        positions.setXYZ(j * 2 + 1, x, y, z);
+      }
+      positions.needsUpdate = true;
+
+      // Check average night-side visibility
+      const sampleIdx = Math.floor(SEGMENTS / 2);
+      const sx = positions.getX(sampleIdx * 2);
+      const sy = positions.getY(sampleIdx * 2);
+      const sz = positions.getZ(sampleIdx * 2);
+      const sampleDir = new THREE.Vector3(sx, sy, sz).normalize();
+      const dot = sampleDir.dot(sunDir);
+      const nightFactor = THREE.MathUtils.clamp(-dot * 2, 0, 1);
+
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 0.6 + ribbon.phase);
+      mat.opacity = nightFactor * pulse * 0.15;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {ribbons.map((ribbon, ri) => {
+        const vertCount = (SEGMENTS + 1) * 2;
+        const indices: number[] = [];
+        for (let j = 0; j < SEGMENTS; j++) {
+          const a = j * 2;
+          const b = j * 2 + 1;
+          const c = (j + 1) * 2;
+          const d = (j + 1) * 2 + 1;
+          indices.push(a, b, c, b, d, c);
+        }
+        return (
+          <mesh
+            key={ri}
+            ref={(el) => { meshRefs.current[ri] = el as THREE.Mesh | null; }}
+          >
+            <bufferGeometry>
+              <bufferAttribute
+                attach="attributes-position"
+                count={vertCount}
+                array={new Float32Array(vertCount * 3)}
+                itemSize={3}
+              />
+              <bufferAttribute
+                attach="index"
+                count={indices.length}
+                array={new Uint16Array(indices)}
+                itemSize={1}
+              />
+            </bufferGeometry>
+            <meshBasicMaterial
+              color={ribbon.color}
+              transparent
+              opacity={0}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
 function Globe({ sunPosition }: { sunPosition: [number, number, number] }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
@@ -232,6 +426,8 @@ function Globe({ sunPosition }: { sunPosition: [number, number, number] }) {
       </Sphere>
 
       <CityLights sunPosition={sunPosition} />
+      <ShootingStars sunPosition={sunPosition} />
+      <AuroraBorealis sunPosition={sunPosition} />
       <EventMarkers sunPosition={sunPosition} />
     </group>
   );
