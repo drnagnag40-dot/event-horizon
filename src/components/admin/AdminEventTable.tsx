@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, Square, MinusSquare, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -20,11 +20,21 @@ interface AdminEventTableProps {
 
 type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city';
 
+const ALL_CATEGORIES: EventCategory[] = [
+  'Orthodontics', 'Implants', 'Cosmetic', 'Endodontics',
+  'Pediatric', 'Surgery', 'Radiology', 'General',
+];
+
+type StatusFilter = 'all' | 'open' | 'closed' | 'featured';
+
 const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete }: AdminEventTableProps) => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortAsc, setSortAsc] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [categoryFilter, setCategoryFilter] = useState<EventCategory | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [showFilters, setShowFilters] = useState(false);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -35,23 +45,41 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
     }
   };
 
-  const filtered = useMemo(() => events
-    .filter((e) =>
-      e.title.toLowerCase().includes(search.toLowerCase()) ||
-      e.city.toLowerCase().includes(search.toLowerCase()) ||
-      e.category.toLowerCase().includes(search.toLowerCase())
-    )
-    .sort((a, b) => {
-      let cmp = 0;
-      switch (sortKey) {
-        case 'title': cmp = a.title.localeCompare(b.title); break;
-        case 'date': cmp = new Date(a.date).getTime() - new Date(b.date).getTime(); break;
-        case 'attendees': cmp = a.attendees - b.attendees; break;
-        case 'category': cmp = a.category.localeCompare(b.category); break;
-        case 'city': cmp = a.city.localeCompare(b.city); break;
-      }
-      return sortAsc ? cmp : -cmp;
-    }), [events, search, sortKey, sortAsc]);
+  const filtered = useMemo(() => {
+    const now = new Date();
+    return events
+      .filter((e) => {
+        // Text search
+        const q = search.toLowerCase();
+        if (q && !(
+          e.title.toLowerCase().includes(q) ||
+          e.city.toLowerCase().includes(q) ||
+          e.category.toLowerCase().includes(q) ||
+          e.country.toLowerCase().includes(q)
+        )) return false;
+
+        // Category filter
+        if (categoryFilter && e.category !== categoryFilter) return false;
+
+        // Status filter
+        if (statusFilter === 'open' && new Date(e.registrationDeadline) < now) return false;
+        if (statusFilter === 'closed' && new Date(e.registrationDeadline) >= now) return false;
+        if (statusFilter === 'featured' && !e.isFeatured) return false;
+
+        return true;
+      })
+      .sort((a, b) => {
+        let cmp = 0;
+        switch (sortKey) {
+          case 'title': cmp = a.title.localeCompare(b.title); break;
+          case 'date': cmp = new Date(a.date).getTime() - new Date(b.date).getTime(); break;
+          case 'attendees': cmp = a.attendees - b.attendees; break;
+          case 'category': cmp = a.category.localeCompare(b.category); break;
+          case 'city': cmp = a.city.localeCompare(b.city); break;
+        }
+        return sortAsc ? cmp : -cmp;
+      });
+  }, [events, search, sortKey, sortAsc, categoryFilter, statusFilter]);
 
   const allFilteredIds = useMemo(() => filtered.map((e) => e.id), [filtered]);
   const allSelected = filtered.length > 0 && allFilteredIds.every((id) => selected.has(id));
@@ -90,20 +118,119 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
 
   const capacityPercent = (e: DentalEvent) => Math.round((e.attendees / e.maxAttendees) * 100);
 
+  const activeFilterCount = (categoryFilter ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0);
+
+  const clearFilters = () => {
+    setCategoryFilter(null);
+    setStatusFilter('all');
+    setSearch('');
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-display font-bold text-foreground">Events</h2>
-        <div className="relative w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Search events..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-9 text-sm bg-muted/30 border-border/50"
-          />
+      {/* Search & filter bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <h2 className="text-lg font-display font-bold text-foreground shrink-0">Events</h2>
+        <div className="flex items-center gap-2 flex-1 justify-end">
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search events..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 h-9 text-sm bg-muted/30 border-border/50"
+            />
+          </div>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors shrink-0 ${
+              showFilters || activeFilterCount > 0
+                ? 'border-primary/40 bg-primary/10 text-primary'
+                : 'border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30'
+            }`}
+          >
+            <Filter className="w-4 h-4" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="ml-0.5 w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] flex items-center justify-center font-bold">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Filter panel */}
+      <AnimatePresence>
+        {showFilters && (
+          <motion.div
+            className="rounded-xl border border-border/50 bg-card p-4 space-y-4"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-foreground">Filter by</span>
+              {activeFilterCount > 0 && (
+                <button onClick={clearFilters} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors">
+                  <X className="w-3 h-3" /> Clear all
+                </button>
+              )}
+            </div>
+
+            {/* Category chips */}
+            <div>
+              <span className="text-xs text-muted-foreground mb-2 block">Category</span>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setCategoryFilter(categoryFilter === cat ? null : cat)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                      categoryFilter === cat
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-border/40'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Status chips */}
+            <div>
+              <span className="text-xs text-muted-foreground mb-2 block">Status</span>
+              <div className="flex flex-wrap gap-1.5">
+                {([
+                  ['all', 'All'],
+                  ['open', 'Open'],
+                  ['closed', 'Closed'],
+                  ['featured', 'Featured'],
+                ] as [StatusFilter, string][]).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setStatusFilter(key)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                      statusFilter === key
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-border/40'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Result count */}
+            <div className="text-xs text-muted-foreground pt-1 border-t border-border/30">
+              Showing {filtered.length} of {events.length} events
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bulk action bar */}
       <AnimatePresence>
