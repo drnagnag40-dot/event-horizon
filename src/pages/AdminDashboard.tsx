@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, LayoutDashboard, Plus, Download, Upload } from 'lucide-react';
@@ -18,12 +18,22 @@ import ImportEventsModal from '@/components/admin/ImportEventsModal';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
-  const [events, setEvents] = useState<DentalEvent[]>(MOCK_EVENTS);
+  const [events, setEvents] = useState<DentalEvent[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-events');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return MOCK_EVENTS;
+  });
   const [selectedEvent, setSelectedEvent] = useState<DentalEvent | null>(null);
   const [showFormModal, setShowFormModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<DentalEvent | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<DentalEvent | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('admin-events', JSON.stringify(events));
+  }, [events]);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
