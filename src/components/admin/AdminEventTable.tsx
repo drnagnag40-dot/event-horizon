@@ -1,7 +1,7 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -16,7 +16,10 @@ interface AdminEventTableProps {
   onEditEvent: (event: DentalEvent) => void;
   onDeleteEvent: (event: DentalEvent) => void;
   onBulkDelete: (ids: string[]) => void;
+  onUpdateEvent?: (event: DentalEvent) => void;
 }
+
+type EditingCell = { eventId: string; field: 'title' | 'city' | 'price' | 'category' } | null;
 
 type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city' | 'price' | 'status';
 
@@ -27,7 +30,7 @@ const ALL_CATEGORIES: EventCategory[] = [
 
 type StatusFilter = 'all' | 'open' | 'closed' | 'featured';
 
-const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete }: AdminEventTableProps) => {
+const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete, onUpdateEvent }: AdminEventTableProps) => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortAsc, setSortAsc] = useState(true);
@@ -37,6 +40,8 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [editingCell, setEditingCell] = useState<EditingCell>(null);
+  const [editValue, setEditValue] = useState('');
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -132,6 +137,83 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   };
 
   const capacityPercent = (e: DentalEvent) => Math.round((e.attendees / e.maxAttendees) * 100);
+
+  const startEditing = (eventId: string, field: NonNullable<EditingCell>['field'], currentValue: string) => {
+    setEditingCell({ eventId, field });
+    setEditValue(currentValue);
+  };
+
+  const commitEdit = () => {
+    if (!editingCell || !onUpdateEvent) { setEditingCell(null); return; }
+    const event = events.find((e) => e.id === editingCell.eventId);
+    if (!event) { setEditingCell(null); return; }
+    const trimmed = editValue.trim();
+    if (!trimmed) { setEditingCell(null); return; }
+    const updated = { ...event };
+    switch (editingCell.field) {
+      case 'title': updated.title = trimmed; break;
+      case 'city': updated.city = trimmed; break;
+      case 'price': updated.price = trimmed; break;
+      case 'category': updated.category = trimmed as EventCategory; break;
+    }
+    onUpdateEvent(updated);
+    setEditingCell(null);
+  };
+
+  const cancelEdit = () => setEditingCell(null);
+
+  const InlineInput = ({ eventId, field, value }: { eventId: string; field: NonNullable<EditingCell>['field']; value: string }) => {
+    const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
+    const isEditing = editingCell?.eventId === eventId && editingCell?.field === field;
+
+    useEffect(() => {
+      if (isEditing && inputRef.current) inputRef.current.focus();
+    }, [isEditing]);
+
+    if (!isEditing) {
+      return (
+        <span
+          className="cursor-text rounded px-1 -mx-1 hover:bg-muted/50 transition-colors"
+          onDoubleClick={(e) => { e.stopPropagation(); startEditing(eventId, field, value); }}
+          title="Double-click to edit"
+        >
+          {field === 'category' ? (
+            <Badge variant="outline" className="text-[10px] border-border/50" style={{ color: CATEGORY_COLORS[value as EventCategory] }}>
+              {value}
+            </Badge>
+          ) : value}
+        </span>
+      );
+    }
+
+    if (field === 'category') {
+      return (
+        <select
+          ref={inputRef as React.RefObject<HTMLSelectElement>}
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onBlur={commitEdit}
+          onKeyDown={(e) => { if (e.key === 'Escape') cancelEdit(); if (e.key === 'Enter') commitEdit(); }}
+          onClick={(e) => e.stopPropagation()}
+          className="bg-background border border-primary/40 rounded px-1.5 py-0.5 text-[10px] font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+        >
+          {ALL_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+        </select>
+      );
+    }
+
+    return (
+      <input
+        ref={inputRef as React.RefObject<HTMLInputElement>}
+        value={editValue}
+        onChange={(e) => setEditValue(e.target.value)}
+        onBlur={commitEdit}
+        onKeyDown={(e) => { if (e.key === 'Escape') cancelEdit(); if (e.key === 'Enter') commitEdit(); }}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-background border border-primary/40 rounded px-1.5 py-0.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-primary"
+      />
+    );
+  };
 
   const activeFilterCount = (categoryFilter ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0);
 
@@ -341,24 +423,18 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                       {event.isFeatured && (
                         <span className="w-1.5 h-1.5 rounded-full bg-glow-gold animate-glow-pulse flex-shrink-0" />
                       )}
-                      <span className="truncate">{event.title}</span>
+                      <InlineInput eventId={event.id} field="title" value={event.title} />
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] border-border/50"
-                      style={{ color: CATEGORY_COLORS[event.category as EventCategory] }}
-                    >
-                      {event.category}
-                    </Badge>
+                    <InlineInput eventId={event.id} field="category" value={event.category} />
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                     {format(new Date(event.date), 'MMM d, yyyy')}
                     {event.endDate && ` – ${format(new Date(event.endDate), 'MMM d')}`}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {event.city}, {event.country}
+                    <InlineInput eventId={event.id} field="city" value={event.city} />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -374,7 +450,9 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                       <span className="text-[10px] text-muted-foreground w-8">{cap}%</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs font-medium text-foreground">{event.price}</TableCell>
+                  <TableCell className="text-xs font-medium text-foreground">
+                    <InlineInput eventId={event.id} field="price" value={event.price} />
+                  </TableCell>
                   <TableCell>
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded-full ${
