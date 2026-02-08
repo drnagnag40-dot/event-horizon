@@ -46,6 +46,11 @@ const AdminDashboard = () => {
     setDeletingEvent(null);
   };
 
+  const handleBulkDelete = (ids: string[]) => {
+    setEvents((prev) => prev.filter((e) => !ids.includes(e.id)));
+    toast({ title: 'Events deleted', description: `${ids.length} event${ids.length !== 1 ? 's' : ''} removed.`, variant: 'destructive' });
+  };
+
   const handleCloseForm = () => {
     setShowFormModal(false);
     setEditingEvent(null);
@@ -114,6 +119,7 @@ const AdminDashboard = () => {
             onSelectEvent={setSelectedEvent}
             onEditEvent={handleEditEvent}
             onDeleteEvent={setDeletingEvent}
+            onBulkDelete={handleBulkDelete}
           />
         </motion.div>
       </main>

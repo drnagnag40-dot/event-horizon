@@ -1,26 +1,30 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { format } from 'date-fns';
-import { ChevronDown, ChevronUp, Search, Pencil, Trash2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, Square, MinusSquare, X } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface AdminEventTableProps {
   events: DentalEvent[];
   onSelectEvent: (event: DentalEvent) => void;
   onEditEvent: (event: DentalEvent) => void;
   onDeleteEvent: (event: DentalEvent) => void;
+  onBulkDelete: (ids: string[]) => void;
 }
 
 type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city';
 
-const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent }: AdminEventTableProps) => {
+const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete }: AdminEventTableProps) => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortAsc, setSortAsc] = useState(true);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -31,7 +35,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent }: 
     }
   };
 
-  const filtered = events
+  const filtered = useMemo(() => events
     .filter((e) =>
       e.title.toLowerCase().includes(search.toLowerCase()) ||
       e.city.toLowerCase().includes(search.toLowerCase()) ||
@@ -47,7 +51,35 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent }: 
         case 'city': cmp = a.city.localeCompare(b.city); break;
       }
       return sortAsc ? cmp : -cmp;
+    }), [events, search, sortKey, sortAsc]);
+
+  const allFilteredIds = useMemo(() => filtered.map((e) => e.id), [filtered]);
+  const allSelected = filtered.length > 0 && allFilteredIds.every((id) => selected.has(id));
+  const someSelected = allFilteredIds.some((id) => selected.has(id));
+
+  const toggleAll = useCallback(() => {
+    if (allSelected) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(allFilteredIds));
+    }
+  }, [allSelected, allFilteredIds]);
+
+  const toggleOne = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
+  }, []);
+
+  const clearSelection = () => setSelected(new Set());
+
+  const handleBulkDelete = () => {
+    onBulkDelete([...selected]);
+    setSelected(new Set());
+  };
 
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (sortKey !== col) return <ChevronDown className="w-3 h-3 opacity-30" />;
@@ -73,10 +105,52 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent }: 
         </div>
       </div>
 
+      {/* Bulk action bar */}
+      <AnimatePresence>
+        {selected.size > 0 && (
+          <motion.div
+            className="flex items-center justify-between px-4 py-3 rounded-xl border border-primary/20 bg-primary/5"
+            initial={{ opacity: 0, y: -10, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, y: -10, height: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="flex items-center gap-3">
+              <CheckSquare className="w-4 h-4 text-primary" />
+              <span className="text-sm font-medium text-foreground">
+                {selected.size} event{selected.size !== 1 ? 's' : ''} selected
+              </span>
+              <button
+                onClick={clearSelection}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+              >
+                <X className="w-3 h-3" /> Clear
+              </button>
+            </div>
+            <motion.button
+              onClick={handleBulkDelete}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-destructive text-destructive-foreground text-sm font-medium"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Delete {selected.size}
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50">
+              <TableHead className="w-10">
+                <Checkbox
+                  checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                  onCheckedChange={toggleAll}
+                  className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                />
+              </TableHead>
               {([
                 ['title', 'Event'],
                 ['category', 'Category'],
@@ -103,12 +177,23 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent }: 
             {filtered.map((event) => {
               const cap = capacityPercent(event);
               const deadlinePassed = new Date(event.registrationDeadline) < new Date();
+              const isSelected = selected.has(event.id);
               return (
                 <TableRow
                   key={event.id}
-                  className="cursor-pointer border-border/30 hover:bg-muted/30 group"
+                  className={`cursor-pointer border-border/30 group transition-colors ${
+                    isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
+                  }`}
                   onClick={() => onSelectEvent(event)}
                 >
+                  <TableCell>
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleOne(event.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    />
+                  </TableCell>
                   <TableCell className="font-medium text-sm max-w-[240px]">
                     <div className="flex items-center gap-2">
                       {event.isFeatured && (
