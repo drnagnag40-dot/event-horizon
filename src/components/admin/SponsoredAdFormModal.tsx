@@ -38,6 +38,7 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
   const [layout, setLayout] = useState<AdLayout>(editAd?.layout ?? 'banner');
   const [imageUrl, setImageUrl] = useState<string | undefined>(editAd?.imageUrl);
   const [isActive, setIsActive] = useState(editAd?.isActive ?? true);
+  const [displayDuration, setDisplayDuration] = useState(editAd?.displayDuration ?? 8);
   const [startDate, setStartDate] = useState(editAd?.startDate ?? '');
   const [endDate, setEndDate] = useState(editAd?.endDate ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -63,6 +64,7 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
       href: href.trim(),
       imageUrl,
       isActive,
+      displayDuration,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
       createdAt: editAd?.createdAt ?? new Date().toISOString().split('T')[0],
@@ -172,15 +174,36 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
                 </div>
               </div>
 
-              {/* Schedule */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Schedule & Duration */}
+              <div className="space-y-3">
+                <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
+                  ⏱ Timing
+                </h3>
                 <div>
-                  <Label className="text-xs text-muted-foreground">Start Date</Label>
-                  <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 bg-muted/30 border-border/50" />
+                  <Label className="text-xs text-muted-foreground">Display Duration (seconds)</Label>
+                  <div className="flex items-center gap-3 mt-1">
+                    <Input
+                      type="number"
+                      min={3}
+                      max={60}
+                      value={displayDuration}
+                      onChange={(e) => setDisplayDuration(Math.max(3, Math.min(60, parseInt(e.target.value) || 8)))}
+                      className="w-24 bg-muted/30 border-border/50"
+                    />
+                    <span className="text-xs text-muted-foreground">
+                      How long this ad shows before rotating to the next (3–60s)
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground">End Date</Label>
-                  <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1 bg-muted/30 border-border/50" />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Start Date</Label>
+                    <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 bg-muted/30 border-border/50" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">End Date</Label>
+                    <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1 bg-muted/30 border-border/50" />
+                  </div>
                 </div>
               </div>
 
