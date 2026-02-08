@@ -5,6 +5,11 @@ import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search } from 'luc
 export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setMenuOpen(false);
+  };
+
   return (
     <motion.nav
       className="fixed top-0 left-0 right-0 z-40 glass-heavy"
@@ -22,7 +27,7 @@ export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: (
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
-          <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => scrollTo('events-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Globe className="w-4 h-4" /> Explore
           </button>
           <button
@@ -31,7 +36,7 @@ export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: (
           >
             <Map className="w-4 h-4" /> Map
           </button>
-          <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => scrollTo('timeline-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Calendar className="w-4 h-4" /> Calendar
           </button>
           <button
@@ -77,9 +82,9 @@ export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: (
           >
             <div className="px-4 py-4 space-y-1">
               {[
-                { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => setMenuOpen(false) },
+                { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => scrollTo('events-section') },
                 { icon: <Map className="w-4 h-4" />, label: 'Map', onClick: () => { onMapClick(); setMenuOpen(false); } },
-                { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => setMenuOpen(false) },
+                { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => scrollTo('timeline-section') },
               ].map((item) => (
                 <button
                   key={item.label}

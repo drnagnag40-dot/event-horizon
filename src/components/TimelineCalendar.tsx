@@ -260,7 +260,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   }, [events]);
 
   return (
-    <section className="py-20 px-6 relative overflow-hidden">
+    <section id="timeline-section" className="py-20 px-6 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
