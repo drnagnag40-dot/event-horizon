@@ -6,6 +6,7 @@ import SearchFilter from '@/components/SearchFilter';
 import Navbar from '@/components/Navbar';
 import MapView from '@/components/MapView';
 import TagBubbles from '@/components/TagBubbles';
+import TimelineCalendar from '@/components/TimelineCalendar';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 
 const Index = () => {
@@ -44,6 +45,7 @@ const Index = () => {
       <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
       <TagBubbles onTagSelect={setSelectedTags} />
       <EventCards events={filteredEvents} />
+      <TimelineCalendar />
 
       <SearchFilter
         events={MOCK_EVENTS}
