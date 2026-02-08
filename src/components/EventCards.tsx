@@ -1,6 +1,6 @@
-import { useState, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import { MapPin, Calendar, Users, Heart, ExternalLink } from 'lucide-react';
+import { MapPin, Calendar, Users, Heart, ExternalLink, ArrowUpDown, CalendarDays, DollarSign, TrendingUp } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -360,8 +360,45 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
   );
 }
 
+type SortOption = 'date' | 'price' | 'popularity';
+
+const SORT_OPTIONS: { value: SortOption; label: string; icon: React.ReactNode }[] = [
+  { value: 'date', label: 'Date', icon: <CalendarDays className="w-3.5 h-3.5" /> },
+  { value: 'price', label: 'Price', icon: <DollarSign className="w-3.5 h-3.5" /> },
+  { value: 'popularity', label: 'Popularity', icon: <TrendingUp className="w-3.5 h-3.5" /> },
+];
+
+function parsePrice(price: string): number {
+  return parseInt(price.replace(/[^0-9]/g, ''), 10) || 0;
+}
+
 export default function EventCards({ events, onEventClick }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void }) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const [sortBy, setSortBy] = useState<SortOption>('date');
+  const [sortAsc, setSortAsc] = useState(true);
+
+  const sortedEvents = useMemo(() => {
+    const sorted = [...events].sort((a, b) => {
+      switch (sortBy) {
+        case 'date':
+          return new Date(a.date).getTime() - new Date(b.date).getTime();
+        case 'price':
+          return parsePrice(a.price) - parsePrice(b.price);
+        case 'popularity':
+          return b.attendees - a.attendees;
+      }
+    });
+    return sortAsc ? sorted : sorted.reverse();
+  }, [events, sortBy, sortAsc]);
+
+  const handleSort = (option: SortOption) => {
+    if (sortBy === option) {
+      setSortAsc((prev) => !prev);
+    } else {
+      setSortBy(option);
+      setSortAsc(option === 'popularity' ? false : true);
+    }
+  };
 
   const renderCard = (event: DentalEvent, i: number) => {
     const handleClick = () => onEventClick?.(event);
@@ -378,7 +415,7 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
     <section id="events-section" className="relative py-16 sm:py-24 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <motion.div
-          className="text-center mb-10 sm:mb-16"
+          className="text-center mb-6 sm:mb-10"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -388,10 +425,51 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold gradient-text">Upcoming Events</h2>
         </motion.div>
 
+        {/* Sort controls */}
+        <motion.div
+          className="flex items-center justify-center gap-2 mb-8 sm:mb-12"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground mr-1" />
+          <span className="text-xs text-muted-foreground tracking-wider uppercase mr-2">Sort by</span>
+          {SORT_OPTIONS.map((opt) => {
+            const isActive = sortBy === opt.value;
+            return (
+              <motion.button
+                key={opt.value}
+                onClick={() => handleSort(opt.value)}
+                className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition-all duration-300"
+                style={{
+                  background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--muted))',
+                  color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                  border: `1px solid ${isActive ? 'hsl(var(--primary) / 0.3)' : 'transparent'}`,
+                }}
+                whileTap={{ scale: 0.95 }}
+              >
+                {opt.icon}
+                {opt.label}
+                {isActive && (
+                  <motion.span
+                    className="text-[10px] ml-0.5"
+                    initial={{ rotate: 0 }}
+                    animate={{ rotate: sortAsc ? 0 : 180 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    ↑
+                  </motion.span>
+                )}
+              </motion.button>
+            );
+          })}
+        </motion.div>
+
         {/* Mobile: horizontal swipe cards */}
         <div className="md:hidden">
           <div className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-4 -mx-4 px-4">
-            {events.map((event, i) => (
+            {sortedEvents.map((event, i) => (
               <div key={event.id} className="snap-center flex-shrink-0 w-[85vw] max-w-[340px] h-[420px] [&>*]:h-full [&>*>*]:h-full">
                 {renderCard(event, i)}
               </div>
@@ -402,7 +480,7 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
 
         {/* Desktop: Bento grid */}
         <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-fr">
-          {events.map((event, i) => {
+          {sortedEvents.map((event, i) => {
             const isFeaturedLarge = event.isFeatured && i < 2;
             return (
               <div key={event.id} className={`${isFeaturedLarge ? 'md:col-span-2 lg:col-span-1' : ''} [&>*]:h-full [&>*>*]:h-full`}>
