@@ -1,7 +1,8 @@
 import { useRef, useMemo, useState, useCallback } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber';
 import { Sphere, OrbitControls, Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { TextureLoader } from 'three';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MapPin, Calendar, Users, ExternalLink, ArrowLeft } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
@@ -24,26 +25,35 @@ function latLngToVector3(lat: number, lng: number, radius: number): [number, num
 function MapGlobe({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
+  const earthTexture = useLoader(TextureLoader, '/earth-texture.jpg');
 
   useFrame(({ clock }) => {
     if (meshRef.current) {
       meshRef.current.rotation.y = clock.getElapsedTime() * 0.05;
     }
     if (glowRef.current) {
-      glowRef.current.rotation.y = clock.getElapsedTime() * 0.04;
+      glowRef.current.rotation.y = clock.getElapsedTime() * 0.05;
     }
   });
 
   return (
     <group>
+      {/* Earth with real texture */}
       <Sphere ref={meshRef} args={[2.5, 64, 64]}>
-        <meshStandardMaterial color="#0d0d2b" wireframe transparent opacity={0.25} />
+        <meshStandardMaterial
+          map={earthTexture}
+          transparent
+          opacity={0.9}
+          emissive="#1a1a4e"
+          emissiveIntensity={0.15}
+        />
       </Sphere>
-      <Sphere ref={glowRef} args={[2.55, 64, 64]}>
-        <meshBasicMaterial color="#6366f1" transparent opacity={0.06} side={THREE.BackSide} />
+      {/* Atmosphere glow */}
+      <Sphere ref={glowRef} args={[2.56, 64, 64]}>
+        <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
       </Sphere>
       <Sphere args={[2.85, 32, 32]}>
-        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.03} side={THREE.BackSide} />
+        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
       </Sphere>
       <MapMarkers onMarkerClick={onMarkerClick} />
       <ConnectionLines />
