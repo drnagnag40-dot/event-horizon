@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
-import { Globe, Sparkles, Calendar, ArrowRight } from 'lucide-react';
+import { Globe, Sparkles, Calendar, ArrowRight, Map } from 'lucide-react';
 
-export default function Navbar({ onSearchClick }: { onSearchClick: () => void }) {
+export default function Navbar({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   return (
     <motion.nav
       className="fixed top-0 left-0 right-0 z-40 glass-heavy"
@@ -14,12 +14,18 @@ export default function Navbar({ onSearchClick }: { onSearchClick: () => void })
           <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-primary" />
           </div>
-          <span className="font-display font-bold text-lg text-foreground">DentVerse</span>
+          <span className="font-display font-bold text-lg text-foreground">Smile Events</span>
         </div>
 
         <div className="hidden sm:flex items-center gap-6">
           <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Globe className="w-4 h-4" /> Explore
+          </button>
+          <button
+            onClick={onMapClick}
+            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Map className="w-4 h-4" /> Map
           </button>
           <button className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Calendar className="w-4 h-4" /> Calendar

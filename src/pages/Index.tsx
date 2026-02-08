@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import HeroSection from '@/components/HeroSection';
 import EventCards from '@/components/EventCards';
 import SearchFilter from '@/components/SearchFilter';
 import Navbar from '@/components/Navbar';
+import MapView from '@/components/MapView';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 
 const Index = () => {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const [filteredEvents, setFilteredEvents] = useState<DentalEvent[]>(MOCK_EVENTS);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -16,6 +19,7 @@ const Index = () => {
     }
     if (e.key === 'Escape') {
       setSearchOpen(false);
+      setMapOpen(false);
     }
   }, []);
 
@@ -26,8 +30,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
-      <Navbar onSearchClick={() => setSearchOpen(true)} />
-      <HeroSection onSearchClick={() => setSearchOpen(true)} />
+      <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
+      <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
       <EventCards events={filteredEvents} />
 
       <SearchFilter
@@ -37,11 +41,14 @@ const Index = () => {
         onClose={() => setSearchOpen(false)}
       />
 
-      {/* Footer */}
+      <AnimatePresence>
+        {mapOpen && <MapView onClose={() => setMapOpen(false)} />}
+      </AnimatePresence>
+
       <footer className="py-16 px-6 border-t border-border">
         <div className="max-w-7xl mx-auto text-center">
           <p className="text-sm text-muted-foreground">
-            © 2026 DentVerse. The future of dental event discovery.
+            © 2026 Smile Events. The future of dental event discovery.
           </p>
         </div>
       </footer>
