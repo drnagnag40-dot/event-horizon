@@ -365,7 +365,7 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
 export default function EventCards({ events, onEventClick }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void }) {
   return (
-    <section className="relative py-16 sm:py-24 px-4 sm:px-6">
+    <section id="events-section" className="relative py-16 sm:py-24 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <motion.div
           className="text-center mb-10 sm:mb-16"
