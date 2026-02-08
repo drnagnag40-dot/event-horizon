@@ -20,6 +20,7 @@ const MapView = lazy(() => import('@/components/MapView'));
 const EventDetailModal = lazy(() => import('@/components/EventDetailModal'));
 const EventMarquee = lazy(() => import('@/components/EventMarquee'));
 const AdBanner = lazy(() => import('@/components/AdBanner'));
+const RotatingAdSlot = lazy(() => import('@/components/RotatingAdSlot'));
 const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 
 const sectionVariants = {
@@ -52,7 +53,7 @@ const Index = () => {
     }
   }, []);
 
-  const getAdForSlot = (slotId: string) => ads.find((a) => a.slotId === slotId);
+  const getAdsForSlot = (slotId: string) => ads.filter((a) => a.slotId === slotId);
 
   const filteredEvents = selectedTags.length === 0
     ? searchFiltered
@@ -112,16 +113,8 @@ const Index = () => {
             </motion.div>
 
             {/* Ad slot 1 — split layout between cards and marquee */}
-            {(() => { const ad = getAdForSlot('mid-feed-1'); return ad ? (
-              <AdBanner
-                slotId={ad.slotId}
-                layout={ad.layout}
-                imageUrl={ad.imageUrl || FALLBACK_IMAGES[ad.slotId]}
-                headline={ad.headline}
-                subtitle={ad.subtitle}
-                cta={ad.cta}
-                href={ad.href}
-              />
+            {(() => { const slotAds = getAdsForSlot('mid-feed-1'); return slotAds.length > 0 ? (
+              <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['mid-feed-1']} />
             ) : null; })()}
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -129,16 +122,8 @@ const Index = () => {
             </motion.div>
 
             {/* Ad slot 2 — slim banner between marquee and timeline */}
-            {(() => { const ad = getAdForSlot('pre-timeline'); return ad ? (
-              <AdBanner
-                slotId={ad.slotId}
-                layout={ad.layout}
-                imageUrl={ad.imageUrl || FALLBACK_IMAGES[ad.slotId]}
-                headline={ad.headline}
-                subtitle={ad.subtitle}
-                cta={ad.cta}
-                href={ad.href}
-              />
+            {(() => { const slotAds = getAdsForSlot('pre-timeline'); return slotAds.length > 0 ? (
+              <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['pre-timeline']} />
             ) : null; })()}
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -146,16 +131,8 @@ const Index = () => {
             </motion.div>
 
             {/* Ad slot 3 — showcase after timeline */}
-            {(() => { const ad = getAdForSlot('post-timeline'); return ad ? (
-              <AdBanner
-                slotId={ad.slotId}
-                layout={ad.layout}
-                imageUrl={ad.imageUrl || FALLBACK_IMAGES[ad.slotId]}
-                headline={ad.headline}
-                subtitle={ad.subtitle}
-                cta={ad.cta}
-                href={ad.href}
-              />
+            {(() => { const slotAds = getAdsForSlot('post-timeline'); return slotAds.length > 0 ? (
+              <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['post-timeline']} />
             ) : null; })()}
 
             <SearchFilter

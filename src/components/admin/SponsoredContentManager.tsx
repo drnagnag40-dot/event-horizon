@@ -132,6 +132,7 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
               <TableHead className="text-xs hidden md:table-cell">Slot</TableHead>
               <TableHead className="text-xs hidden sm:table-cell">Layout</TableHead>
               <TableHead className="text-xs hidden lg:table-cell text-center">Clicks</TableHead>
+              <TableHead className="text-xs hidden lg:table-cell text-center">Duration</TableHead>
               <TableHead className="text-xs text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -166,6 +167,9 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
                   <TableCell className="hidden lg:table-cell text-center">
                     <span className="text-xs font-mono text-muted-foreground">{getClickCount(ad.slotId)}</span>
                   </TableCell>
+                  <TableCell className="hidden lg:table-cell text-center">
+                    <span className="text-xs font-mono text-muted-foreground">{ad.displayDuration ?? 8}s</span>
+                  </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       {ad.href && (
@@ -186,7 +190,7 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
             })}
             {ads.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                   <Megaphone className="w-8 h-8 mx-auto mb-2 opacity-30" />
                   <p className="text-sm">No sponsored content yet</p>
                   <button onClick={handleAdd} className="text-xs text-primary hover:underline mt-1">Create your first ad</button>

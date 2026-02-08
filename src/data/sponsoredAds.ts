@@ -12,6 +12,8 @@ export interface SponsoredAd {
   isActive: boolean;
   startDate?: string;
   endDate?: string;
+  /** How many seconds this ad displays before rotating to the next. Default 8. */
+  displayDuration: number;
   createdAt: string;
 }
 
@@ -31,6 +33,7 @@ export const DEFAULT_ADS: SponsoredAd[] = [
     cta: 'Learn More',
     href: 'https://example.com/dental-equipment',
     isActive: true,
+    displayDuration: 8,
     createdAt: '2026-01-15',
   },
   {
@@ -42,6 +45,7 @@ export const DEFAULT_ADS: SponsoredAd[] = [
     cta: 'Advertise',
     href: 'https://example.com/advertise',
     isActive: true,
+    displayDuration: 6,
     createdAt: '2026-01-20',
   },
   {
@@ -53,6 +57,7 @@ export const DEFAULT_ADS: SponsoredAd[] = [
     cta: 'Explore Solutions',
     href: 'https://example.com/dental-imaging',
     isActive: true,
+    displayDuration: 10,
     createdAt: '2026-02-01',
   },
 ];
