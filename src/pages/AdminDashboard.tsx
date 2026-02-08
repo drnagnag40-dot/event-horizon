@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, LayoutDashboard, Plus, Download } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard, Plus, Download, Upload } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +14,7 @@ import AdminTrafficCharts from '@/components/admin/AdminTrafficCharts';
 import AdminStatsCards from '@/components/admin/AdminStatsCards';
 import EventFormModal from '@/components/admin/AddEventModal';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
+import ImportEventsModal from '@/components/admin/ImportEventsModal';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -22,6 +23,7 @@ const AdminDashboard = () => {
   const [showFormModal, setShowFormModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<DentalEvent | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<DentalEvent | null>(null);
+  const [showImportModal, setShowImportModal] = useState(false);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -87,6 +89,11 @@ const AdminDashboard = () => {
     toast({ title: 'Exported', description: `${events.length} events exported as CSV.` });
   };
 
+  const handleImport = (imported: DentalEvent[]) => {
+    setEvents((prev) => [...imported, ...prev]);
+    toast({ title: 'Imported', description: `${imported.length} event${imported.length !== 1 ? 's' : ''} added.` });
+  };
+
   const handleCloseForm = () => {
     setShowFormModal(false);
     setEditingEvent(null);
@@ -115,6 +122,13 @@ const AdminDashboard = () => {
             <span className="text-xs text-muted-foreground px-3 py-1.5 rounded-full bg-muted/50 border border-border/50">
               {events.length} events
             </span>
+            <button
+              onClick={() => setShowImportModal(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+            >
+              <Upload className="w-4 h-4" />
+              Import
+            </button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors">
@@ -193,6 +207,12 @@ const AdminDashboard = () => {
           onCancel={() => setDeletingEvent(null)}
         />
       )}
+
+      <ImportEventsModal
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+        onImport={handleImport}
+      />
     </div>
   );
 };
