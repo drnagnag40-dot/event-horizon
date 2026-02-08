@@ -7,9 +7,8 @@ import { getEventThumbnail } from '@/data/eventThumbnails';
 /** Shared Netflix-style hover expand wrapper */
 function NetflixHoverWrapper({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative group/netflix ${className}`}>
-      {/* The card itself scales up on hover with a cinematic shadow */}
-      <div className="transition-all duration-500 ease-out group-hover/netflix:scale-[1.05] group-hover/netflix:z-30 group-hover/netflix:shadow-[0_24px_80px_-12px_rgba(0,0,0,0.7)] relative z-10">
+    <div className={`relative group/netflix h-full ${className}`}>
+      <div className="transition-all duration-500 ease-out group-hover/netflix:scale-[1.05] group-hover/netflix:z-30 group-hover/netflix:shadow-[0_24px_80px_-12px_rgba(0,0,0,0.7)] relative z-10 h-full">
         {children}
       </div>
     </div>
@@ -143,7 +142,7 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
   return (
     <motion.div
       ref={cardRef}
-      className="group relative cursor-pointer"
+      className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -220,7 +219,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
   return (
     <motion.div
-      className="group relative cursor-pointer"
+      className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -305,7 +304,7 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
   return (
     <motion.div
-      className="group relative cursor-pointer"
+      className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, scale: 0.9 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
