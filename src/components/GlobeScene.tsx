@@ -1,6 +1,6 @@
-import { useRef, useMemo, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Sphere, OrbitControls, useTexture } from '@react-three/drei';
+import { useRef, useMemo, useState, useCallback } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Sphere, OrbitControls, useTexture, Html } from '@react-three/drei';
 import * as THREE from 'three';
 
 /**
@@ -32,7 +32,7 @@ function useSunPosition() {
   }, []);
 }
 
-function Globe() {
+function Globe({ sunPosition }: { sunPosition: [number, number, number] }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
   const earthTexture = useTexture('/earth-texture.jpg');
@@ -48,7 +48,6 @@ function Globe() {
 
   return (
     <group>
-      {/* Main globe — uses MeshStandardMaterial so it responds to directional light */}
       <Sphere ref={meshRef} args={[2, 64, 64]}>
         <meshStandardMaterial
           map={earthTexture}
@@ -61,35 +60,37 @@ function Globe() {
         />
       </Sphere>
 
-      {/* Atmosphere glow */}
       <Sphere ref={glowRef} args={[2.05, 64, 64]}>
-        <meshBasicMaterial
-          color="#4facfe"
-          transparent
-          opacity={0.07}
-          side={THREE.BackSide}
-        />
+        <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
       </Sphere>
 
-      {/* Outer glow */}
       <Sphere args={[2.3, 32, 32]}>
-        <meshBasicMaterial
-          color="#8b5cf6"
-          transparent
-          opacity={0.04}
-          side={THREE.BackSide}
-        />
+        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
       </Sphere>
 
-      <EventMarkers />
+      <EventMarkers sunPosition={sunPosition} />
     </group>
   );
 }
 
-function HeroMarker({ position, color, index }: { position: [number, number, number]; color: string; index: number }) {
+function HeroMarker({
+  position,
+  color,
+  index,
+  label,
+  sunDir,
+}: {
+  position: [number, number, number];
+  color: string;
+  index: number;
+  label: string;
+  sunDir: THREE.Vector3;
+}) {
   const [hovered, setHovered] = useState(false);
   const glowRef = useRef<THREE.Mesh>(null);
   const pulseRef = useRef<THREE.Mesh>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const [litAmount, setLitAmount] = useState(0.5);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -113,10 +114,20 @@ function HeroMarker({ position, color, index }: { position: [number, number, num
         );
       }
     }
+
+    // Calculate how much this marker faces the sun (accounting for globe rotation)
+    if (groupRef.current) {
+      const worldPos = new THREE.Vector3();
+      groupRef.current.getWorldPosition(worldPos);
+      const markerDir = worldPos.clone().normalize();
+      const dot = markerDir.dot(sunDir);
+      // dot: 1 = fully lit, -1 = fully dark. Remap to 0..1
+      setLitAmount(THREE.MathUtils.clamp(dot * 0.7 + 0.5, 0.08, 1));
+    }
   });
 
   return (
-    <group position={position}>
+    <group ref={groupRef} position={position}>
       <Sphere ref={glowRef} args={[0.4, 24, 24]} scale={0.3}>
         <meshBasicMaterial color={color} transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
       </Sphere>
@@ -130,23 +141,54 @@ function HeroMarker({ position, color, index }: { position: [number, number, num
       <Sphere ref={pulseRef} args={[0.1, 16, 16]}>
         <meshBasicMaterial color={color} transparent opacity={0.2} />
       </Sphere>
+
+      {/* City label */}
+      <Html
+        position={[0, 0.15, 0]}
+        center
+        distanceFactor={6}
+        style={{
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap',
+          userSelect: 'none',
+        }}
+      >
+        <div
+          style={{
+            fontFamily: "'Syne', sans-serif",
+            fontSize: '10px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: color,
+            opacity: litAmount,
+            textShadow: litAmount > 0.5
+              ? `0 0 8px ${color}80, 0 0 20px ${color}40`
+              : 'none',
+            transition: 'opacity 0.5s ease, text-shadow 0.5s ease',
+          }}
+        >
+          {label}
+        </div>
+      </Html>
     </group>
   );
 }
 
-function EventMarkers() {
+function EventMarkers({ sunPosition }: { sunPosition: [number, number, number] }) {
   const markersRef = useRef<THREE.Group>(null);
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
 
   const markers = useMemo(() => {
-    const positions: { lat: number; lng: number; color: string }[] = [
-      { lat: 35.67, lng: 139.65, color: '#6366f1' },
-      { lat: 52.52, lng: 13.40, color: '#22d3ee' },
-      { lat: 25.20, lng: 55.27, color: '#ec4899' },
-      { lat: 37.77, lng: -122.42, color: '#10b981' },
-      { lat: -33.87, lng: 151.21, color: '#f59e0b' },
-      { lat: -23.55, lng: -46.63, color: '#8b5cf6' },
-      { lat: 48.86, lng: 2.35, color: '#6366f1' },
-      { lat: 51.51, lng: -0.13, color: '#22d3ee' },
+    const positions: { lat: number; lng: number; color: string; label: string }[] = [
+      { lat: 35.67, lng: 139.65, color: '#6366f1', label: 'Tokyo' },
+      { lat: 52.52, lng: 13.40, color: '#22d3ee', label: 'Berlin' },
+      { lat: 25.20, lng: 55.27, color: '#ec4899', label: 'Dubai' },
+      { lat: 37.77, lng: -122.42, color: '#10b981', label: 'San Francisco' },
+      { lat: -33.87, lng: 151.21, color: '#f59e0b', label: 'Sydney' },
+      { lat: -23.55, lng: -46.63, color: '#8b5cf6', label: 'São Paulo' },
+      { lat: 48.86, lng: 2.35, color: '#6366f1', label: 'Paris' },
+      { lat: 51.51, lng: -0.13, color: '#22d3ee', label: 'London' },
     ];
 
     return positions.map((p) => {
@@ -155,7 +197,7 @@ function EventMarkers() {
       const x = -(2.05) * Math.sin(phi) * Math.cos(theta);
       const y = (2.05) * Math.cos(phi);
       const z = (2.05) * Math.sin(phi) * Math.sin(theta);
-      return { position: [x, y, z] as [number, number, number], color: p.color };
+      return { position: [x, y, z] as [number, number, number], color: p.color, label: p.label };
     });
   }, []);
 
@@ -168,7 +210,7 @@ function EventMarkers() {
   return (
     <group ref={markersRef}>
       {markers.map((m, i) => (
-        <HeroMarker key={i} position={m.position} color={m.color} index={i} />
+        <HeroMarker key={i} position={m.position} color={m.color} index={i} label={m.label} sunDir={sunDir} />
       ))}
     </group>
   );
@@ -251,7 +293,7 @@ export default function GlobeScene() {
           decay={2}
         />
 
-        <Globe />
+        <Globe sunPosition={sunPosition} />
         <FloatingParticles />
         <OrbitControls
           enableZoom={false}
