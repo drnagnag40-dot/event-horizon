@@ -155,8 +155,8 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="holo-border rounded-2xl overflow-hidden">
-          <div className="relative bg-card p-6 rounded-2xl">
+        <div className="holo-border rounded-2xl overflow-hidden h-full">
+          <div className="relative bg-card p-6 rounded-2xl h-full flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <span
                 className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full"
@@ -189,9 +189,9 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 mt-4">
+            <div className="flex flex-wrap gap-1.5 mt-4 flex-1">
               {event.tags.slice(0, 3).map((tag) => (
-                <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{tag}</span>
+                <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground h-fit">{tag}</span>
               ))}
             </div>
 
@@ -230,7 +230,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-500">
+        <div className="relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
           <div className="absolute inset-0 overflow-hidden">
             <div
               className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full animate-morph opacity-20 blur-3xl"
@@ -238,7 +238,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
             />
           </div>
 
-          <div className="relative p-6">
+          <div className="relative p-6 flex flex-col flex-1">
             <AnimatedThumbnail eventId={event.id} title={event.title} categoryColor={categoryColor} height="h-36" roundedTop />
 
             <div className="flex items-center justify-between mb-4">
@@ -281,7 +281,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-border">
+            <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
               <span className="font-display font-bold text-foreground">{event.price}</span>
               <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="text-sm text-primary hover:text-glow-secondary transition-colors">
                 Learn more →
@@ -315,12 +315,12 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden glass transition-all duration-500">
+        <div className="relative rounded-2xl overflow-hidden glass transition-all duration-500 h-full flex flex-col">
           <div className="absolute top-4 right-4 w-24 h-24 rounded-full overflow-hidden opacity-60 group-hover/netflix:opacity-100 group-hover/netflix:scale-110 transition-all duration-500 z-20">
             <div className="w-full h-full animate-spin-slow" style={{ background: `conic-gradient(from 0deg, ${categoryColor}, transparent, ${categoryColor})` }} />
           </div>
 
-          <div className="relative p-6">
+          <div className="relative p-6 flex flex-col flex-1">
             <AnimatedThumbnail eventId={event.id} title={event.title} categoryColor={categoryColor} height="h-36" roundedTop />
 
             <span className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full mb-4 inline-block" style={{ background: `${categoryColor}20`, color: categoryColor }}>
@@ -341,7 +341,7 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
               </span>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-border">
+            <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
               <div className="flex items-center gap-2">
                 <span className="font-display font-bold text-foreground">{event.price}</span>
                 <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-1.5 rounded-full hover:bg-muted/50 transition-colors">
@@ -384,7 +384,7 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
             {events.map((event, i) => {
               const handleClick = () => onEventClick?.(event);
               return (
-                <div key={event.id} className="snap-center flex-shrink-0 w-[85vw] max-w-[340px]">
+                <div key={event.id} className="snap-center flex-shrink-0 w-[85vw] max-w-[340px] h-[420px] [&>*]:h-full [&>*>*]:h-full">
                   {event.cardType === 'holographic' && <HolographicCard event={event} index={i} onClick={handleClick} />}
                   {event.cardType === 'liquid' && <LiquidCard event={event} index={i} onClick={handleClick} />}
                   {event.cardType === 'portal' && <PortalCard event={event} index={i} onClick={handleClick} />}
@@ -396,13 +396,13 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
         </div>
 
         {/* Desktop: Bento grid */}
-        <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-auto">
+        <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-fr">
           {events.map((event, i) => {
             const isFeaturedLarge = event.isFeatured && i < 2;
             const handleClick = () => onEventClick?.(event);
 
             return (
-              <div key={event.id} className={isFeaturedLarge ? 'md:col-span-2 lg:col-span-1' : ''}>
+              <div key={event.id} className={`${isFeaturedLarge ? 'md:col-span-2 lg:col-span-1' : ''} [&>*]:h-full [&>*>*]:h-full`}>
                 {event.cardType === 'holographic' && <HolographicCard event={event} index={i} onClick={handleClick} />}
                 {event.cardType === 'liquid' && <LiquidCard event={event} index={i} onClick={handleClick} />}
                 {event.cardType === 'portal' && <PortalCard event={event} index={i} onClick={handleClick} />}
