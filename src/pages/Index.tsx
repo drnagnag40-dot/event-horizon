@@ -96,7 +96,7 @@ const Index = () => {
             />
 
             <AnimatePresence>
-              {mapOpen && <MapView onClose={() => setMapOpen(false)} />}
+              {mapOpen && <MapView onClose={() => setMapOpen(false)} onEventClick={(event) => { setMapOpen(false); setDetailEvent(event); }} />}
             </AnimatePresence>
 
             <AnimatePresence>
