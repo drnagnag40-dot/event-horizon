@@ -5,6 +5,7 @@ import {
   ChevronLeft, ChevronRight, Ticket, Share2, Heart,
 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { getEventThumbnail } from '@/data/eventThumbnails';
 
 interface AgendaItem {
   time: string;
@@ -226,22 +227,12 @@ export default function EventDetailModal({
             className="relative h-48 sm:h-64 overflow-hidden"
             style={{ scale: heroScale, opacity: heroOpacity, y: heroY }}
           >
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(135deg, ${color}35 0%, ${color}10 50%, transparent 100%)`,
-              }}
+            <img
+              src={getEventThumbnail(event.id)}
+              alt={event.title}
+              className="absolute inset-0 w-full h-full object-cover"
             />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <motion.span
-                className="text-8xl opacity-20"
-                initial={{ scale: 0.5, rotate: -10 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ delay: 0.3, type: 'spring' }}
-              >
-                🦷
-              </motion.span>
-            </div>
+            <div className="absolute inset-0 bg-gradient-to-b from-card/30 via-transparent to-card/90" />
             {/* Gradient fade */}
             <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-card/95 to-transparent" />
 
