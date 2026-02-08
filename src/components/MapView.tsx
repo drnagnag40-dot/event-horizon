@@ -41,68 +41,135 @@ function latLngToVector3(lat: number, lng: number, radius: number): [number, num
   return [x, y, z];
 }
 
-const MAP_CITY_COORDS: [number, number][] = [
-  [40.71, -74.01], [34.05, -118.24], [41.88, -87.63], [29.76, -95.37],
-  [51.51, -0.13], [48.86, 2.35], [52.52, 13.40], [40.42, -3.70], [41.90, 12.50],
-  [55.76, 37.62], [50.45, 30.52],
-  [35.67, 139.65], [31.23, 121.47], [39.90, 116.40], [22.32, 114.17], [37.57, 126.98],
-  [19.08, 72.88], [28.61, 77.21], [13.08, 80.27],
-  [25.20, 55.27], [24.47, 54.37], [21.42, 39.83],
-  [-33.87, 151.21], [-37.81, 144.96],
-  [-23.55, -46.63], [-22.91, -43.17], [4.71, -74.07], [-34.60, -58.38], [19.43, -99.13],
-  [30.04, 31.24], [-1.29, 36.82], [6.52, 3.38], [-33.93, 18.42],
-  [1.35, 103.82], [13.76, 100.50], [-6.21, 106.85],
-  [59.33, 18.07], [60.17, 24.94], [59.91, 10.75],
-  [43.65, -79.38], [45.50, -73.57], [49.28, -123.12],
+const MAP_CITY_LIGHT_DATA: { name: string; lat: number; lng: number }[] = [
+  { name: 'New York', lat: 40.71, lng: -74.01 },
+  { name: 'Los Angeles', lat: 34.05, lng: -118.24 },
+  { name: 'Chicago', lat: 41.88, lng: -87.63 },
+  { name: 'Houston', lat: 29.76, lng: -95.37 },
+  { name: 'London', lat: 51.51, lng: -0.13 },
+  { name: 'Paris', lat: 48.86, lng: 2.35 },
+  { name: 'Madrid', lat: 40.42, lng: -3.70 },
+  { name: 'Rome', lat: 41.90, lng: 12.50 },
+  { name: 'Moscow', lat: 55.76, lng: 37.62 },
+  { name: 'Kyiv', lat: 50.45, lng: 30.52 },
+  { name: 'Shanghai', lat: 31.23, lng: 121.47 },
+  { name: 'Beijing', lat: 39.90, lng: 116.40 },
+  { name: 'Hong Kong', lat: 22.32, lng: 114.17 },
+  { name: 'Seoul', lat: 37.57, lng: 126.98 },
+  { name: 'Mumbai', lat: 19.08, lng: 72.88 },
+  { name: 'Delhi', lat: 28.61, lng: 77.21 },
+  { name: 'Chennai', lat: 13.08, lng: 80.27 },
+  { name: 'Abu Dhabi', lat: 24.47, lng: 54.37 },
+  { name: 'Jeddah', lat: 21.42, lng: 39.83 },
+  { name: 'Melbourne', lat: -37.81, lng: 144.96 },
+  { name: 'Rio de Janeiro', lat: -22.91, lng: -43.17 },
+  { name: 'Bogotá', lat: 4.71, lng: -74.07 },
+  { name: 'Buenos Aires', lat: -34.60, lng: -58.38 },
+  { name: 'Mexico City', lat: 19.43, lng: -99.13 },
+  { name: 'Cairo', lat: 30.04, lng: 31.24 },
+  { name: 'Nairobi', lat: -1.29, lng: 36.82 },
+  { name: 'Lagos', lat: 6.52, lng: 3.38 },
+  { name: 'Cape Town', lat: -33.93, lng: 18.42 },
+  { name: 'Singapore', lat: 1.35, lng: 103.82 },
+  { name: 'Bangkok', lat: 13.76, lng: 100.50 },
+  { name: 'Jakarta', lat: -6.21, lng: 106.85 },
+  { name: 'Stockholm', lat: 59.33, lng: 18.07 },
+  { name: 'Helsinki', lat: 60.17, lng: 24.94 },
+  { name: 'Oslo', lat: 59.91, lng: 10.75 },
+  { name: 'Toronto', lat: 43.65, lng: -79.38 },
+  { name: 'Montréal', lat: 45.50, lng: -73.57 },
+  { name: 'Vancouver', lat: 49.28, lng: -123.12 },
 ];
+
+function useMapEventCityMap() {
+  return useMemo(() => {
+    const map = new Map<string, string>();
+    MOCK_EVENTS.forEach((e) => {
+      map.set(e.city.toLowerCase(), CATEGORY_COLORS[e.category]);
+    });
+    return map;
+  }, []);
+}
+
+function MapCityLightDot({
+  position, name, eventColor, index, sunDir,
+}: {
+  position: [number, number, number]; name: string; eventColor: string | null; index: number; sunDir: THREE.Vector3;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const [nightAmount, setNightAmount] = useState(0);
+  const dotColor = eventColor || '#ffd475';
+  const labelColor = eventColor || '#8899bb';
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (!groupRef.current || !meshRef.current) return;
+    const worldPos = new THREE.Vector3();
+    groupRef.current.getWorldPosition(worldPos);
+    const dot = worldPos.clone().normalize().dot(sunDir);
+    const night = THREE.MathUtils.clamp(-dot * 1.5, 0, 1);
+    setNightAmount(night);
+    const flicker = 0.7 + 0.3 * Math.sin(t * 3 + index * 1.7);
+    const mat = meshRef.current.material as THREE.MeshBasicMaterial;
+    mat.opacity = night * flicker;
+    meshRef.current.scale.setScalar(night > 0.1 ? 0.8 + night * 0.5 : 0);
+  });
+
+  return (
+    <group ref={groupRef} position={position}>
+      <Sphere ref={meshRef} args={[0.015, 6, 6]}>
+        <meshBasicMaterial color={dotColor} transparent opacity={0} />
+      </Sphere>
+      {nightAmount > 0.15 && (
+        <Html position={[0, 0.07, 0]} center distanceFactor={8} style={{ pointerEvents: 'none', whiteSpace: 'nowrap', userSelect: 'none' }}>
+          <div style={{
+            fontFamily: "'Syne', sans-serif",
+            fontSize: '7px',
+            fontWeight: 600,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: labelColor,
+            opacity: nightAmount * 0.85,
+            textShadow: eventColor ? `0 0 6px ${eventColor}60, 0 0 12px ${eventColor}30` : `0 0 4px rgba(255,212,117,0.3)`,
+            transition: 'opacity 0.4s ease',
+          }}>
+            {name}
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
 
 function MapCityLights({ sunPosition }: { sunPosition: [number, number, number] }) {
   const groupRef = useRef<THREE.Group>(null);
-  const lightsRef = useRef<(THREE.Mesh | null)[]>([]);
   const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+  const eventCityMap = useMapEventCityMap();
 
   const cities = useMemo(() => {
-    return MAP_CITY_COORDS.map(([lat, lng]) => {
-      const phi = (90 - lat) * (Math.PI / 180);
-      const theta = (lng + 180) * (Math.PI / 180);
+    return MAP_CITY_LIGHT_DATA.map((c) => {
+      const phi = (90 - c.lat) * (Math.PI / 180);
+      const theta = (c.lng + 180) * (Math.PI / 180);
       const r = 2.52;
       const x = -(r * Math.sin(phi) * Math.cos(theta));
       const y = r * Math.cos(phi);
       const z = r * Math.sin(phi) * Math.sin(theta);
-      return [x, y, z] as [number, number, number];
+      const eventColor = eventCityMap.get(c.name.toLowerCase()) || null;
+      return { position: [x, y, z] as [number, number, number], name: c.name, eventColor };
     });
-  }, []);
+  }, [eventCityMap]);
 
   useFrame(({ clock }) => {
     if (groupRef.current) {
       groupRef.current.rotation.y = clock.getElapsedTime() * 0.05;
     }
-    const t = clock.getElapsedTime();
-    lightsRef.current.forEach((mesh, i) => {
-      if (!mesh) return;
-      const worldPos = new THREE.Vector3();
-      mesh.getWorldPosition(worldPos);
-      const dot = worldPos.clone().normalize().dot(sunDir);
-      const nightAmount = THREE.MathUtils.clamp(-dot * 1.5, 0, 1);
-      const flicker = 0.7 + 0.3 * Math.sin(t * 3 + i * 1.7);
-      const mat = mesh.material as THREE.MeshBasicMaterial;
-      mat.opacity = nightAmount * flicker;
-      const s = nightAmount > 0.1 ? 0.8 + nightAmount * 0.5 : 0;
-      mesh.scale.setScalar(s);
-    });
   });
 
   return (
     <group ref={groupRef}>
-      {cities.map((pos, i) => (
-        <Sphere
-          key={i}
-          ref={(el) => { lightsRef.current[i] = el as THREE.Mesh | null; }}
-          args={[0.015, 6, 6]}
-          position={pos}
-        >
-          <meshBasicMaterial color="#ffd475" transparent opacity={0} />
-        </Sphere>
+      {cities.map((c, i) => (
+        <MapCityLightDot key={c.name} position={c.position} name={c.name} eventColor={c.eventColor} index={i} sunDir={sunDir} />
       ))}
     </group>
   );
