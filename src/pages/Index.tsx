@@ -5,6 +5,7 @@ import EventCards from '@/components/EventCards';
 import SearchFilter from '@/components/SearchFilter';
 import Navbar from '@/components/Navbar';
 import MapView from '@/components/MapView';
+import TagBubbles from '@/components/TagBubbles';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 
 const Index = () => {
@@ -32,6 +33,7 @@ const Index = () => {
     <div className="min-h-screen bg-background relative">
       <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
       <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
+      <TagBubbles />
       <EventCards events={filteredEvents} />
 
       <SearchFilter
