@@ -1,10 +1,17 @@
 export type AdLayout = 'banner' | 'split' | 'showcase';
 export type AdTransition = 'fade' | 'slide' | 'flip';
+export type AdTransitionSpeed = 'slow' | 'normal' | 'fast';
 
 export const AD_TRANSITION_OPTIONS: { value: AdTransition; label: string }[] = [
   { value: 'fade', label: 'Fade' },
   { value: 'slide', label: 'Slide' },
   { value: 'flip', label: 'Flip' },
+];
+
+export const AD_TRANSITION_SPEED_OPTIONS: { value: AdTransitionSpeed; label: string; seconds: number }[] = [
+  { value: 'slow', label: 'Slow', seconds: 0.8 },
+  { value: 'normal', label: 'Normal', seconds: 0.45 },
+  { value: 'fast', label: 'Fast', seconds: 0.2 },
 ];
 
 export interface SponsoredAd {
@@ -23,6 +30,8 @@ export interface SponsoredAd {
   displayDuration: number;
   /** Transition effect when rotating. Default 'fade'. */
   transition?: AdTransition;
+  /** Transition speed. Default 'normal'. */
+  transitionSpeed?: AdTransitionSpeed;
   createdAt: string;
 }
 
