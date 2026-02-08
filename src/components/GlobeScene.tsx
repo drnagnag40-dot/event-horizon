@@ -1,39 +1,42 @@
 import { useRef, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { Sphere, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
+import { TextureLoader } from 'three';
 
 function Globe() {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
+  const earthTexture = useLoader(TextureLoader, '/earth-texture.jpg');
 
   useFrame(({ clock }) => {
     if (meshRef.current) {
       meshRef.current.rotation.y = clock.getElapsedTime() * 0.1;
     }
     if (glowRef.current) {
-      glowRef.current.rotation.y = clock.getElapsedTime() * 0.08;
+      glowRef.current.rotation.y = clock.getElapsedTime() * 0.1;
     }
   });
 
   return (
     <group>
-      {/* Main globe */}
+      {/* Main globe with Earth texture */}
       <Sphere ref={meshRef} args={[2, 64, 64]}>
         <meshStandardMaterial
-          color="#1a1a3e"
-          wireframe
+          map={earthTexture}
           transparent
-          opacity={0.3}
+          opacity={0.85}
+          emissive="#1a1a4e"
+          emissiveIntensity={0.1}
         />
       </Sphere>
 
-      {/* Glow sphere */}
+      {/* Atmosphere glow */}
       <Sphere ref={glowRef} args={[2.05, 64, 64]}>
         <meshBasicMaterial
-          color="#6366f1"
+          color="#4facfe"
           transparent
-          opacity={0.08}
+          opacity={0.07}
           side={THREE.BackSide}
         />
       </Sphere>
