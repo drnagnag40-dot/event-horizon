@@ -1,0 +1,161 @@
+import { useRef, useMemo } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Sphere, OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
+
+function Globe() {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.y = clock.getElapsedTime() * 0.1;
+    }
+    if (glowRef.current) {
+      glowRef.current.rotation.y = clock.getElapsedTime() * 0.08;
+    }
+  });
+
+  return (
+    <group>
+      {/* Main globe */}
+      <Sphere ref={meshRef} args={[2, 64, 64]}>
+        <meshStandardMaterial
+          color="#1a1a3e"
+          wireframe
+          transparent
+          opacity={0.3}
+        />
+      </Sphere>
+
+      {/* Glow sphere */}
+      <Sphere ref={glowRef} args={[2.05, 64, 64]}>
+        <meshBasicMaterial
+          color="#6366f1"
+          transparent
+          opacity={0.08}
+          side={THREE.BackSide}
+        />
+      </Sphere>
+
+      {/* Outer glow */}
+      <Sphere args={[2.3, 32, 32]}>
+        <meshBasicMaterial
+          color="#8b5cf6"
+          transparent
+          opacity={0.04}
+          side={THREE.BackSide}
+        />
+      </Sphere>
+
+      {/* Event markers */}
+      <EventMarkers />
+    </group>
+  );
+}
+
+function EventMarkers() {
+  const markersRef = useRef<THREE.Group>(null);
+
+  const markers = useMemo(() => {
+    const positions: { lat: number; lng: number; color: string }[] = [
+      { lat: 35.67, lng: 139.65, color: '#6366f1' },   // Tokyo
+      { lat: 52.52, lng: 13.40, color: '#22d3ee' },     // Berlin
+      { lat: 25.20, lng: 55.27, color: '#ec4899' },     // Dubai
+      { lat: 37.77, lng: -122.42, color: '#10b981' },   // SF
+      { lat: -33.87, lng: 151.21, color: '#f59e0b' },   // Sydney
+      { lat: -23.55, lng: -46.63, color: '#8b5cf6' },   // São Paulo
+      { lat: 48.86, lng: 2.35, color: '#6366f1' },      // Paris
+      { lat: 51.51, lng: -0.13, color: '#22d3ee' },     // London
+    ];
+
+    return positions.map((p) => {
+      const phi = (90 - p.lat) * (Math.PI / 180);
+      const theta = (p.lng + 180) * (Math.PI / 180);
+      const x = -(2.05) * Math.sin(phi) * Math.cos(theta);
+      const y = (2.05) * Math.cos(phi);
+      const z = (2.05) * Math.sin(phi) * Math.sin(theta);
+      return { position: [x, y, z] as [number, number, number], color: p.color };
+    });
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (markersRef.current) {
+      markersRef.current.rotation.y = clock.getElapsedTime() * 0.1;
+    }
+  });
+
+  return (
+    <group ref={markersRef}>
+      {markers.map((m, i) => (
+        <group key={i} position={m.position}>
+          <Sphere args={[0.04, 16, 16]}>
+            <meshBasicMaterial color={m.color} />
+          </Sphere>
+          <Sphere args={[0.08, 16, 16]}>
+            <meshBasicMaterial color={m.color} transparent opacity={0.2} />
+          </Sphere>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function FloatingParticles() {
+  const particlesRef = useRef<THREE.Points>(null);
+
+  const particles = useMemo(() => {
+    const count = 500;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 15;
+    }
+    return positions;
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (particlesRef.current) {
+      particlesRef.current.rotation.y = clock.getElapsedTime() * 0.02;
+      particlesRef.current.rotation.x = clock.getElapsedTime() * 0.01;
+    }
+  });
+
+  return (
+    <points ref={particlesRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={particles.length / 3}
+          array={particles}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial color="#6366f1" size={0.02} transparent opacity={0.6} sizeAttenuation />
+    </points>
+  );
+}
+
+export default function GlobeScene() {
+  return (
+    <div className="absolute inset-0 z-0">
+      <Canvas
+        camera={{ position: [0, 0, 5.5], fov: 45 }}
+        gl={{ antialias: true, alpha: true }}
+        style={{ background: 'transparent' }}
+      >
+        <ambientLight intensity={0.3} />
+        <pointLight position={[10, 10, 10]} intensity={0.6} color="#6366f1" />
+        <pointLight position={[-10, -10, -10]} intensity={0.3} color="#ec4899" />
+        <Globe />
+        <FloatingParticles />
+        <OrbitControls
+          enableZoom={false}
+          enablePan={false}
+          autoRotate={false}
+          maxPolarAngle={Math.PI * 0.7}
+          minPolarAngle={Math.PI * 0.3}
+        />
+      </Canvas>
+    </div>
+  );
+}
