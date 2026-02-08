@@ -70,7 +70,7 @@ const Index = () => {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5 }}
         >
-          <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
+          <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} />
 
           <Suspense fallback={null}>
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
