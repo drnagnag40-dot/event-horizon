@@ -1,22 +1,38 @@
-import { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { SponsoredAd } from '@/data/sponsoredAds';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { SponsoredAd, AdTransition } from '@/data/sponsoredAds';
 import AdBanner from './AdBanner';
+
+const TRANSITION_VARIANTS: Record<AdTransition, { initial: Record<string, number>; animate: Record<string, number>; exit: Record<string, number> }> = {
+  fade: {
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -10 },
+  },
+  slide: {
+    initial: { opacity: 0, x: 80 },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: -80 },
+  },
+  flip: {
+    initial: { opacity: 0, rotateY: 90, scale: 0.9 },
+    animate: { opacity: 1, rotateY: 0, scale: 1 },
+    exit: { opacity: 0, rotateY: -90, scale: 0.9 },
+  },
+};
 
 interface Props {
   ads: SponsoredAd[];
   fallbackImage?: string;
 }
 
-/**
- * Rotates through multiple ads assigned to the same slot,
- * each displaying for its configured `displayDuration` seconds.
- */
 export default function RotatingAdSlot({ ads, fallbackImage }: Props) {
   const [index, setIndex] = useState(0);
 
   const currentAd = ads[index % ads.length];
   const duration = (currentAd?.displayDuration ?? 8) * 1000;
+  const effect = currentAd?.transition ?? 'fade';
+  const variants = TRANSITION_VARIANTS[effect];
 
   const advance = useCallback(() => {
     if (ads.length <= 1) return;
@@ -32,14 +48,14 @@ export default function RotatingAdSlot({ ads, fallbackImage }: Props) {
   if (ads.length === 0) return null;
 
   return (
-    <div className="relative">
+    <div className="relative" style={{ perspective: effect === 'flip' ? 1200 : undefined }}>
       <AnimatePresence mode="wait">
         <motion.div
           key={currentAd.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
+          initial={variants.initial}
+          animate={variants.animate}
+          exit={variants.exit}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
           <AdBanner
             slotId={currentAd.slotId}

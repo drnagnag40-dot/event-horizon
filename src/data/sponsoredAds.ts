@@ -1,4 +1,11 @@
 export type AdLayout = 'banner' | 'split' | 'showcase';
+export type AdTransition = 'fade' | 'slide' | 'flip';
+
+export const AD_TRANSITION_OPTIONS: { value: AdTransition; label: string }[] = [
+  { value: 'fade', label: 'Fade' },
+  { value: 'slide', label: 'Slide' },
+  { value: 'flip', label: 'Flip' },
+];
 
 export interface SponsoredAd {
   id: string;
@@ -14,6 +21,8 @@ export interface SponsoredAd {
   endDate?: string;
   /** How many seconds this ad displays before rotating to the next. Default 8. */
   displayDuration: number;
+  /** Transition effect when rotating. Default 'fade'. */
+  transition?: AdTransition;
   createdAt: string;
 }
 
