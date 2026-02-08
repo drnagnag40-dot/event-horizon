@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import { MapPin, Calendar, Users, Heart, ExternalLink, Play } from 'lucide-react';
+import { MapPin, Calendar, Users, Heart, ExternalLink } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 
@@ -45,11 +45,16 @@ function AnimatedThumbnail({
         alt={title}
         className="absolute inset-0 w-full h-full object-cover"
         animate={{
-          scale: isHovered ? 1.15 : 1,
+          scale: isHovered ? [1, 1.08, 1.15] : 1,
           filter: isHovered ? 'brightness(1.1)' : 'brightness(0.85)',
         }}
-        transition={{ duration: 6, ease: 'linear' }}
-        style={{ transformOrigin: 'center center' }}
+        transition={{
+          scale: isHovered
+            ? { duration: 8, ease: 'linear', repeat: Infinity, repeatType: 'reverse' }
+            : { duration: 0.6, ease: 'easeOut' },
+          filter: { duration: 0.4 },
+        }}
+        style={{ transformOrigin: isHovered ? 'center top' : 'center center' }}
       />
 
       {/* Cinematic gradient overlay */}
@@ -72,25 +77,6 @@ function AnimatedThumbnail({
         )}
       </AnimatePresence>
 
-      {/* Play button indicator */}
-      <AnimatePresence>
-        {isHovered && (
-          <motion.div
-            className="absolute inset-0 flex items-center justify-center"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.5 }}
-            transition={{ duration: 0.25 }}
-          >
-            <div
-              className="w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-md border border-white/20"
-              style={{ background: `${categoryColor}40` }}
-            >
-              <Play className="w-5 h-5 text-white fill-white ml-0.5" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {isFeatured && (
         <span className="absolute top-3 left-3 text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full bg-glow-gold/20 text-glow-gold border border-glow-gold/30 backdrop-blur-sm z-10">
