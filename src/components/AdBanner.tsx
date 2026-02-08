@@ -18,6 +18,24 @@ interface AdSlotProps {
   subtitle?: string;
   /** CTA button label */
   cta?: string;
+  /** Custom click handler for analytics */
+  onAdClick?: (slotId: string, layout: AdLayout) => void;
+}
+
+function trackAdEvent(type: 'click' | 'impression', slotId: string, layout: AdLayout) {
+  const event = { type, slotId, layout, timestamp: new Date().toISOString() };
+  console.log(`[Ad ${type}]`, event);
+
+  // Store in localStorage for basic analytics
+  const key = `ad_${type}s`;
+  const existing = JSON.parse(localStorage.getItem(key) || '[]');
+  existing.push(event);
+  // Keep last 500 events
+  if (existing.length > 500) existing.splice(0, existing.length - 500);
+  localStorage.setItem(key, JSON.stringify(existing));
+
+  // Dispatch custom event for external analytics integrations
+  window.dispatchEvent(new CustomEvent(`ad-${type}`, { detail: event }));
 }
 
 /**
@@ -32,11 +50,17 @@ export default function AdBanner({
   headline,
   subtitle,
   cta,
+  onAdClick,
 }: AdSlotProps) {
+  const handleClick = () => {
+    trackAdEvent('click', slotId, layout);
+    onAdClick?.(slotId, layout);
+  };
+
   const Wrapper = href ? 'a' : 'div';
   const wrapperProps = href
-    ? { href, target: '_blank' as const, rel: 'noopener noreferrer sponsored' as string }
-    : {};
+    ? { href, target: '_blank' as const, rel: 'noopener noreferrer sponsored' as string, onClick: handleClick }
+    : { onClick: handleClick };
 
   if (layout === 'split') {
     return (
@@ -231,4 +255,11 @@ export default function AdBanner({
       </div>
     </section>
   );
+}
+
+/** Utility to read stored ad analytics from localStorage */
+export function getAdAnalytics() {
+  const clicks = JSON.parse(localStorage.getItem('ad_clicks') || '[]');
+  const impressions = JSON.parse(localStorage.getItem('ad_impressions') || '[]');
+  return { clicks, impressions };
 }
