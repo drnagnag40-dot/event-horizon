@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Pencil, Link, Type, Image as ImageIcon, Megaphone } from 'lucide-react';
-import { SponsoredAd, AdLayout, AD_SLOT_OPTIONS } from '@/data/sponsoredAds';
+import { SponsoredAd, AdLayout, AdTransition, AD_SLOT_OPTIONS, AD_TRANSITION_OPTIONS } from '@/data/sponsoredAds';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -39,6 +39,7 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
   const [imageUrl, setImageUrl] = useState<string | undefined>(editAd?.imageUrl);
   const [isActive, setIsActive] = useState(editAd?.isActive ?? true);
   const [displayDuration, setDisplayDuration] = useState(editAd?.displayDuration ?? 8);
+  const [transition, setTransition] = useState<AdTransition>(editAd?.transition ?? 'fade');
   const [startDate, setStartDate] = useState(editAd?.startDate ?? '');
   const [endDate, setEndDate] = useState(editAd?.endDate ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -65,6 +66,7 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
       imageUrl,
       isActive,
       displayDuration,
+      transition,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
       createdAt: editAd?.createdAt ?? new Date().toISOString().split('T')[0],
@@ -194,6 +196,19 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
                       How long this ad shows before rotating to the next (3–60s)
                     </span>
                   </div>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Transition Effect</Label>
+                  <Select value={transition} onValueChange={(v) => setTransition(v as AdTransition)}>
+                    <SelectTrigger className="mt-1 bg-muted/30 border-border/50">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {AD_TRANSITION_OPTIONS.map((t) => (
+                        <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
