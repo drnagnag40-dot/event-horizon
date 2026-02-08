@@ -143,7 +143,7 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
   return (
     <motion.div
       ref={cardRef}
-      className="group relative"
+      className="group relative cursor-pointer"
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -152,6 +152,7 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={handleMouseLeave}
+      onClick={onClick}
     >
       <NetflixHoverWrapper>
         <div className="holo-border rounded-2xl overflow-hidden">
@@ -163,7 +164,7 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
               >
                 {event.category}
               </span>
-              <button onClick={() => setSaved(!saved)} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
                 <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent scale-110' : 'text-muted-foreground'}`} />
               </button>
             </div>
@@ -196,7 +197,7 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
 
             <div className="flex items-center justify-between mt-5 pt-4 border-t border-border">
               <span className="font-display font-bold text-foreground">{event.price}</span>
-              <button onClick={onClick} className="flex items-center gap-1.5 text-sm text-primary hover:text-glow-secondary transition-colors group/btn">
+              <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="flex items-center gap-1.5 text-sm text-primary hover:text-glow-secondary transition-colors group/btn">
                 <span>Details</span>
                 <ExternalLink className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
               </button>
@@ -219,13 +220,14 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
   return (
     <motion.div
-      className="group relative"
+      className="group relative cursor-pointer"
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onClick={onClick}
     >
       <NetflixHoverWrapper>
         <div className="relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-500">
@@ -243,7 +245,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
               <span className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full" style={{ background: `${categoryColor}20`, color: categoryColor }}>
                 {event.category}
               </span>
-              <button onClick={() => setSaved(!saved)} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
                 <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
               </button>
             </div>
@@ -281,7 +283,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
             <div className="flex items-center justify-between pt-4 border-t border-border">
               <span className="font-display font-bold text-foreground">{event.price}</span>
-              <button onClick={onClick} className="text-sm text-primary hover:text-glow-secondary transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="text-sm text-primary hover:text-glow-secondary transition-colors">
                 Learn more →
               </button>
             </div>
@@ -303,13 +305,14 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
 
   return (
     <motion.div
-      className="group relative"
+      className="group relative cursor-pointer"
       initial={{ opacity: 0, scale: 0.9 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onClick={onClick}
     >
       <NetflixHoverWrapper>
         <div className="relative rounded-2xl overflow-hidden glass transition-all duration-500">
@@ -341,11 +344,11 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
             <div className="flex items-center justify-between pt-4 border-t border-border">
               <div className="flex items-center gap-2">
                 <span className="font-display font-bold text-foreground">{event.price}</span>
-                <button onClick={() => setSaved(!saved)} className="p-1.5 rounded-full hover:bg-muted/50 transition-colors">
+                <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-1.5 rounded-full hover:bg-muted/50 transition-colors">
                   <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
                 </button>
               </div>
-              <button onClick={onClick} className="text-sm text-primary hover:text-glow-secondary transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="text-sm text-primary hover:text-glow-secondary transition-colors">
                 Explore →
               </button>
             </div>
