@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight, Check, GripVertical } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight, GripVertical } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -38,16 +38,188 @@ interface AdminEventTableProps {
 }
 
 type EditingCell = { eventId: string; field: 'title' | 'city' | 'price' | 'category' } | null;
-
 type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city' | 'price' | 'status';
+type StatusFilter = 'all' | 'open' | 'closed' | 'featured';
 
 const ALL_CATEGORIES: EventCategory[] = [
   'Orthodontics', 'Implants', 'Cosmetic', 'Endodontics',
   'Pediatric', 'Surgery', 'Radiology', 'General',
 ];
 
-type StatusFilter = 'all' | 'open' | 'closed' | 'featured';
+/* ─── Extracted: InlineInput ─── */
+const InlineInput = ({
+  eventId, field, value, editingCell, editValue, setEditValue,
+  onStartEditing, onCommit, onCancel,
+}: {
+  eventId: string;
+  field: NonNullable<EditingCell>['field'];
+  value: string;
+  editingCell: EditingCell;
+  editValue: string;
+  setEditValue: (v: string) => void;
+  onStartEditing: (eventId: string, field: NonNullable<EditingCell>['field'], value: string) => void;
+  onCommit: () => void;
+  onCancel: () => void;
+}) => {
+  const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
+  const isEditing = editingCell?.eventId === eventId && editingCell?.field === field;
 
+  useEffect(() => {
+    if (isEditing && inputRef.current) inputRef.current.focus();
+  }, [isEditing]);
+
+  if (!isEditing) {
+    return (
+      <span
+        className="cursor-text rounded px-1 -mx-1 hover:bg-muted/50 transition-colors"
+        onDoubleClick={(e) => { e.stopPropagation(); onStartEditing(eventId, field, value); }}
+        title="Double-click to edit"
+      >
+        {field === 'category' ? (
+          <Badge variant="outline" className="text-[10px] border-border/50" style={{ color: CATEGORY_COLORS[value as EventCategory] }}>
+            {value}
+          </Badge>
+        ) : value}
+      </span>
+    );
+  }
+
+  if (field === 'category') {
+    return (
+      <select
+        ref={inputRef as React.RefObject<HTMLSelectElement>}
+        value={editValue}
+        onChange={(e) => setEditValue(e.target.value)}
+        onBlur={onCommit}
+        onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Enter') onCommit(); }}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-background border border-primary/40 rounded px-1.5 py-0.5 text-[10px] font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+      >
+        {ALL_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+      </select>
+    );
+  }
+
+  return (
+    <input
+      ref={inputRef as React.RefObject<HTMLInputElement>}
+      value={editValue}
+      onChange={(e) => setEditValue(e.target.value)}
+      onBlur={onCommit}
+      onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Enter') onCommit(); }}
+      onClick={(e) => e.stopPropagation()}
+      className="bg-background border border-primary/40 rounded px-1.5 py-0.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-primary"
+    />
+  );
+};
+
+/* ─── Extracted: SortableRow ─── */
+const SortableRow = ({
+  event, isSelected, isDragEnabled, onSelect, onToggle, onEdit, onDelete,
+  cap, deadlinePassed, renderInlineInput,
+}: {
+  event: DentalEvent;
+  isSelected: boolean;
+  isDragEnabled: boolean;
+  onSelect: () => void;
+  onToggle: (e?: React.MouseEvent) => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  cap: number;
+  deadlinePassed: boolean;
+  renderInlineInput: (field: NonNullable<EditingCell>['field'], value: string) => React.ReactNode;
+}) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: event.id, disabled: !isDragEnabled });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    position: 'relative' as const,
+    zIndex: isDragging ? 10 : undefined,
+  };
+
+  return (
+    <TableRow
+      ref={setNodeRef}
+      style={style}
+      className={`cursor-pointer border-border/30 group transition-colors ${
+        isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
+      } ${isDragging ? 'shadow-lg' : ''}`}
+      onClick={(e) => { if (e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); onToggle(e); } else { onSelect(); } }}
+    >
+      {isDragEnabled && (
+        <TableCell className="w-8">
+          <button
+            {...attributes}
+            {...listeners}
+            onClick={(e) => e.stopPropagation()}
+            className="p-1 cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+          >
+            <GripVertical className="w-4 h-4" />
+          </button>
+        </TableCell>
+      )}
+      <TableCell>
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={() => onToggle()}
+          onClick={(e) => { e.stopPropagation(); onToggle(e as unknown as React.MouseEvent); }}
+          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+        />
+      </TableCell>
+      <TableCell className="font-medium text-sm max-w-[240px]">
+        <div className="flex items-center gap-2">
+          {event.isFeatured && (
+            <span className="w-1.5 h-1.5 rounded-full bg-glow-gold animate-glow-pulse flex-shrink-0" />
+          )}
+          {renderInlineInput('title', event.title)}
+        </div>
+      </TableCell>
+      <TableCell>{renderInlineInput('category', event.category)}</TableCell>
+      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+        {format(new Date(event.date), 'MMM d, yyyy')}
+        {event.endDate && ` – ${format(new Date(event.endDate), 'MMM d')}`}
+      </TableCell>
+      <TableCell className="text-xs text-muted-foreground">
+        {renderInlineInput('city', event.city)}
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-2">
+          <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${cap}%`,
+                backgroundColor: cap > 80 ? 'hsl(0, 70%, 55%)' : cap > 50 ? 'hsl(40, 90%, 60%)' : 'hsl(160, 70%, 50%)',
+              }}
+            />
+          </div>
+          <span className="text-[10px] text-muted-foreground w-8">{cap}%</span>
+        </div>
+      </TableCell>
+      <TableCell className="text-xs font-medium text-foreground">
+        {renderInlineInput('price', event.price)}
+      </TableCell>
+      <TableCell>
+        <span className={`text-[10px] px-2 py-0.5 rounded-full ${deadlinePassed ? 'bg-destructive/10 text-destructive' : 'bg-glow-cyan/10 text-glow-cyan'}`}>
+          {deadlinePassed ? 'Closed' : 'Open'}
+        </span>
+      </TableCell>
+      <TableCell className="text-right">
+        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors" title="Edit event">
+            <Pencil className="w-3.5 h-3.5 text-primary" />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors" title="Delete event">
+            <Trash2 className="w-3.5 h-3.5 text-destructive" />
+          </button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+};
+
+/* ─── Main Component ─── */
 const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete, onUpdateEvent, onReorder }: AdminEventTableProps) => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
@@ -78,35 +250,20 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   };
 
   const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortAsc(!sortAsc);
-    } else {
-      setSortKey(key);
-      setSortAsc(true);
-    }
+    if (sortKey === key) setSortAsc(!sortAsc);
+    else { setSortKey(key); setSortAsc(true); }
   };
 
   const filtered = useMemo(() => {
     const now = new Date();
     return events
       .filter((e) => {
-        // Text search
         const q = search.toLowerCase();
-        if (q && !(
-          e.title.toLowerCase().includes(q) ||
-          e.city.toLowerCase().includes(q) ||
-          e.category.toLowerCase().includes(q) ||
-          e.country.toLowerCase().includes(q)
-        )) return false;
-
-        // Category filter
+        if (q && !(e.title.toLowerCase().includes(q) || e.city.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || e.country.toLowerCase().includes(q))) return false;
         if (categoryFilter && e.category !== categoryFilter) return false;
-
-        // Status filter
         if (statusFilter === 'open' && new Date(e.registrationDeadline) < now) return false;
         if (statusFilter === 'closed' && new Date(e.registrationDeadline) >= now) return false;
         if (statusFilter === 'featured' && !e.isFeatured) return false;
-
         return true;
       })
       .sort((a, b) => {
@@ -119,8 +276,9 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
           case 'city': cmp = `${a.city}, ${a.country}`.localeCompare(`${b.city}, ${b.country}`); break;
           case 'price': cmp = a.price.localeCompare(b.price); break;
           case 'status': {
-            const aOpen = new Date(a.registrationDeadline) >= now ? 0 : 1;
-            const bOpen = new Date(b.registrationDeadline) >= now ? 0 : 1;
+            const now2 = new Date();
+            const aOpen = new Date(a.registrationDeadline) >= now2 ? 0 : 1;
+            const bOpen = new Date(b.registrationDeadline) >= now2 ? 0 : 1;
             cmp = aOpen - bOpen;
             break;
           }
@@ -129,7 +287,6 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
       });
   }, [events, search, sortKey, sortAsc, categoryFilter, statusFilter]);
 
-  // Reset page when filters change
   useMemo(() => { setPage(1); }, [search, categoryFilter, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -140,11 +297,8 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   const someSelected = allFilteredIds.some((id) => selected.has(id));
 
   const toggleAll = useCallback(() => {
-    if (allSelected) {
-      setSelected(new Set());
-    } else {
-      setSelected(new Set(allFilteredIds));
-    }
+    if (allSelected) setSelected(new Set());
+    else setSelected(new Set(allFilteredIds));
   }, [allSelected, allFilteredIds]);
 
   const lastClickedRef = useRef<string | null>(null);
@@ -154,7 +308,6 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
     const ctrlKey = e?.metaKey || e?.ctrlKey || false;
 
     if (shiftKey && lastClickedRef.current) {
-      // Range selection
       const ids = paginated.map((ev) => ev.id);
       const lastIdx = ids.indexOf(lastClickedRef.current);
       const curIdx = ids.indexOf(id);
@@ -167,28 +320,17 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
           rangeIds.forEach((rid) => next.add(rid));
           return next;
         });
+        lastClickedRef.current = id;
         return;
       }
     }
 
-    if (ctrlKey) {
-      // Toggle single
-      setSelected((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-      });
-    } else {
-      // Simple toggle (checkbox click without modifier)
-      setSelected((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-      });
-    }
-
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
     lastClickedRef.current = id;
   }, [paginated]);
 
@@ -201,9 +343,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
 
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (sortKey !== col) return <ChevronDown className="w-3 h-3 opacity-30" />;
-    return sortAsc
-      ? <ChevronUp className="w-3 h-3 text-primary" />
-      : <ChevronDown className="w-3 h-3 text-primary" />;
+    return sortAsc ? <ChevronUp className="w-3 h-3 text-primary" /> : <ChevronDown className="w-3 h-3 text-primary" />;
   };
 
   const capacityPercent = (e: DentalEvent) => Math.round((e.attendees / e.maxAttendees) * 100);
@@ -231,161 +371,6 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   };
 
   const cancelEdit = () => setEditingCell(null);
-
-  const InlineInput = ({ eventId, field, value }: { eventId: string; field: NonNullable<EditingCell>['field']; value: string }) => {
-    const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
-    const isEditing = editingCell?.eventId === eventId && editingCell?.field === field;
-
-    useEffect(() => {
-      if (isEditing && inputRef.current) inputRef.current.focus();
-    }, [isEditing]);
-
-    if (!isEditing) {
-      return (
-        <span
-          className="cursor-text rounded px-1 -mx-1 hover:bg-muted/50 transition-colors"
-          onDoubleClick={(e) => { e.stopPropagation(); startEditing(eventId, field, value); }}
-          title="Double-click to edit"
-        >
-          {field === 'category' ? (
-            <Badge variant="outline" className="text-[10px] border-border/50" style={{ color: CATEGORY_COLORS[value as EventCategory] }}>
-              {value}
-            </Badge>
-          ) : value}
-        </span>
-      );
-    }
-
-    if (field === 'category') {
-      return (
-        <select
-          ref={inputRef as React.RefObject<HTMLSelectElement>}
-          value={editValue}
-          onChange={(e) => setEditValue(e.target.value)}
-          onBlur={commitEdit}
-          onKeyDown={(e) => { if (e.key === 'Escape') cancelEdit(); if (e.key === 'Enter') commitEdit(); }}
-          onClick={(e) => e.stopPropagation()}
-          className="bg-background border border-primary/40 rounded px-1.5 py-0.5 text-[10px] font-medium focus:outline-none focus:ring-1 focus:ring-primary"
-        >
-          {ALL_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
-        </select>
-      );
-    }
-
-    return (
-      <input
-        ref={inputRef as React.RefObject<HTMLInputElement>}
-        value={editValue}
-        onChange={(e) => setEditValue(e.target.value)}
-        onBlur={commitEdit}
-        onKeyDown={(e) => { if (e.key === 'Escape') cancelEdit(); if (e.key === 'Enter') commitEdit(); }}
-        onClick={(e) => e.stopPropagation()}
-        className="bg-background border border-primary/40 rounded px-1.5 py-0.5 text-sm w-full focus:outline-none focus:ring-1 focus:ring-primary"
-      />
-    );
-  };
-
-  const SortableRow = ({ event, isSelected, isDragEnabled, onSelect, onToggle, onEdit, onDelete, capacityPercent: cap, deadlinePassed, renderInlineInput }: {
-    event: DentalEvent;
-    isSelected: boolean;
-    isDragEnabled: boolean;
-    onSelect: () => void;
-    onToggle: (e?: React.MouseEvent) => void;
-    onEdit: () => void;
-    onDelete: () => void;
-    capacityPercent: number;
-    deadlinePassed: boolean;
-    renderInlineInput: (field: NonNullable<EditingCell>['field'], value: string) => React.ReactNode;
-  }) => {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: event.id, disabled: !isDragEnabled });
-    const style = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-      opacity: isDragging ? 0.5 : 1,
-      position: 'relative' as const,
-      zIndex: isDragging ? 10 : undefined,
-    };
-
-    return (
-      <TableRow
-        ref={setNodeRef}
-        style={style}
-        className={`cursor-pointer border-border/30 group transition-colors ${
-          isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
-        } ${isDragging ? 'shadow-lg' : ''}`}
-        onClick={(e) => { if (e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); onToggle(e); } else { onSelect(); } }}
-      >
-        {isDragEnabled && (
-          <TableCell className="w-8">
-            <button
-              {...attributes}
-              {...listeners}
-              onClick={(e) => e.stopPropagation()}
-              className="p-1 cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-            >
-              <GripVertical className="w-4 h-4" />
-            </button>
-          </TableCell>
-        )}
-        <TableCell>
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={() => onToggle()}
-            onClick={(e) => { e.stopPropagation(); onToggle(e as unknown as React.MouseEvent); }}
-            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-          />
-        </TableCell>
-        <TableCell className="font-medium text-sm max-w-[240px]">
-          <div className="flex items-center gap-2">
-            {event.isFeatured && (
-              <span className="w-1.5 h-1.5 rounded-full bg-glow-gold animate-glow-pulse flex-shrink-0" />
-            )}
-            {renderInlineInput('title', event.title)}
-          </div>
-        </TableCell>
-        <TableCell>{renderInlineInput('category', event.category)}</TableCell>
-        <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-          {format(new Date(event.date), 'MMM d, yyyy')}
-          {event.endDate && ` – ${format(new Date(event.endDate), 'MMM d')}`}
-        </TableCell>
-        <TableCell className="text-xs text-muted-foreground">
-          {renderInlineInput('city', event.city)}
-        </TableCell>
-        <TableCell>
-          <div className="flex items-center gap-2">
-            <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all"
-                style={{
-                  width: `${cap}%`,
-                  backgroundColor: cap > 80 ? 'hsl(0, 70%, 55%)' : cap > 50 ? 'hsl(40, 90%, 60%)' : 'hsl(160, 70%, 50%)',
-                }}
-              />
-            </div>
-            <span className="text-[10px] text-muted-foreground w-8">{cap}%</span>
-          </div>
-        </TableCell>
-        <TableCell className="text-xs font-medium text-foreground">
-          {renderInlineInput('price', event.price)}
-        </TableCell>
-        <TableCell>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full ${deadlinePassed ? 'bg-destructive/10 text-destructive' : 'bg-glow-cyan/10 text-glow-cyan'}`}>
-            {deadlinePassed ? 'Closed' : 'Open'}
-          </span>
-        </TableCell>
-        <TableCell className="text-right">
-          <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors" title="Edit event">
-              <Pencil className="w-3.5 h-3.5 text-primary" />
-            </button>
-            <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors" title="Delete event">
-              <Trash2 className="w-3.5 h-3.5 text-destructive" />
-            </button>
-          </div>
-        </TableCell>
-      </TableRow>
-    );
-  };
 
   const activeFilterCount = (categoryFilter ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0);
 
@@ -447,8 +432,6 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                 </button>
               )}
             </div>
-
-            {/* Category chips */}
             <div>
               <span className="text-xs text-muted-foreground mb-2 block">Category</span>
               <div className="flex flex-wrap gap-1.5">
@@ -467,17 +450,10 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                 ))}
               </div>
             </div>
-
-            {/* Status chips */}
             <div>
               <span className="text-xs text-muted-foreground mb-2 block">Status</span>
               <div className="flex flex-wrap gap-1.5">
-                {([
-                  ['all', 'All'],
-                  ['open', 'Open'],
-                  ['closed', 'Closed'],
-                  ['featured', 'Featured'],
-                ] as [StatusFilter, string][]).map(([key, label]) => (
+                {([['all', 'All'], ['open', 'Open'], ['closed', 'Closed'], ['featured', 'Featured']] as [StatusFilter, string][]).map(([key, label]) => (
                   <button
                     key={key}
                     onClick={() => setStatusFilter(key)}
@@ -492,8 +468,6 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                 ))}
               </div>
             </div>
-
-            {/* Result count */}
             <div className="text-xs text-muted-foreground pt-1 border-t border-border/30">
               Showing {filtered.length} of {events.length} events
             </div>
@@ -516,10 +490,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
               <span className="text-sm font-medium text-foreground">
                 {selected.size} event{selected.size !== 1 ? 's' : ''} selected
               </span>
-              <button
-                onClick={clearSelection}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-              >
+              <button onClick={clearSelection} className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
                 <X className="w-3 h-3" /> Clear
               </button>
             </div>
@@ -536,19 +507,12 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
         )}
       </AnimatePresence>
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-        modifiers={[restrictToVerticalAxis]}
-      >
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToVerticalAxis]}>
         <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-border/50">
-                {isDefaultOrder && (
-                  <TableHead className="w-8 text-xs font-medium text-muted-foreground" />
-                )}
+                {isDefaultOrder && <TableHead className="w-8 text-xs font-medium text-muted-foreground" />}
                 <TableHead className="w-10">
                   <Checkbox
                     checked={allSelected ? true : someSelected ? 'indeterminate' : false}
@@ -557,13 +521,8 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                   />
                 </TableHead>
                 {([
-                  ['title', 'Event'],
-                  ['category', 'Category'],
-                  ['date', 'Date'],
-                  ['city', 'Location'],
-                  ['attendees', 'Capacity'],
-                  ['price', 'Price'],
-                  ['status', 'Status'],
+                  ['title', 'Event'], ['category', 'Category'], ['date', 'Date'],
+                  ['city', 'Location'], ['attendees', 'Capacity'], ['price', 'Price'], ['status', 'Status'],
                 ] as [SortKey, string][]).map(([key, label]) => (
                   <TableHead
                     key={key}
@@ -590,10 +549,20 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                     onToggle={(e) => handleRowSelect(event.id, e)}
                     onEdit={() => onEditEvent(event)}
                     onDelete={() => onDeleteEvent(event)}
-                    capacityPercent={capacityPercent(event)}
+                    cap={capacityPercent(event)}
                     deadlinePassed={new Date(event.registrationDeadline) < new Date()}
                     renderInlineInput={(field, value) => (
-                      <InlineInput eventId={event.id} field={field} value={value} />
+                      <InlineInput
+                        eventId={event.id}
+                        field={field}
+                        value={value}
+                        editingCell={editingCell}
+                        editValue={editValue}
+                        setEditValue={setEditValue}
+                        onStartEditing={startEditing}
+                        onCommit={commitEdit}
+                        onCancel={cancelEdit}
+                      />
                     )}
                   />
                 ))}
@@ -612,27 +581,15 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
             onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
             className="bg-muted/30 border border-border/50 rounded-md px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           >
-            {[5, 10, 20, 50].map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
+            {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
           <span className="ml-2">
             {Math.min((page - 1) * pageSize + 1, filtered.length)}–{Math.min(page * pageSize, filtered.length)} of {filtered.length}
           </span>
         </div>
         <div className="flex items-center gap-1">
-          <button
-            onClick={() => setPage(1)}
-            disabled={page === 1}
-            className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
-            First
-          </button>
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
+          <button onClick={() => setPage(1)} disabled={page === 1} className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">First</button>
+          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
             <ChevronLeft className="w-4 h-4" />
           </button>
           {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -649,30 +606,16 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                 <button
                   key={p}
                   onClick={() => setPage(p)}
-                  className={`w-8 h-8 rounded-md text-xs font-medium transition-colors ${
-                    page === p
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  className={`w-8 h-8 rounded-md text-xs font-medium transition-colors ${page === p ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'}`}
                 >
                   {p}
                 </button>
               )
             )}
-          <button
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
+          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
             <ChevronRight className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => setPage(totalPages)}
-            disabled={page === totalPages}
-            className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
-            Last
-          </button>
+          <button onClick={() => setPage(totalPages)} disabled={page === totalPages} className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">Last</button>
         </div>
       </div>
     </div>
