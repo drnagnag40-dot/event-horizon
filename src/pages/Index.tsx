@@ -86,7 +86,7 @@ const Index = () => {
             </motion.div>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <EventMarquee />
+              <EventMarquee onEventClick={setDetailEvent} />
             </motion.div>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>

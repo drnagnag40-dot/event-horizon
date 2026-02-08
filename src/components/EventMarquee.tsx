@@ -1,10 +1,10 @@
-import { MOCK_EVENTS, CATEGORY_COLORS } from '@/data/events';
+import { MOCK_EVENTS, CATEGORY_COLORS, DentalEvent } from '@/data/events';
 import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 
 const items = [...MOCK_EVENTS, ...MOCK_EVENTS]; // duplicate for seamless loop
 
-export default function EventMarquee() {
+export default function EventMarquee({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   return (
     <section className="py-6 overflow-hidden relative">
       {/* Edge fades */}
@@ -18,7 +18,7 @@ export default function EventMarquee() {
         transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
       >
         {items.map((ev, i) => (
-          <MarqueeChip key={`top-${i}`} title={ev.title} color={CATEGORY_COLORS[ev.category]} category={ev.category} />
+          <MarqueeChip key={`top-${i}`} event={ev} color={CATEGORY_COLORS[ev.category]} onClick={() => onEventClick?.(ev)} />
         ))}
       </motion.div>
 
@@ -29,34 +29,35 @@ export default function EventMarquee() {
         transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
       >
         {[...items].reverse().map((ev, i) => (
-          <MarqueeChip key={`bot-${i}`} title={ev.title} color={CATEGORY_COLORS[ev.category]} category={ev.category} />
+          <MarqueeChip key={`bot-${i}`} event={ev} color={CATEGORY_COLORS[ev.category]} onClick={() => onEventClick?.(ev)} />
         ))}
       </motion.div>
     </section>
   );
 }
 
-function MarqueeChip({ title, color, category }: { title: string; color: string; category: string }) {
+function MarqueeChip({ event, color, onClick }: { event: DentalEvent; color: string; onClick: () => void }) {
   return (
     <div
-      className="flex-shrink-0 flex items-center gap-2.5 px-5 py-2.5 rounded-full border backdrop-blur-sm transition-all duration-300 hover:scale-105 group"
+      className="flex-shrink-0 flex items-center gap-2.5 px-5 py-2.5 rounded-full border backdrop-blur-sm transition-all duration-300 hover:scale-105 group cursor-pointer"
       style={{
         borderColor: `${color}25`,
         background: `linear-gradient(135deg, ${color}08, ${color}04)`,
       }}
+      onClick={onClick}
     >
       <Sparkles
         className="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-300 group-hover:rotate-12"
         style={{ color }}
       />
       <span className="text-sm font-display font-semibold text-foreground/90 tracking-wide">
-        {title}
+        {event.title}
       </span>
       <span
         className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
         style={{ background: `${color}20`, color }}
       >
-        {category}
+        {event.category}
       </span>
     </div>
   );
