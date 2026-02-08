@@ -12,6 +12,7 @@ const TimelineCalendar = lazy(() => import('@/components/TimelineCalendar'));
 const SearchFilter = lazy(() => import('@/components/SearchFilter'));
 const MapView = lazy(() => import('@/components/MapView'));
 const EventDetailModal = lazy(() => import('@/components/EventDetailModal'));
+const EventMarquee = lazy(() => import('@/components/EventMarquee'));
 const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 
 const sectionVariants = {
@@ -82,6 +83,10 @@ const Index = () => {
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
+            </motion.div>
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <EventMarquee />
             </motion.div>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
