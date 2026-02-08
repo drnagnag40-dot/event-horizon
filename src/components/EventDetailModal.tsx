@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import {
-  X, Calendar, MapPin, Users, Clock, CheckCircle2,
+  X, Calendar, CalendarPlus, MapPin, Users, Clock, CheckCircle2,
   ChevronLeft, ChevronRight, Ticket, Share2, Heart,
 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
@@ -422,6 +422,19 @@ export default function EventDetailModal({
                 className="p-2 sm:p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
               >
                 <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
+              </button>
+              <button
+                onClick={() => {
+                  const start = new Date(event.date);
+                  const end = event.endDate ? new Date(event.endDate) : new Date(start.getTime() + 8 * 3600000);
+                  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+                  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${fmt(start)}/${fmt(end)}&location=${encodeURIComponent(event.location + ', ' + event.city + ', ' + event.country)}&details=${encodeURIComponent(event.description)}`;
+                  window.open(url, '_blank');
+                }}
+                className="p-2 sm:p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
+                title="Add to Google Calendar"
+              >
+                <CalendarPlus className="w-4 h-4 text-muted-foreground" />
               </button>
               <button className="hidden sm:flex p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
                 <Share2 className="w-4 h-4 text-muted-foreground" />
