@@ -1,10 +1,16 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { format, subDays, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { CalendarIcon } from 'lucide-react';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, BarChart, Bar, Cell,
 } from 'recharts';
 import { getAdAnalytics } from '@/components/AdBanner';
 import { AD_SLOT_OPTIONS } from '@/data/sponsoredAds';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface AdEvent {
   type: string;
@@ -12,6 +18,15 @@ interface AdEvent {
   layout: string;
   timestamp: string;
 }
+
+type RangePreset = '7d' | '14d' | '30d' | '90d' | 'custom';
+
+const PRESETS: { value: RangePreset; label: string; days: number }[] = [
+  { value: '7d', label: '7D', days: 7 },
+  { value: '14d', label: '14D', days: 14 },
+  { value: '30d', label: '30D', days: 30 },
+  { value: '90d', label: '90D', days: 90 },
+];
 
 const SLOT_COLORS: Record<string, string> = {
   'mid-feed-1': 'hsl(245, 80%, 67%)',
@@ -33,43 +48,51 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   );
 };
 
-function bucketByDay(events: AdEvent[]): Record<string, number> {
+function filterByRange(events: AdEvent[], from: Date, to: Date): AdEvent[] {
+  return events.filter((e) => {
+    try {
+      const d = new Date(e.timestamp);
+      return isWithinInterval(d, { start: startOfDay(from), end: endOfDay(to) });
+    } catch {
+      return false;
+    }
+  });
+}
+
+function bucketByDay(events: AdEvent[], from: Date, to: Date): Record<string, number> {
   const buckets: Record<string, number> = {};
+  // Pre-fill all days in range
+  const current = new Date(from);
+  while (current <= to) {
+    buckets[format(current, 'yyyy-MM-dd')] = 0;
+    current.setDate(current.getDate() + 1);
+  }
   events.forEach((e) => {
     const day = e.timestamp.slice(0, 10);
-    buckets[day] = (buckets[day] || 0) + 1;
+    if (day in buckets) buckets[day] = (buckets[day] || 0) + 1;
   });
   return buckets;
 }
 
-function generateTimelineData(clicks: AdEvent[], impressions: AdEvent[]) {
-  const clickBuckets = bucketByDay(clicks);
-  const impBuckets = bucketByDay(impressions);
-  const allDays = new Set([...Object.keys(clickBuckets), ...Object.keys(impBuckets)]);
+function generateTimelineData(clicks: AdEvent[], impressions: AdEvent[], from: Date, to: Date) {
+  const clickBuckets = bucketByDay(clicks, from, to);
+  const impBuckets = bucketByDay(impressions, from, to);
+  const allDays = Object.keys(clickBuckets).sort();
 
-  // If no real data, generate demo data for the last 14 days
-  if (allDays.size === 0) {
-    const data = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      data.push({
-        date: label,
-        clicks: Math.floor(Math.random() * 25 + 5),
-        impressions: Math.floor(Math.random() * 180 + 40),
-      });
-    }
-    return data;
+  // If no real data, generate demo data
+  if (clicks.length === 0 && impressions.length === 0) {
+    return allDays.map((day) => ({
+      date: format(new Date(day), 'MMM d'),
+      clicks: Math.floor(Math.random() * 25 + 5),
+      impressions: Math.floor(Math.random() * 180 + 40),
+    }));
   }
 
-  return [...allDays]
-    .sort()
-    .map((day) => ({
-      date: new Date(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      clicks: clickBuckets[day] || 0,
-      impressions: impBuckets[day] || 0,
-    }));
+  return allDays.map((day) => ({
+    date: format(new Date(day), 'MMM d'),
+    clicks: clickBuckets[day] || 0,
+    impressions: impBuckets[day] || 0,
+  }));
 }
 
 function generateSlotData(clicks: AdEvent[], impressions: AdEvent[]) {
@@ -89,29 +112,124 @@ function generateSlotData(clicks: AdEvent[], impressions: AdEvent[]) {
 }
 
 export default function AdAnalyticsCharts() {
+  const [preset, setPreset] = useState<RangePreset>('14d');
+  const [customFrom, setCustomFrom] = useState<Date | undefined>(subDays(new Date(), 14));
+  const [customTo, setCustomTo] = useState<Date | undefined>(new Date());
+
+  const { from, to } = useMemo(() => {
+    if (preset === 'custom' && customFrom && customTo) {
+      return { from: customFrom, to: customTo };
+    }
+    const days = PRESETS.find((p) => p.value === preset)?.days ?? 14;
+    return { from: subDays(new Date(), days), to: new Date() };
+  }, [preset, customFrom, customTo]);
+
   const analytics = getAdAnalytics();
 
+  const filteredClicks = useMemo(() => filterByRange(analytics.clicks, from, to), [analytics.clicks, from, to]);
+  const filteredImpressions = useMemo(() => filterByRange(analytics.impressions, from, to), [analytics.impressions, from, to]);
+
   const timelineData = useMemo(
-    () => generateTimelineData(analytics.clicks, analytics.impressions),
-    [analytics.clicks, analytics.impressions]
+    () => generateTimelineData(filteredClicks, filteredImpressions, from, to),
+    [filteredClicks, filteredImpressions, from, to]
   );
 
   const slotData = useMemo(
-    () => generateSlotData(analytics.clicks, analytics.impressions),
-    [analytics.clicks, analytics.impressions]
+    () => generateSlotData(filteredClicks, filteredImpressions),
+    [filteredClicks, filteredImpressions]
   );
 
-  const totalClicks = analytics.clicks.length || slotData.reduce((s, d) => s + d.clicks, 0);
-  const totalImpressions = analytics.impressions.length || slotData.reduce((s, d) => s + d.impressions, 0);
+  const totalClicks = filteredClicks.length || slotData.reduce((s, d) => s + d.clicks, 0);
+  const totalImpressions = filteredImpressions.length || slotData.reduce((s, d) => s + d.impressions, 0);
   const avgCtr = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(1) : '5.2';
 
   return (
     <div className="space-y-4">
+      {/* Date range controls */}
+      <div className="flex flex-wrap items-center gap-2">
+        {PRESETS.map((p) => (
+          <button
+            key={p.value}
+            onClick={() => setPreset(p.value)}
+            className={cn(
+              'px-3 py-1.5 rounded-full text-xs font-medium transition-colors border',
+              preset === p.value
+                ? 'border-primary/30 bg-primary/10 text-primary'
+                : 'border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30'
+            )}
+          >
+            {p.label}
+          </button>
+        ))}
+
+        <div className="flex items-center gap-1.5">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-8 px-3 text-xs rounded-full border-border/50',
+                  preset === 'custom' && customFrom ? 'border-primary/30 bg-primary/10 text-primary' : 'text-muted-foreground'
+                )}
+                onClick={() => setPreset('custom')}
+              >
+                <CalendarIcon className="w-3.5 h-3.5 mr-1.5" />
+                {preset === 'custom' && customFrom ? format(customFrom, 'MMM d') : 'From'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={customFrom}
+                onSelect={(d) => { setCustomFrom(d); setPreset('custom'); }}
+                disabled={(d) => d > new Date() || (customTo ? d > customTo : false)}
+                initialFocus
+                className={cn('p-3 pointer-events-auto')}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <span className="text-xs text-muted-foreground">–</span>
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-8 px-3 text-xs rounded-full border-border/50',
+                  preset === 'custom' && customTo ? 'border-primary/30 bg-primary/10 text-primary' : 'text-muted-foreground'
+                )}
+                onClick={() => setPreset('custom')}
+              >
+                <CalendarIcon className="w-3.5 h-3.5 mr-1.5" />
+                {preset === 'custom' && customTo ? format(customTo, 'MMM d') : 'To'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={customTo}
+                onSelect={(d) => { setCustomTo(d); setPreset('custom'); }}
+                disabled={(d) => d > new Date() || (customFrom ? d < customFrom : false)}
+                initialFocus
+                className={cn('p-3 pointer-events-auto')}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        <span className="text-[10px] text-muted-foreground ml-1">
+          {format(from, 'MMM d, yyyy')} – {format(to, 'MMM d, yyyy')}
+        </span>
+      </div>
+
       {/* Summary stats */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: 'Total Impressions', value: totalImpressions.toLocaleString() },
-          { label: 'Total Clicks', value: totalClicks.toLocaleString() },
+          { label: 'Impressions', value: totalImpressions.toLocaleString() },
+          { label: 'Clicks', value: totalClicks.toLocaleString() },
           { label: 'Avg CTR', value: `${avgCtr}%` },
           { label: 'Active Slots', value: AD_SLOT_OPTIONS.length },
         ].map((s, i) => (
