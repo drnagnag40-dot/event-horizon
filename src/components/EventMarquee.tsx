@@ -1,37 +1,32 @@
 import { MOCK_EVENTS, CATEGORY_COLORS, DentalEvent } from '@/data/events';
-import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 
 const items = [...MOCK_EVENTS, ...MOCK_EVENTS]; // duplicate for seamless loop
 
 export default function EventMarquee({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   return (
-    <section className="py-6 overflow-hidden relative">
+    <section className="py-6 overflow-hidden relative group/marquee">
       {/* Edge fades */}
       <div className="absolute inset-y-0 left-0 w-24 z-10 bg-gradient-to-r from-background to-transparent pointer-events-none" />
       <div className="absolute inset-y-0 right-0 w-24 z-10 bg-gradient-to-l from-background to-transparent pointer-events-none" />
 
       {/* Top row — scrolls left */}
-      <motion.div
-        className="flex gap-6 whitespace-nowrap mb-3"
-        animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+      <div
+        className="flex gap-6 whitespace-nowrap mb-3 animate-[marquee-left_30s_linear_infinite] group-hover/marquee:[animation-play-state:paused]"
       >
         {items.map((ev, i) => (
           <MarqueeChip key={`top-${i}`} event={ev} color={CATEGORY_COLORS[ev.category]} onClick={() => onEventClick?.(ev)} />
         ))}
-      </motion.div>
+      </div>
 
       {/* Bottom row — scrolls right */}
-      <motion.div
-        className="flex gap-6 whitespace-nowrap"
-        animate={{ x: ['-50%', '0%'] }}
-        transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
+      <div
+        className="flex gap-6 whitespace-nowrap animate-[marquee-right_35s_linear_infinite] group-hover/marquee:[animation-play-state:paused]"
       >
         {[...items].reverse().map((ev, i) => (
           <MarqueeChip key={`bot-${i}`} event={ev} color={CATEGORY_COLORS[ev.category]} onClick={() => onEventClick?.(ev)} />
         ))}
-      </motion.div>
+      </div>
     </section>
   );
 }
