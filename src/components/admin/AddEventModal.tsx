@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil } from 'lucide-react';
+import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker } from '@/data/events';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
+import { SingleImageUpload, GalleryUpload } from './ImageUpload';
 import {
   Select,
   SelectContent,
@@ -47,6 +48,8 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
   const [registrationDeadline, setRegistrationDeadline] = useState(editEvent?.registrationDeadline ?? '');
   const [isFeatured, setIsFeatured] = useState(editEvent?.isFeatured ?? false);
   const [cardType, setCardType] = useState<'holographic' | 'liquid' | 'portal'>(editEvent?.cardType ?? 'holographic');
+  const [thumbnail, setThumbnail] = useState<string | undefined>(editEvent?.thumbnail);
+  const [gallery, setGallery] = useState<string[]>(editEvent?.gallery ?? []);
   const [speakerName, setSpeakerName] = useState('');
   const [speakerTitle, setSpeakerTitle] = useState('');
   const [speakers, setSpeakers] = useState<Speaker[]>(editEvent?.speakers ?? []);
@@ -100,6 +103,8 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
       category,
       tags: tagsInput.split(',').map((t) => t.trim()).filter(Boolean),
       image: '',
+      thumbnail,
+      gallery: gallery.length > 0 ? gallery : undefined,
       speakers,
       attendees: parseInt(attendees) || 0,
       maxAttendees: parseInt(maxAttendees) || 100,
@@ -119,6 +124,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
     setCategory('General'); setTagsInput(''); setPrice('');
     setAttendees(''); setMaxAttendees(''); setRegistrationDeadline('');
     setIsFeatured(false); setCardType('holographic');
+    setThumbnail(undefined); setGallery([]);
     setSpeakers([]); setSpeakerName(''); setSpeakerTitle('');
     setErrors({});
   };
@@ -408,6 +414,19 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
                   />
                   {errors.registrationDeadline && <p className="text-[11px] text-destructive mt-1">{errors.registrationDeadline}</p>}
                 </div>
+              </div>
+
+              {/* Media */}
+              <div className="space-y-3">
+                <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
+                  <ImageIcon className="w-3.5 h-3.5" /> Media
+                </h3>
+                <SingleImageUpload
+                  label="Thumbnail"
+                  value={thumbnail}
+                  onChange={setThumbnail}
+                />
+                <GalleryUpload value={gallery} onChange={setGallery} />
               </div>
 
               {/* Speakers */}

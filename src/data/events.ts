@@ -12,6 +12,8 @@ export interface DentalEvent {
   category: EventCategory;
   tags: string[];
   image: string;
+  thumbnail?: string;
+  gallery?: string[];
   speakers: Speaker[];
   attendees: number;
   maxAttendees: number;

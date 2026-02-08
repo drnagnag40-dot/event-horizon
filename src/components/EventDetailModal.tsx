@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import {
   X, Calendar, CalendarPlus, MapPin, Users, Clock, CheckCircle2,
-  ChevronLeft, ChevronRight, Ticket, Share2, Heart,
+  ChevronLeft, ChevronRight, Ticket, Share2, Heart, Images,
 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
@@ -230,7 +230,7 @@ export default function EventDetailModal({
             style={{ scale: heroScale, opacity: heroOpacity, y: heroY }}
           >
             <img
-              src={getEventThumbnail(event.id)}
+              src={event.thumbnail || getEventThumbnail(event.id)}
               alt={event.title}
               className="absolute inset-0 w-full h-full object-cover"
             />
@@ -371,12 +371,39 @@ export default function EventDetailModal({
               <AgendaTimeline event={event} />
             </motion.div>
 
+            {/* Gallery */}
+            {event.gallery && event.gallery.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3 flex items-center gap-2">
+                  <Images className="w-3.5 h-3.5" /> Gallery
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {event.gallery.map((img, i) => (
+                    <motion.div
+                      key={i}
+                      className="aspect-[4/3] rounded-xl overflow-hidden border border-border/30 cursor-pointer hover:border-primary/40 transition-colors"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.55 + i * 0.05 }}
+                      whileHover={{ scale: 1.03 }}
+                    >
+                      <img src={img} alt={`${event.title} gallery ${i + 1}`} className="w-full h-full object-cover" />
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
             {/* Tags */}
             <motion.div
               className="flex flex-wrap gap-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.55 }}
             >
               {event.tags.map((tag) => (
                 <span
