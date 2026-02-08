@@ -2,6 +2,7 @@ import { useRef, useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, MapPin, Users, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { getEventThumbnail } from '@/data/eventThumbnails';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_WIDTH = 260;
@@ -248,20 +249,26 @@ export default function TimelineCalendar() {
                   <AnimatePresence>
                     {isHovered && (
                       <motion.div
-                        className="absolute z-30 glass-heavy rounded-xl p-3 whitespace-nowrap pointer-events-none"
-                        style={{ bottom: '100%', left: '50%', marginBottom: 12 }}
+                        className="absolute z-30 glass-heavy rounded-xl overflow-hidden whitespace-nowrap pointer-events-none"
+                        style={{ bottom: '100%', left: '50%', marginBottom: 12, width: 180 }}
                         initial={{ opacity: 0, y: 8, x: '-50%' }}
                         animate={{ opacity: 1, y: 0, x: '-50%' }}
                         exit={{ opacity: 0, y: 8, x: '-50%' }}
                       >
-                        <p className="text-xs font-display font-bold text-foreground">{ev.title}</p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {new Date(ev.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                          {ev.endDate && ` – ${new Date(ev.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
-                        </p>
-                        <div className="flex items-center gap-1 mt-1">
-                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-                          <span className="text-[10px]" style={{ color }}>{ev.category}</span>
+                        <div className="w-full h-20 relative">
+                          <img src={getEventThumbnail(ev.id)} alt={ev.title} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                        </div>
+                        <div className="p-2.5">
+                          <p className="text-xs font-display font-bold text-foreground truncate">{ev.title}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                            {new Date(ev.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            {ev.endDate && ` – ${new Date(ev.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
+                          </p>
+                          <div className="flex items-center gap-1 mt-1">
+                            <div className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
+                            <span className="text-[10px]" style={{ color }}>{ev.category}</span>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -300,22 +307,23 @@ export default function TimelineCalendar() {
               exit={{ scale: 0.85, y: 30 }}
               transition={{ type: 'spring', stiffness: 350, damping: 28 }}
             >
-              {/* Color banner */}
-              <div
-                className="h-28 relative"
-                style={{
-                  background: `linear-gradient(135deg, ${CATEGORY_COLORS[selected.category]}40, ${CATEGORY_COLORS[selected.category]}10)`,
-                }}
-              >
+              {/* Thumbnail banner */}
+              <div className="h-36 relative overflow-hidden">
+                <img
+                  src={getEventThumbnail(selected.id)}
+                  alt={selected.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
                 <button
                   onClick={() => setSelected(null)}
-                  className="absolute top-4 right-4 p-1.5 rounded-full bg-background/50 hover:bg-background/80 transition-colors"
+                  className="absolute top-4 right-4 p-1.5 rounded-full bg-background/50 hover:bg-background/80 transition-colors backdrop-blur-sm"
                 >
                   <X className="w-4 h-4 text-foreground" />
                 </button>
                 <div className="absolute bottom-4 left-5">
                   <span
-                    className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full"
+                    className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full backdrop-blur-sm"
                     style={{ background: `${CATEGORY_COLORS[selected.category]}30`, color: CATEGORY_COLORS[selected.category] }}
                   >
                     {selected.category}
