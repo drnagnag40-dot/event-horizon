@@ -4,6 +4,11 @@ import Navbar from '@/components/Navbar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 
+// Ad images
+import adDentalEquipment from '@/assets/ads/ad-dental-equipment.jpg';
+import adPartnership from '@/assets/ads/ad-partnership.jpg';
+import adDentalImaging from '@/assets/ads/ad-dental-imaging.jpg';
+
 // Lazy load heavy components
 const HeroSection = lazy(() => import('@/components/HeroSection'));
 const TagBubbles = lazy(() => import('@/components/TagBubbles'));
@@ -90,9 +95,11 @@ const Index = () => {
             <AdBanner
               slotId="mid-feed-1"
               layout="split"
+              imageUrl={adDentalEquipment}
               headline="Elevate Your Practice"
-              subtitle="Discover cutting-edge dental equipment trusted by professionals worldwide."
+              subtitle="Discover cutting-edge dental equipment trusted by professionals worldwide. State-of-the-art technology for modern clinics."
               cta="Learn More"
+              href="https://example.com/dental-equipment"
             />
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -103,9 +110,11 @@ const Index = () => {
             <AdBanner
               slotId="pre-timeline"
               layout="banner"
+              imageUrl={adPartnership}
               headline="Partner with Smile Events"
               subtitle="Get your brand in front of 50,000+ dental professionals"
               cta="Advertise"
+              href="https://example.com/advertise"
             />
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -116,9 +125,11 @@ const Index = () => {
             <AdBanner
               slotId="post-timeline"
               layout="showcase"
+              imageUrl={adDentalImaging}
               headline="Next-Gen Dental Imaging"
               subtitle="AI-powered diagnostics for modern clinics. See the difference precision makes."
               cta="Explore Solutions"
+              href="https://example.com/dental-imaging"
             />
 
             <SearchFilter
