@@ -42,7 +42,6 @@ function TimelineCard({
       transition={{ delay: index * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onDoubleClick={(e) => { e.stopPropagation(); onClick(); }}
     >
       {/* Connector stem to the timeline track */}
       <div
@@ -137,13 +136,14 @@ function TimelineCard({
           {/* Footer */}
           <div className="flex items-center justify-between">
             <span className="font-display text-xs font-bold text-foreground">{event.price}</span>
-            <motion.span
-              className="text-[10px] font-medium flex items-center gap-0.5"
+            <button
+              className="text-[10px] font-medium flex items-center gap-0.5 px-2 py-1 rounded-full hover:bg-muted/40 transition-colors"
               style={{ color }}
-              animate={{ x: hovered ? 2 : 0 }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => { e.stopPropagation(); onClick(); }}
             >
-              {hovered ? 'Double-click' : 'Details'} <ArrowRight className="w-2.5 h-2.5" />
-            </motion.span>
+              Details <ArrowRight className="w-2.5 h-2.5" />
+            </button>
           </div>
         </div>
       </div>
@@ -169,6 +169,8 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const handlePointerDown = (e: React.PointerEvent) => {
     const el = scrollRef.current;
     if (!el) return;
+    // Don't capture if the target is inside a card button
+    if ((e.target as HTMLElement).closest('button')) return;
     isDragging.current = true;
     wasDragged.current = false;
     startX.current = e.clientX;
@@ -179,7 +181,6 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     cancelAnimationFrame(animFrame.current);
     el.style.cursor = 'grabbing';
     el.style.scrollBehavior = 'auto';
-    el.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -205,7 +206,6 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     const el = scrollRef.current;
     el.style.cursor = 'grab';
     el.style.scrollBehavior = 'smooth';
-    el.releasePointerCapture(e.pointerId);
 
     if (!wasDragged.current) return; // Was a click, not a drag — skip momentum
 
