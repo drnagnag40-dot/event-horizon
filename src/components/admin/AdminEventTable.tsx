@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -35,6 +35,8 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   const [categoryFilter, setCategoryFilter] = useState<EventCategory | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showFilters, setShowFilters] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -81,8 +83,14 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
       });
   }, [events, search, sortKey, sortAsc, categoryFilter, statusFilter]);
 
-  const allFilteredIds = useMemo(() => filtered.map((e) => e.id), [filtered]);
-  const allSelected = filtered.length > 0 && allFilteredIds.every((id) => selected.has(id));
+  // Reset page when filters change
+  useMemo(() => { setPage(1); }, [search, categoryFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const paginated = useMemo(() => filtered.slice((page - 1) * pageSize, page * pageSize), [filtered, page, pageSize]);
+
+  const allFilteredIds = useMemo(() => paginated.map((e) => e.id), [paginated]);
+  const allSelected = paginated.length > 0 && allFilteredIds.every((id) => selected.has(id));
   const someSelected = allFilteredIds.some((id) => selected.has(id));
 
   const toggleAll = useCallback(() => {
@@ -301,7 +309,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map((event) => {
+            {paginated.map((event) => {
               const cap = capacityPercent(event);
               const deadlinePassed = new Date(event.registrationDeadline) < new Date();
               const isSelected = selected.has(event.id);
@@ -394,6 +402,79 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
             })}
           </TableBody>
         </Table>
+      </div>
+
+      {/* Pagination */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>Rows per page</span>
+          <select
+            value={pageSize}
+            onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
+            className="bg-muted/30 border border-border/50 rounded-md px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          >
+            {[5, 10, 20, 50].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+          <span className="ml-2">
+            {Math.min((page - 1) * pageSize + 1, filtered.length)}–{Math.min(page * pageSize, filtered.length)} of {filtered.length}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setPage(1)}
+            disabled={page === 1}
+            className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            First
+          </button>
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1)
+            .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+            .reduce<(number | 'ellipsis')[]>((acc, p, i, arr) => {
+              if (i > 0 && p - (arr[i - 1] as number) > 1) acc.push('ellipsis');
+              acc.push(p);
+              return acc;
+            }, [])
+            .map((p, i) =>
+              p === 'ellipsis' ? (
+                <span key={`e${i}`} className="px-1 text-xs text-muted-foreground">…</span>
+              ) : (
+                <button
+                  key={p}
+                  onClick={() => setPage(p)}
+                  className={`w-8 h-8 rounded-md text-xs font-medium transition-colors ${
+                    page === p
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                  }`}
+                >
+                  {p}
+                </button>
+              )
+            )}
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setPage(totalPages)}
+            disabled={page === totalPages}
+            className="px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          >
+            Last
+          </button>
+        </div>
       </div>
     </div>
   );
