@@ -151,6 +151,8 @@ function TimelineCard({
   );
 }
 
+const MONTH_WIDTH = 280;
+
 export default function TimelineCalendar({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -198,16 +200,26 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     el.style.scrollBehavior = 'smooth';
     el.releasePointerCapture(e.pointerId);
 
-    // Momentum scroll
-    let v = velocity.current * 15; // amplify
+    // Momentum scroll then snap
+    let v = velocity.current * 15;
     const decel = 0.95;
     const tick = () => {
-      if (Math.abs(v) < 0.5 || !scrollRef.current) return;
+      if (Math.abs(v) < 0.5 || !scrollRef.current) {
+        snapToMonth();
+        return;
+      }
       scrollRef.current.scrollLeft -= v;
       v *= decel;
       animFrame.current = requestAnimationFrame(tick);
     };
     animFrame.current = requestAnimationFrame(tick);
+  };
+
+  const snapToMonth = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const nearest = Math.round(el.scrollLeft / MONTH_WIDTH) * MONTH_WIDTH;
+    el.scrollTo({ left: nearest, behavior: 'smooth' });
   };
 
   const events: TimelineEvent[] = useMemo(() => {
@@ -230,7 +242,10 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   }, []);
 
   const scroll = (dir: number) => {
-    scrollRef.current?.scrollBy({ left: dir * 500, behavior: 'smooth' });
+    const el = scrollRef.current;
+    if (!el) return;
+    const target = Math.round(el.scrollLeft / MONTH_WIDTH + dir) * MONTH_WIDTH;
+    el.scrollTo({ left: target, behavior: 'smooth' });
   };
 
   // Group events by month for the card layout
