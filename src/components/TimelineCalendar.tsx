@@ -156,6 +156,7 @@ const MONTH_WIDTH = 280;
 export default function TimelineCalendar({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
+  const wasDragged = useRef(false);
   const startX = useRef(0);
   const scrollLeft = useRef(0);
   const velocity = useRef(0);
@@ -163,10 +164,13 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const lastTime = useRef(0);
   const animFrame = useRef<number>(0);
 
+  const DRAG_THRESHOLD = 5;
+
   const handlePointerDown = (e: React.PointerEvent) => {
     const el = scrollRef.current;
     if (!el) return;
     isDragging.current = true;
+    wasDragged.current = false;
     startX.current = e.clientX;
     scrollLeft.current = el.scrollLeft;
     lastX.current = e.clientX;
@@ -181,6 +185,9 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const handlePointerMove = (e: React.PointerEvent) => {
     if (!isDragging.current || !scrollRef.current) return;
     const dx = e.clientX - startX.current;
+    if (Math.abs(dx) > DRAG_THRESHOLD) {
+      wasDragged.current = true;
+    }
     scrollRef.current.scrollLeft = scrollLeft.current - dx;
 
     const now = Date.now();
@@ -199,6 +206,8 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     el.style.cursor = 'grab';
     el.style.scrollBehavior = 'smooth';
     el.releasePointerCapture(e.pointerId);
+
+    if (!wasDragged.current) return; // Was a click, not a drag — skip momentum
 
     // Momentum scroll then snap
     let v = velocity.current * 15;
@@ -389,7 +398,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                       event={ev}
                       index={i}
                       isAbove={isAbove}
-                      onClick={() => onEventClick?.(ev)}
+                      onClick={() => { if (!wasDragged.current) onEventClick?.(ev); }}
                     />
                   </div>
                 );
