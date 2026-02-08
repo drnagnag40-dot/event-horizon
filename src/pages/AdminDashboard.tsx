@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, LayoutDashboard, Calendar, TrendingUp, Users, Eye, MousePointerClick, Globe } from 'lucide-react';
-import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { ArrowLeft, LayoutDashboard, Plus } from 'lucide-react';
+import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 import AdminEventTable from '@/components/admin/AdminEventTable';
 import AdminTrafficCharts from '@/components/admin/AdminTrafficCharts';
 import AdminStatsCards from '@/components/admin/AdminStatsCards';
+import AddEventModal from '@/components/admin/AddEventModal';
 
 const AdminDashboard = () => {
+  const [events, setEvents] = useState<DentalEvent[]>(MOCK_EVENTS);
   const [selectedEvent, setSelectedEvent] = useState<DentalEvent | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const handleAddEvent = (newEvent: DentalEvent) => {
+    setEvents((prev) => [newEvent, ...prev]);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -29,10 +36,19 @@ const AdminDashboard = () => {
               <h1 className="text-lg font-display font-bold text-foreground">Admin Dashboard</h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground px-3 py-1.5 rounded-full bg-muted/50 border border-border/50">
-              {MOCK_EVENTS.length} events
+              {events.length} events
             </span>
+            <motion.button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <Plus className="w-4 h-4" />
+              Add Event
+            </motion.button>
           </div>
         </div>
       </header>
@@ -44,7 +60,7 @@ const AdminDashboard = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <AdminStatsCards events={MOCK_EVENTS} />
+          <AdminStatsCards events={events} />
         </motion.div>
 
         {/* Traffic Charts */}
@@ -62,9 +78,16 @@ const AdminDashboard = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <AdminEventTable events={MOCK_EVENTS} onSelectEvent={setSelectedEvent} />
+          <AdminEventTable events={events} onSelectEvent={setSelectedEvent} />
         </motion.div>
       </main>
+
+      {/* Add Event Modal */}
+      <AddEventModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onAdd={handleAddEvent}
+      />
     </div>
   );
 };
