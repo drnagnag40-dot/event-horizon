@@ -103,40 +103,40 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 glass-heavy border-b border-border/50">
-        <div className="max-w-[1600px] mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link
               to="/"
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span className="text-sm">Back to site</span>
+              <span className="text-sm hidden sm:inline">Back to site</span>
             </Link>
-            <div className="w-px h-6 bg-border" />
-            <div className="flex items-center gap-2">
-              <LayoutDashboard className="w-5 h-5 text-primary" />
-              <h1 className="text-lg font-display font-bold text-foreground">Admin Dashboard</h1>
+            <div className="w-px h-5 bg-border shrink-0" />
+            <div className="flex items-center gap-2 min-w-0">
+              <LayoutDashboard className="w-5 h-5 text-primary shrink-0" />
+              <h1 className="text-base sm:text-lg font-display font-bold text-foreground truncate">Admin Dashboard</h1>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground px-3 py-1.5 rounded-full bg-muted/50 border border-border/50">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span className="text-xs text-muted-foreground px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-muted/50 border border-border/50">
               {events.length} events
             </span>
             <button
               onClick={() => setShowImportModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
             >
               <Upload className="w-4 h-4" />
-              Import
+              <span className="hidden xs:inline">Import</span>
             </button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors">
+                <button className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors">
                   <Download className="w-4 h-4" />
-                  Export
+                  <span className="hidden xs:inline">Export</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="end" className="bg-popover z-50">
                 <DropdownMenuItem onClick={exportAsCSV} className="cursor-pointer">
                   Export as CSV
                 </DropdownMenuItem>
@@ -147,12 +147,12 @@ const AdminDashboard = () => {
             </DropdownMenu>
             <motion.button
               onClick={handleAddEvent}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
+              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
             >
               <Plus className="w-4 h-4" />
-              Add Event
+              <span className="hidden xs:inline">Add Event</span>
             </motion.button>
           </div>
         </div>
