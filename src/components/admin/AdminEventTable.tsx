@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2, CheckSquare, X, Filter, ChevronLeft, ChevronRight, Check, GripVertical } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -9,6 +9,23 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 
 interface AdminEventTableProps {
   events: DentalEvent[];
@@ -17,6 +34,7 @@ interface AdminEventTableProps {
   onDeleteEvent: (event: DentalEvent) => void;
   onBulkDelete: (ids: string[]) => void;
   onUpdateEvent?: (event: DentalEvent) => void;
+  onReorder?: (events: DentalEvent[]) => void;
 }
 
 type EditingCell = { eventId: string; field: 'title' | 'city' | 'price' | 'category' } | null;
@@ -30,7 +48,7 @@ const ALL_CATEGORIES: EventCategory[] = [
 
 type StatusFilter = 'all' | 'open' | 'closed' | 'featured';
 
-const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete, onUpdateEvent }: AdminEventTableProps) => {
+const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, onBulkDelete, onUpdateEvent, onReorder }: AdminEventTableProps) => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortAsc, setSortAsc] = useState(true);
@@ -42,6 +60,22 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
   const [pageSize, setPageSize] = useState(10);
   const [editingCell, setEditingCell] = useState<EditingCell>(null);
   const [editValue, setEditValue] = useState('');
+
+  const isDefaultOrder = !search && !categoryFilter && statusFilter === 'all';
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor),
+  );
+
+  const handleDragEnd = (e: DragEndEvent) => {
+    const { active, over } = e;
+    if (!over || active.id === over.id || !onReorder) return;
+    const oldIndex = events.findIndex((ev) => ev.id === active.id);
+    const newIndex = events.findIndex((ev) => ev.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+    onReorder(arrayMove(events, oldIndex, newIndex));
+  };
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -215,6 +249,108 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
     );
   };
 
+  const SortableRow = ({ event, isSelected, isDragEnabled, onSelect, onToggle, onEdit, onDelete, capacityPercent: cap, deadlinePassed, renderInlineInput }: {
+    event: DentalEvent;
+    isSelected: boolean;
+    isDragEnabled: boolean;
+    onSelect: () => void;
+    onToggle: () => void;
+    onEdit: () => void;
+    onDelete: () => void;
+    capacityPercent: number;
+    deadlinePassed: boolean;
+    renderInlineInput: (field: NonNullable<EditingCell>['field'], value: string) => React.ReactNode;
+  }) => {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: event.id, disabled: !isDragEnabled });
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      opacity: isDragging ? 0.5 : 1,
+      position: 'relative' as const,
+      zIndex: isDragging ? 10 : undefined,
+    };
+
+    return (
+      <TableRow
+        ref={setNodeRef}
+        style={style}
+        className={`cursor-pointer border-border/30 group transition-colors ${
+          isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
+        } ${isDragging ? 'shadow-lg' : ''}`}
+        onClick={onSelect}
+      >
+        {isDragEnabled && (
+          <TableCell className="w-8">
+            <button
+              {...attributes}
+              {...listeners}
+              onClick={(e) => e.stopPropagation()}
+              className="p-1 cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+            >
+              <GripVertical className="w-4 h-4" />
+            </button>
+          </TableCell>
+        )}
+        <TableCell>
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={onToggle}
+            onClick={(e) => e.stopPropagation()}
+            className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+          />
+        </TableCell>
+        <TableCell className="font-medium text-sm max-w-[240px]">
+          <div className="flex items-center gap-2">
+            {event.isFeatured && (
+              <span className="w-1.5 h-1.5 rounded-full bg-glow-gold animate-glow-pulse flex-shrink-0" />
+            )}
+            {renderInlineInput('title', event.title)}
+          </div>
+        </TableCell>
+        <TableCell>{renderInlineInput('category', event.category)}</TableCell>
+        <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+          {format(new Date(event.date), 'MMM d, yyyy')}
+          {event.endDate && ` – ${format(new Date(event.endDate), 'MMM d')}`}
+        </TableCell>
+        <TableCell className="text-xs text-muted-foreground">
+          {renderInlineInput('city', event.city)}
+        </TableCell>
+        <TableCell>
+          <div className="flex items-center gap-2">
+            <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${cap}%`,
+                  backgroundColor: cap > 80 ? 'hsl(0, 70%, 55%)' : cap > 50 ? 'hsl(40, 90%, 60%)' : 'hsl(160, 70%, 50%)',
+                }}
+              />
+            </div>
+            <span className="text-[10px] text-muted-foreground w-8">{cap}%</span>
+          </div>
+        </TableCell>
+        <TableCell className="text-xs font-medium text-foreground">
+          {renderInlineInput('price', event.price)}
+        </TableCell>
+        <TableCell>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full ${deadlinePassed ? 'bg-destructive/10 text-destructive' : 'bg-glow-cyan/10 text-glow-cyan'}`}>
+            {deadlinePassed ? 'Closed' : 'Open'}
+          </span>
+        </TableCell>
+        <TableCell className="text-right">
+          <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors" title="Edit event">
+              <Pencil className="w-3.5 h-3.5 text-primary" />
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors" title="Delete event">
+              <Trash2 className="w-3.5 h-3.5 text-destructive" />
+            </button>
+          </div>
+        </TableCell>
+      </TableRow>
+    );
+  };
+
   const activeFilterCount = (categoryFilter ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0);
 
   const clearFilters = () => {
@@ -364,130 +500,72 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
         )}
       </AnimatePresence>
 
-      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-border/50">
-              <TableHead className="w-10">
-                <Checkbox
-                  checked={allSelected ? true : someSelected ? 'indeterminate' : false}
-                  onCheckedChange={toggleAll}
-                  className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                />
-              </TableHead>
-              {([
-                ['title', 'Event'],
-                ['category', 'Category'],
-                ['date', 'Date'],
-                ['city', 'Location'],
-                ['attendees', 'Capacity'],
-                ['price', 'Price'],
-                ['status', 'Status'],
-              ] as [SortKey, string][]).map(([key, label]) => (
-                <TableHead
-                  key={key}
-                  className="cursor-pointer select-none text-xs font-medium hover:text-foreground transition-colors"
-                  onClick={() => handleSort(key)}
-                >
-                  <span className="flex items-center gap-1">
-                    {label} <SortIcon col={key} />
-                  </span>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        modifiers={[restrictToVerticalAxis]}
+      >
+        <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent border-border/50">
+                {isDefaultOrder && (
+                  <TableHead className="w-8 text-xs font-medium text-muted-foreground" />
+                )}
+                <TableHead className="w-10">
+                  <Checkbox
+                    checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                    onCheckedChange={toggleAll}
+                    className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                  />
                 </TableHead>
-              ))}
-              <TableHead className="text-xs font-medium text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {paginated.map((event) => {
-              const cap = capacityPercent(event);
-              const deadlinePassed = new Date(event.registrationDeadline) < new Date();
-              const isSelected = selected.has(event.id);
-              return (
-                <TableRow
-                  key={event.id}
-                  className={`cursor-pointer border-border/30 group transition-colors ${
-                    isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
-                  }`}
-                  onClick={() => onSelectEvent(event)}
-                >
-                  <TableCell>
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={() => toggleOne(event.id)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                    />
-                  </TableCell>
-                  <TableCell className="font-medium text-sm max-w-[240px]">
-                    <div className="flex items-center gap-2">
-                      {event.isFeatured && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-glow-gold animate-glow-pulse flex-shrink-0" />
-                      )}
-                      <InlineInput eventId={event.id} field="title" value={event.title} />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <InlineInput eventId={event.id} field="category" value={event.category} />
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                    {format(new Date(event.date), 'MMM d, yyyy')}
-                    {event.endDate && ` – ${format(new Date(event.endDate), 'MMM d')}`}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    <InlineInput eventId={event.id} field="city" value={event.city} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${cap}%`,
-                            backgroundColor: cap > 80 ? 'hsl(0, 70%, 55%)' : cap > 50 ? 'hsl(40, 90%, 60%)' : 'hsl(160, 70%, 50%)',
-                          }}
-                        />
-                      </div>
-                      <span className="text-[10px] text-muted-foreground w-8">{cap}%</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-xs font-medium text-foreground">
-                    <InlineInput eventId={event.id} field="price" value={event.price} />
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full ${
-                        deadlinePassed
-                          ? 'bg-destructive/10 text-destructive'
-                          : 'bg-glow-cyan/10 text-glow-cyan'
-                      }`}
-                    >
-                      {deadlinePassed ? 'Closed' : 'Open'}
+                {([
+                  ['title', 'Event'],
+                  ['category', 'Category'],
+                  ['date', 'Date'],
+                  ['city', 'Location'],
+                  ['attendees', 'Capacity'],
+                  ['price', 'Price'],
+                  ['status', 'Status'],
+                ] as [SortKey, string][]).map(([key, label]) => (
+                  <TableHead
+                    key={key}
+                    className="cursor-pointer select-none text-xs font-medium hover:text-foreground transition-colors"
+                    onClick={() => handleSort(key)}
+                  >
+                    <span className="flex items-center gap-1">
+                      {label} <SortIcon col={key} />
                     </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onEditEvent(event); }}
-                        className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors"
-                        title="Edit event"
-                      >
-                        <Pencil className="w-3.5 h-3.5 text-primary" />
-                      </button>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onDeleteEvent(event); }}
-                        className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors"
-                        title="Delete event"
-                      >
-                        <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                      </button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+                  </TableHead>
+                ))}
+                <TableHead className="text-xs font-medium text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <SortableContext items={paginated.map((e) => e.id)} strategy={verticalListSortingStrategy}>
+              <TableBody>
+                {paginated.map((event) => (
+                  <SortableRow
+                    key={event.id}
+                    event={event}
+                    isSelected={selected.has(event.id)}
+                    isDragEnabled={isDefaultOrder}
+                    onSelect={() => onSelectEvent(event)}
+                    onToggle={() => toggleOne(event.id)}
+                    onEdit={() => onEditEvent(event)}
+                    onDelete={() => onDeleteEvent(event)}
+                    capacityPercent={capacityPercent(event)}
+                    deadlinePassed={new Date(event.registrationDeadline) < new Date()}
+                    renderInlineInput={(field, value) => (
+                      <InlineInput eventId={event.id} field={field} value={value} />
+                    )}
+                  />
+                ))}
+              </TableBody>
+            </SortableContext>
+          </Table>
+        </div>
+      </DndContext>
 
       {/* Pagination */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">

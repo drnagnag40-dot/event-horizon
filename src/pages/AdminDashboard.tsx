@@ -197,6 +197,7 @@ const AdminDashboard = () => {
             onDeleteEvent={setDeletingEvent}
             onBulkDelete={handleBulkDelete}
             onUpdateEvent={(updated) => setEvents((prev) => prev.map((e) => e.id === updated.id ? updated : e))}
+            onReorder={setEvents}
           />
         </motion.div>
       </main>
