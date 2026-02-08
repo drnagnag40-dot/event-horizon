@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import MapView from '@/components/MapView';
 import TagBubbles from '@/components/TagBubbles';
 import TimelineCalendar from '@/components/TimelineCalendar';
+import EventDetailModal from '@/components/EventDetailModal';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 
 const Index = () => {
@@ -14,6 +15,7 @@ const Index = () => {
   const [mapOpen, setMapOpen] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
+  const [detailEvent, setDetailEvent] = useState<DentalEvent | null>(null);
 
   const filteredEvents = selectedTags.length === 0
     ? searchFiltered
@@ -44,7 +46,7 @@ const Index = () => {
       <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
       <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
       <TagBubbles onTagSelect={setSelectedTags} />
-      <EventCards events={filteredEvents} />
+      <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
       <TimelineCalendar />
 
       <SearchFilter
@@ -56,6 +58,10 @@ const Index = () => {
 
       <AnimatePresence>
         {mapOpen && <MapView onClose={() => setMapOpen(false)} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} />}
       </AnimatePresence>
 
       <footer className="py-16 px-6 border-t border-border">

@@ -1,0 +1,440 @@
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import {
+  X, Calendar, MapPin, Users, Clock, CheckCircle2,
+  ChevronLeft, ChevronRight, Ticket, Share2, Heart,
+} from 'lucide-react';
+import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
+
+interface AgendaItem {
+  time: string;
+  title: string;
+  speaker?: string;
+  type: 'talk' | 'workshop' | 'break' | 'keynote';
+}
+
+function generateAgenda(event: DentalEvent): AgendaItem[] {
+  const base: AgendaItem[] = [
+    { time: '09:00', title: 'Registration & Welcome Coffee', type: 'break' },
+    { time: '09:30', title: 'Opening Keynote', speaker: event.speakers[0]?.name, type: 'keynote' },
+    { time: '10:30', title: 'Latest Research Findings', speaker: event.speakers[1]?.name || 'Guest Speaker', type: 'talk' },
+    { time: '11:30', title: 'Networking Break', type: 'break' },
+    { time: '12:00', title: 'Hands-On Workshop', type: 'workshop' },
+    { time: '13:00', title: 'Lunch & Exhibition', type: 'break' },
+    { time: '14:00', title: 'Panel Discussion: Future Trends', type: 'talk' },
+    { time: '15:30', title: 'Live Demonstration', speaker: event.speakers[0]?.name, type: 'workshop' },
+    { time: '17:00', title: 'Closing Remarks & Networking', type: 'break' },
+  ];
+  return base;
+}
+
+const TYPE_ICONS: Record<string, string> = {
+  talk: '🎤',
+  workshop: '🔬',
+  break: '☕',
+  keynote: '⭐',
+};
+
+/* ─── Speaker Carousel ─── */
+function SpeakerCarousel({ event }: { event: DentalEvent }) {
+  const [active, setActive] = useState(0);
+  const color = CATEGORY_COLORS[event.category];
+
+  // Extend speakers for demo purposes
+  const speakers = [
+    ...event.speakers,
+    { id: 'extra1', name: 'Dr. Invited Speaker', title: 'International Faculty', avatar: '' },
+    { id: 'extra2', name: 'Prof. Special Guest', title: 'Research Director', avatar: '' },
+  ];
+
+  const prev = () => setActive((a) => (a === 0 ? speakers.length - 1 : a - 1));
+  const next = () => setActive((a) => (a === speakers.length - 1 ? 0 : a + 1));
+
+  return (
+    <div>
+      <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-4">Speakers</h4>
+      <div className="relative">
+        <div className="flex gap-4 overflow-hidden">
+          <AnimatePresence mode="popLayout">
+            {speakers.map((s, i) => (
+              <motion.div
+                key={s.id}
+                className="flex-shrink-0 w-full"
+                initial={{ opacity: 0, rotateY: 90, x: 60 }}
+                animate={{
+                  opacity: i === active ? 1 : 0,
+                  rotateY: i === active ? 0 : -90,
+                  x: i === active ? 0 : -60,
+                  position: i === active ? 'relative' as const : 'absolute' as const,
+                }}
+                exit={{ opacity: 0, rotateY: -90, x: -60 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+                style={{ transformStyle: 'preserve-3d', display: i === active ? 'block' : 'none' }}
+              >
+                <div className="glass rounded-xl p-5 flex items-center gap-4">
+                  {/* Avatar */}
+                  <div
+                    className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0"
+                    style={{
+                      background: `linear-gradient(135deg, ${color}40, ${color}15)`,
+                      border: `2px solid ${color}50`,
+                      color,
+                    }}
+                  >
+                    {s.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                  </div>
+                  <div>
+                    <p className="font-display font-bold text-foreground">{s.name}</p>
+                    <p className="text-sm text-muted-foreground">{s.title}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+        <div className="flex items-center justify-between mt-3">
+          <div className="flex gap-1.5">
+            {speakers.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setActive(i)}
+                className="w-2 h-2 rounded-full transition-all duration-300"
+                style={{
+                  background: i === active ? color : 'hsl(var(--muted))',
+                  transform: i === active ? 'scale(1.3)' : 'scale(1)',
+                  boxShadow: i === active ? `0 0 8px ${color}60` : 'none',
+                }}
+              />
+            ))}
+          </div>
+          <div className="flex gap-1.5">
+            <button onClick={prev} className="p-1.5 rounded-full glass hover:bg-muted/40 transition-colors">
+              <ChevronLeft className="w-3.5 h-3.5 text-foreground" />
+            </button>
+            <button onClick={next} className="p-1.5 rounded-full glass hover:bg-muted/40 transition-colors">
+              <ChevronRight className="w-3.5 h-3.5 text-foreground" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Agenda Timeline ─── */
+function AgendaTimeline({ event }: { event: DentalEvent }) {
+  const agenda = generateAgenda(event);
+  const color = CATEGORY_COLORS[event.category];
+
+  return (
+    <div>
+      <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-4">Day 1 Agenda</h4>
+      <div className="relative">
+        {/* Vertical line */}
+        <div className="absolute left-[18px] top-2 bottom-2 w-px" style={{ background: `${color}30` }} />
+
+        <div className="space-y-1">
+          {agenda.map((item, i) => (
+            <motion.div
+              key={i}
+              className="flex items-start gap-3 py-2.5 px-2 rounded-lg hover:bg-muted/20 transition-colors group"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 + i * 0.06 }}
+            >
+              {/* Timeline dot */}
+              <div className="relative mt-0.5 flex-shrink-0">
+                <div
+                  className="w-[10px] h-[10px] rounded-full border-2 group-hover:scale-125 transition-transform"
+                  style={{
+                    borderColor: item.type === 'keynote' ? color : `${color}60`,
+                    background: item.type === 'keynote' ? color : 'transparent',
+                  }}
+                />
+              </div>
+              {/* Content */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono text-muted-foreground">{item.time}</span>
+                  <span className="text-sm">{TYPE_ICONS[item.type]}</span>
+                </div>
+                <p className="text-sm font-medium text-foreground leading-snug">{item.title}</p>
+                {item.speaker && (
+                  <p className="text-xs text-muted-foreground mt-0.5">{item.speaker}</p>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Main Modal ─── */
+export default function EventDetailModal({
+  event,
+  onClose,
+}: {
+  event: DentalEvent;
+  onClose: () => void;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [saved, setSaved] = useState(false);
+  const color = CATEGORY_COLORS[event.category];
+
+  const { scrollYProgress } = useScroll({ container: scrollRef });
+  const heroScale = useTransform(scrollYProgress, [0, 0.15], [1, 1.15]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0.4]);
+  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, 60]);
+
+  const daysUntilDeadline = Math.max(
+    0,
+    Math.ceil((new Date(event.registrationDeadline).getTime() - Date.now()) / 86400000)
+  );
+  const capacityPercent = Math.round((event.attendees / event.maxAttendees) * 100);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-50 flex items-stretch justify-end"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      {/* Backdrop */}
+      <motion.div
+        className="absolute inset-0 bg-background/70 backdrop-blur-2xl"
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      />
+
+      {/* Modal panel */}
+      <motion.div
+        className="relative w-full max-w-2xl h-full bg-card/95 backdrop-blur-xl border-l border-border overflow-hidden flex flex-col"
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+      >
+        {/* Scrollable content */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-hide">
+          {/* Parallax hero */}
+          <motion.div
+            className="relative h-64 overflow-hidden"
+            style={{ scale: heroScale, opacity: heroOpacity, y: heroY }}
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(135deg, ${color}35 0%, ${color}10 50%, transparent 100%)`,
+              }}
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <motion.span
+                className="text-8xl opacity-20"
+                initial={{ scale: 0.5, rotate: -10 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ delay: 0.3, type: 'spring' }}
+              >
+                🦷
+              </motion.span>
+            </div>
+            {/* Gradient fade */}
+            <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-card/95 to-transparent" />
+
+            {/* Floating badges */}
+            <motion.div
+              className="absolute top-5 left-5"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <span
+                className="text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded-full backdrop-blur-sm"
+                style={{ background: `${color}30`, color, border: `1px solid ${color}40` }}
+              >
+                {event.category}
+              </span>
+            </motion.div>
+
+            {event.isFeatured && (
+              <motion.div
+                className="absolute top-5 right-16"
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.5, type: 'spring' }}
+              >
+                <span className="text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded-full bg-glow-gold/20 text-glow-gold border border-glow-gold/30 backdrop-blur-sm">
+                  ⭐ Featured
+                </span>
+              </motion.div>
+            )}
+          </motion.div>
+
+          {/* Close button */}
+          <motion.button
+            onClick={onClose}
+            className="absolute top-4 right-4 z-10 p-2 rounded-full glass hover:bg-muted/40 transition-colors"
+            initial={{ opacity: 0, rotate: -90 }}
+            animate={{ opacity: 1, rotate: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <X className="w-5 h-5 text-foreground" />
+          </motion.button>
+
+          {/* Content */}
+          <div className="px-6 pb-8 -mt-8 relative z-10 space-y-6">
+            {/* Title area */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+            >
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground leading-tight mb-3">
+                {event.title}
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">{event.description}</p>
+            </motion.div>
+
+            {/* Quick stats */}
+            <motion.div
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              {[
+                {
+                  icon: <Calendar className="w-4 h-4" />,
+                  label: 'Date',
+                  value: new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    + (event.endDate ? ` – ${new Date(event.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''),
+                },
+                { icon: <MapPin className="w-4 h-4" />, label: 'Location', value: `${event.city}, ${event.country}` },
+                { icon: <Users className="w-4 h-4" />, label: 'Capacity', value: `${capacityPercent}% filled` },
+                { icon: <Clock className="w-4 h-4" />, label: 'Deadline', value: `${daysUntilDeadline} days left` },
+              ].map((stat, i) => (
+                <div key={i} className="glass rounded-xl p-3 text-center">
+                  <div className="flex justify-center mb-1.5" style={{ color }}>{stat.icon}</div>
+                  <p className="text-[10px] text-muted-foreground tracking-wider uppercase">{stat.label}</p>
+                  <p className="text-xs font-semibold text-foreground mt-0.5">{stat.value}</p>
+                </div>
+              ))}
+            </motion.div>
+
+            {/* Capacity bar */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.35 }}
+            >
+              <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
+                <span>{event.attendees.toLocaleString()} registered</span>
+                <span>{event.maxAttendees.toLocaleString()} max</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: `linear-gradient(90deg, ${color}, ${color}aa)` }}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${capacityPercent}%` }}
+                  transition={{ delay: 0.5, duration: 1.2, ease: 'easeOut' }}
+                />
+              </div>
+            </motion.div>
+
+            {/* Speakers */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <SpeakerCarousel event={event} />
+            </motion.div>
+
+            {/* Agenda */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 }}
+            >
+              <AgendaTimeline event={event} />
+            </motion.div>
+
+            {/* Tags */}
+            <motion.div
+              className="flex flex-wrap gap-2"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              {event.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-xs px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-default"
+                >
+                  {tag}
+                </span>
+              ))}
+            </motion.div>
+
+            {/* Venue info */}
+            <motion.div
+              className="glass rounded-xl p-4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.55 }}
+            >
+              <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-2">Venue</h4>
+              <p className="font-display font-semibold text-foreground">{event.location}</p>
+              <p className="text-sm text-muted-foreground">{event.city}, {event.country}</p>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Sticky registration CTA */}
+        <motion.div
+          className="flex-shrink-0 border-t border-border px-6 py-4 glass-heavy"
+          initial={{ y: 40, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.5, type: 'spring', stiffness: 300, damping: 25 }}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-display text-xl font-bold text-foreground">{event.price}</p>
+              <p className="text-xs text-muted-foreground">
+                {daysUntilDeadline > 0 ? `${daysUntilDeadline} days until deadline` : 'Registration closed'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSaved(!saved)}
+                className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
+              >
+                <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
+              </button>
+              <button className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
+                <Share2 className="w-4 h-4 text-muted-foreground" />
+              </button>
+              <motion.button
+                className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-primary-foreground"
+                style={{
+                  background: `linear-gradient(135deg, ${color}, ${color}cc)`,
+                  boxShadow: `0 8px 30px ${color}40`,
+                }}
+                whileHover={{ scale: 1.03, boxShadow: `0 12px 40px ${color}60` }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <Ticket className="w-4 h-4" />
+                Register Now
+              </motion.button>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+}
