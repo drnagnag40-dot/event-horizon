@@ -100,7 +100,7 @@ const Index = () => {
             </AnimatePresence>
 
             <AnimatePresence>
-              {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} />}
+              {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} onBackToGlobe={() => { setDetailEvent(null); setMapOpen(true); }} />}
             </AnimatePresence>
           </Suspense>
 

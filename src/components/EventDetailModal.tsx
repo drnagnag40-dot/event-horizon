@@ -176,9 +176,11 @@ function AgendaTimeline({ event }: { event: DentalEvent }) {
 export default function EventDetailModal({
   event,
   onClose,
+  onBackToGlobe,
 }: {
   event: DentalEvent;
   onClose: () => void;
+  onBackToGlobe?: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState(false);
@@ -265,16 +267,30 @@ export default function EventDetailModal({
             )}
           </motion.div>
 
-          {/* Close button */}
-          <motion.button
-            onClick={onClose}
-            className="absolute top-4 right-4 z-10 p-2 rounded-full glass hover:bg-muted/40 transition-colors"
-            initial={{ opacity: 0, rotate: -90 }}
-            animate={{ opacity: 1, rotate: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <X className="w-5 h-5 text-foreground" />
-          </motion.button>
+          {/* Close & Globe buttons */}
+          <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+            {onBackToGlobe && (
+              <motion.button
+                onClick={onBackToGlobe}
+                className="p-2 rounded-full glass hover:bg-muted/40 transition-colors flex items-center gap-1.5 px-3 text-xs text-muted-foreground hover:text-foreground"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.25 }}
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Globe</span>
+              </motion.button>
+            )}
+            <motion.button
+              onClick={onClose}
+              className="p-2 rounded-full glass hover:bg-muted/40 transition-colors"
+              initial={{ opacity: 0, rotate: -90 }}
+              animate={{ opacity: 1, rotate: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <X className="w-5 h-5 text-foreground" />
+            </motion.button>
+          </div>
 
           {/* Content */}
           <div className="px-4 sm:px-6 pb-8 -mt-8 relative z-10 space-y-5 sm:space-y-6">
