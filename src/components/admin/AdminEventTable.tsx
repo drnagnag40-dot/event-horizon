@@ -147,14 +147,50 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
     }
   }, [allSelected, allFilteredIds]);
 
-  const toggleOne = useCallback((id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+  const lastClickedRef = useRef<string | null>(null);
+
+  const handleRowSelect = useCallback((id: string, e?: React.MouseEvent) => {
+    const shiftKey = e?.shiftKey ?? false;
+    const ctrlKey = e?.metaKey || e?.ctrlKey || false;
+
+    if (shiftKey && lastClickedRef.current) {
+      // Range selection
+      const ids = paginated.map((ev) => ev.id);
+      const lastIdx = ids.indexOf(lastClickedRef.current);
+      const curIdx = ids.indexOf(id);
+      if (lastIdx !== -1 && curIdx !== -1) {
+        const start = Math.min(lastIdx, curIdx);
+        const end = Math.max(lastIdx, curIdx);
+        const rangeIds = ids.slice(start, end + 1);
+        setSelected((prev) => {
+          const next = new Set(prev);
+          rangeIds.forEach((rid) => next.add(rid));
+          return next;
+        });
+        return;
+      }
+    }
+
+    if (ctrlKey) {
+      // Toggle single
+      setSelected((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
+    } else {
+      // Simple toggle (checkbox click without modifier)
+      setSelected((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
+    }
+
+    lastClickedRef.current = id;
+  }, [paginated]);
 
   const clearSelection = () => setSelected(new Set());
 
@@ -254,7 +290,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
     isSelected: boolean;
     isDragEnabled: boolean;
     onSelect: () => void;
-    onToggle: () => void;
+    onToggle: (e?: React.MouseEvent) => void;
     onEdit: () => void;
     onDelete: () => void;
     capacityPercent: number;
@@ -277,7 +313,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
         className={`cursor-pointer border-border/30 group transition-colors ${
           isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
         } ${isDragging ? 'shadow-lg' : ''}`}
-        onClick={onSelect}
+        onClick={(e) => { if (e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); onToggle(e); } else { onSelect(); } }}
       >
         {isDragEnabled && (
           <TableCell className="w-8">
@@ -294,8 +330,8 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
         <TableCell>
           <Checkbox
             checked={isSelected}
-            onCheckedChange={onToggle}
-            onClick={(e) => e.stopPropagation()}
+            onCheckedChange={() => onToggle()}
+            onClick={(e) => { e.stopPropagation(); onToggle(e as unknown as React.MouseEvent); }}
             className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
           />
         </TableCell>
@@ -551,7 +587,7 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                     isSelected={selected.has(event.id)}
                     isDragEnabled={isDefaultOrder}
                     onSelect={() => onSelectEvent(event)}
-                    onToggle={() => toggleOne(event.id)}
+                    onToggle={(e) => handleRowSelect(event.id, e)}
                     onEdit={() => onEditEvent(event)}
                     onDelete={() => onDeleteEvent(event)}
                     capacityPercent={capacityPercent(event)}
