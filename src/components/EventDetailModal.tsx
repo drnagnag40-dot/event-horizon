@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
+import Lightbox from './Lightbox';
 
 interface AgendaItem {
   time: string;
@@ -184,6 +185,7 @@ export default function EventDetailModal({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const color = CATEGORY_COLORS[event.category];
 
   const { scrollYProgress } = useScroll({ container: scrollRef });
@@ -390,6 +392,7 @@ export default function EventDetailModal({
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.55 + i * 0.05 }}
                       whileHover={{ scale: 1.03 }}
+                      onClick={() => setLightboxIndex(i)}
                     >
                       <img src={img} alt={`${event.title} gallery ${i + 1}`} className="w-full h-full object-cover" />
                     </motion.div>
@@ -482,6 +485,18 @@ export default function EventDetailModal({
           </div>
         </motion.div>
       </motion.div>
+
+      {/* Lightbox */}
+      <AnimatePresence>
+        {lightboxIndex !== null && event.gallery && (
+          <Lightbox
+            images={event.gallery}
+            initialIndex={lightboxIndex}
+            onClose={() => setLightboxIndex(null)}
+            title={event.title}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
