@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search } from 'lucide-react';
+import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon } from 'lucide-react';
+import { useTheme } from '@/hooks/useTheme';
 
 export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onSearchClick: () => void; onMapClick: () => void; onLogoClick?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -46,6 +48,24 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
             Search
             <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">⌘K</kbd>
           </button>
+          <motion.button
+            onClick={toggleTheme}
+            className="p-2 rounded-full glass hover:bg-muted/40 transition-colors"
+            whileTap={{ scale: 0.9, rotate: 180 }}
+            transition={{ duration: 0.3 }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={theme}
+                initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
+                transition={{ duration: 0.2 }}
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-glow-gold" /> : <Moon className="w-4 h-4 text-primary" />}
+              </motion.div>
+            </AnimatePresence>
+          </motion.button>
           <button className="btn-magnetic text-primary-foreground px-5 py-2 rounded-full text-sm font-medium relative overflow-hidden flex items-center gap-1.5">
             <span className="relative z-10 flex items-center gap-1.5">
               Get Started <ArrowRight className="w-3.5 h-3.5" />
@@ -55,6 +75,13 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
 
         {/* Mobile buttons */}
         <div className="flex md:hidden items-center gap-2">
+          <motion.button
+            onClick={toggleTheme}
+            className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
+            whileTap={{ scale: 0.9, rotate: 180 }}
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-glow-gold" /> : <Moon className="w-4 h-4 text-primary" />}
+          </motion.button>
           <button
             onClick={onSearchClick}
             className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
