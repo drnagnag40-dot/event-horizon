@@ -175,32 +175,141 @@ function MapCityLights({ sunPosition }: { sunPosition: [number, number, number] 
   );
 }
 
+function MapShootingStars({ sunPosition }: { sunPosition: [number, number, number] }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+  const COUNT = 5;
+  const stars = useMemo(() => Array.from({ length: COUNT }, (_, i) => ({
+    speed: 0.7 + Math.random() * 1.0,
+    phase: (i / COUNT) * Math.PI * 2 + Math.random(),
+    tilt: (Math.random() - 0.5) * 1.2,
+    radius: 2.58 + Math.random() * 0.06,
+    length: 0.3 + Math.random() * 0.2,
+  })), []);
+  const linesRef = useRef<THREE.Line[]>([]);
+  const initRef = useRef(false);
+
+  useFrame(({ clock }) => {
+    if (!groupRef.current) return;
+    if (!initRef.current) {
+      initRef.current = true;
+      stars.forEach(() => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+        const mat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
+        const line = new THREE.Line(geo, mat);
+        linesRef.current.push(line);
+        groupRef.current!.add(line);
+      });
+    }
+    const t = clock.getElapsedTime();
+    stars.forEach((star, i) => {
+      const line = linesRef.current[i];
+      if (!line) return;
+      const cycle = (t * star.speed + star.phase) % (Math.PI * 2);
+      const theta = cycle;
+      const phi = Math.PI / 2 + star.tilt * Math.sin(t * 0.3 + i);
+      const r = star.radius;
+      const hx = -(r * Math.sin(phi) * Math.cos(theta));
+      const hy = r * Math.cos(phi);
+      const hz = r * Math.sin(phi) * Math.sin(theta);
+      const dot = new THREE.Vector3(hx, hy, hz).normalize().dot(sunDir);
+      const night = THREE.MathUtils.clamp(-dot * 2, 0, 1);
+      const tailTheta = theta - star.length;
+      const tx = -(r * Math.sin(phi) * Math.cos(tailTheta));
+      const ty = r * Math.cos(phi);
+      const tz = r * Math.sin(phi) * Math.sin(tailTheta);
+      const pos = line.geometry.attributes.position as THREE.BufferAttribute;
+      pos.setXYZ(0, tx, ty, tz);
+      pos.setXYZ(1, hx, hy, hz);
+      pos.needsUpdate = true;
+      (line.material as THREE.LineBasicMaterial).opacity = night * (Math.sin(cycle) * 0.5 + 0.5) * 0.7;
+    });
+  });
+
+  return <group ref={groupRef} />;
+}
+
+function MapAurora({ sunPosition }: { sunPosition: [number, number, number] }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+  const SEGMENTS = 40;
+  const ribbons = useMemo(() => [
+    { baseLat: 65, color: '#00ff88', phase: 0 },
+    { baseLat: 70, color: '#44ffaa', phase: 1.5 },
+    { baseLat: -65, color: '#8844ff', phase: 3 },
+    { baseLat: -70, color: '#aa66ff', phase: 4.5 },
+  ], []);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (groupRef.current) groupRef.current.rotation.y = t * 0.05;
+    ribbons.forEach((ribbon, ri) => {
+      const mesh = meshRefs.current[ri];
+      if (!mesh) return;
+      const positions = mesh.geometry.attributes.position;
+      for (let j = 0; j <= SEGMENTS; j++) {
+        const lng = (j / SEGMENTS) * 360 - 180;
+        const wave = Math.sin(t * 0.8 + j * 0.3 + ribbon.phase) * 3;
+        const lat = ribbon.baseLat + wave;
+        const height = 2.56 + Math.sin(t * 1.2 + j * 0.5 + ribbon.phase) * 0.05;
+        const phi = (90 - lat) * (Math.PI / 180);
+        const theta = (lng + 180) * (Math.PI / 180);
+        const bx = -(2.51 * Math.sin(phi) * Math.cos(theta));
+        const by = 2.51 * Math.cos(phi);
+        const bz = 2.51 * Math.sin(phi) * Math.sin(theta);
+        const x = -(height * Math.sin(phi) * Math.cos(theta));
+        const y = height * Math.cos(phi);
+        const z = height * Math.sin(phi) * Math.sin(theta);
+        positions.setXYZ(j * 2, bx, by, bz);
+        positions.setXYZ(j * 2 + 1, x, y, z);
+      }
+      positions.needsUpdate = true;
+      const si = Math.floor(SEGMENTS / 2);
+      const sv = new THREE.Vector3(positions.getX(si * 2), positions.getY(si * 2), positions.getZ(si * 2)).normalize();
+      const night = THREE.MathUtils.clamp(-sv.dot(sunDir) * 2, 0, 1);
+      (mesh.material as THREE.MeshBasicMaterial).opacity = night * (0.5 + 0.5 * Math.sin(t * 0.6 + ribbon.phase)) * 0.15;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {ribbons.map((ribbon, ri) => {
+        const vertCount = (SEGMENTS + 1) * 2;
+        const indices: number[] = [];
+        for (let j = 0; j < SEGMENTS; j++) {
+          const a = j * 2, b = j * 2 + 1, c = (j + 1) * 2, d = (j + 1) * 2 + 1;
+          indices.push(a, b, c, b, d, c);
+        }
+        return (
+          <mesh key={ri} ref={(el) => { meshRefs.current[ri] = el as THREE.Mesh | null; }}>
+            <bufferGeometry>
+              <bufferAttribute attach="attributes-position" count={vertCount} array={new Float32Array(vertCount * 3)} itemSize={3} />
+              <bufferAttribute attach="index" count={indices.length} array={new Uint16Array(indices)} itemSize={1} />
+            </bufferGeometry>
+            <meshBasicMaterial color={ribbon.color} transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
 function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
   const earthTexture = useTexture('/earth-texture.jpg');
 
   useFrame(({ clock }) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y = clock.getElapsedTime() * 0.05;
-    }
-    if (glowRef.current) {
-      glowRef.current.rotation.y = clock.getElapsedTime() * 0.05;
-    }
+    if (meshRef.current) meshRef.current.rotation.y = clock.getElapsedTime() * 0.05;
+    if (glowRef.current) glowRef.current.rotation.y = clock.getElapsedTime() * 0.05;
   });
 
   return (
     <group>
       <Sphere ref={meshRef} args={[2.5, 64, 64]}>
-        <meshStandardMaterial
-          map={earthTexture}
-          transparent
-          opacity={0.9}
-          emissive="#2a2a6e"
-          emissiveIntensity={0.5}
-          roughness={0.65}
-          metalness={0.05}
-        />
+        <meshStandardMaterial map={earthTexture} transparent opacity={0.9} emissive="#2a2a6e" emissiveIntensity={0.5} roughness={0.65} metalness={0.05} />
       </Sphere>
       <Sphere ref={glowRef} args={[2.56, 64, 64]}>
         <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
@@ -209,6 +318,8 @@ function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: Denta
         <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
       </Sphere>
       <MapCityLights sunPosition={sunPosition} />
+      <MapShootingStars sunPosition={sunPosition} />
+      <MapAurora sunPosition={sunPosition} />
       <MapMarkers onMarkerClick={onMarkerClick} sunPosition={sunPosition} />
       <ConnectionLines />
     </group>
