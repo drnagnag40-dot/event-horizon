@@ -62,9 +62,9 @@ function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: Denta
           map={earthTexture}
           transparent
           opacity={0.9}
-          emissive="#1a1a4e"
-          emissiveIntensity={0.35}
-          roughness={0.7}
+          emissive="#2a2a6e"
+          emissiveIntensity={0.5}
+          roughness={0.65}
           metalness={0.05}
         />
       </Sphere>
@@ -391,8 +391,8 @@ export default function MapView({ onClose, onEventClick }: { onClose: () => void
         gl={{ antialias: true, alpha: true }}
         style={{ background: 'transparent' }}
       >
-        {/* Ambient — enough to see the night side */}
-        <ambientLight intensity={0.25} color="#8090c0" />
+        {/* Ambient — visible night side */}
+        <ambientLight intensity={0.4} color="#8090c0" />
 
         {/* Sun directional light based on real time */}
         <directionalLight position={sunPosition} intensity={2.2} color="#fffaf0" />
@@ -401,8 +401,8 @@ export default function MapView({ onClose, onEventClick }: { onClose: () => void
         {/* Blue fill on night side for visibility */}
         <pointLight
           position={[-sunPosition[0] * 0.6, -sunPosition[1] * 0.6, -sunPosition[2] * 0.6]}
-          intensity={0.4}
-          color="#4facfe"
+          intensity={0.7}
+          color="#6cacfe"
           distance={25}
           decay={2}
         />
