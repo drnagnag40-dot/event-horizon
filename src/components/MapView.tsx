@@ -104,17 +104,39 @@ function MapMarkers({ onMarkerClick }: { onMarkerClick: (event: DentalEvent, scr
 function InteractiveMarker({ marker, index, onClick }: { marker: MarkerData; index: number; onClick: () => void }) {
   const [hovered, setHovered] = useState(false);
   const ringRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
     if (ringRef.current) {
-      const scale = 1 + Math.sin(clock.getElapsedTime() * 2 + index) * 0.3;
+      const scale = 1 + Math.sin(t * 2 + index) * 0.3;
       ringRef.current.scale.setScalar(scale);
-      (ringRef.current.material as THREE.MeshBasicMaterial).opacity = 0.3 - Math.sin(clock.getElapsedTime() * 2 + index) * 0.15;
+      (ringRef.current.material as THREE.MeshBasicMaterial).opacity = 0.3 - Math.sin(t * 2 + index) * 0.15;
+    }
+    if (glowRef.current) {
+      if (hovered) {
+        const s = glowRef.current.scale.x;
+        glowRef.current.scale.setScalar(THREE.MathUtils.lerp(s, 1, 0.1));
+        (glowRef.current.material as THREE.MeshBasicMaterial).opacity = THREE.MathUtils.lerp(
+          (glowRef.current.material as THREE.MeshBasicMaterial).opacity, 0.3, 0.1
+        );
+      } else {
+        const s = glowRef.current.scale.x;
+        glowRef.current.scale.setScalar(THREE.MathUtils.lerp(s, 0.3, 0.08));
+        (glowRef.current.material as THREE.MeshBasicMaterial).opacity = THREE.MathUtils.lerp(
+          (glowRef.current.material as THREE.MeshBasicMaterial).opacity, 0, 0.08
+        );
+      }
     }
   });
 
   return (
     <group position={marker.position}>
+      {/* Region glow spotlight */}
+      <Sphere ref={glowRef} args={[0.5, 24, 24]} scale={0.3}>
+        <meshBasicMaterial color={marker.color} transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
+      </Sphere>
+
       {/* Core dot */}
       <Sphere
         args={[hovered ? 0.07 : 0.05, 16, 16]}

@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useState } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { Sphere, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -57,19 +57,67 @@ function Globe() {
   );
 }
 
+function HeroMarker({ position, color, index }: { position: [number, number, number]; color: string; index: number }) {
+  const [hovered, setHovered] = useState(false);
+  const glowRef = useRef<THREE.Mesh>(null);
+  const pulseRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (pulseRef.current) {
+      const scale = 1 + Math.sin(t * 2 + index) * 0.3;
+      pulseRef.current.scale.setScalar(scale);
+      (pulseRef.current.material as THREE.MeshBasicMaterial).opacity = 0.25 - Math.sin(t * 2 + index) * 0.12;
+    }
+    if (glowRef.current) {
+      if (hovered) {
+        const s = glowRef.current.scale.x;
+        glowRef.current.scale.setScalar(THREE.MathUtils.lerp(s, 1, 0.1));
+        (glowRef.current.material as THREE.MeshBasicMaterial).opacity = THREE.MathUtils.lerp(
+          (glowRef.current.material as THREE.MeshBasicMaterial).opacity, 0.25, 0.1
+        );
+      } else {
+        const s = glowRef.current.scale.x;
+        glowRef.current.scale.setScalar(THREE.MathUtils.lerp(s, 0.3, 0.08));
+        (glowRef.current.material as THREE.MeshBasicMaterial).opacity = THREE.MathUtils.lerp(
+          (glowRef.current.material as THREE.MeshBasicMaterial).opacity, 0, 0.08
+        );
+      }
+    }
+  });
+
+  return (
+    <group position={position}>
+      <Sphere ref={glowRef} args={[0.4, 24, 24]} scale={0.3}>
+        <meshBasicMaterial color={color} transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
+      </Sphere>
+      <Sphere
+        args={[hovered ? 0.06 : 0.04, 16, 16]}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+      >
+        <meshBasicMaterial color={color} />
+      </Sphere>
+      <Sphere ref={pulseRef} args={[0.1, 16, 16]}>
+        <meshBasicMaterial color={color} transparent opacity={0.2} />
+      </Sphere>
+    </group>
+  );
+}
+
 function EventMarkers() {
   const markersRef = useRef<THREE.Group>(null);
 
   const markers = useMemo(() => {
     const positions: { lat: number; lng: number; color: string }[] = [
-      { lat: 35.67, lng: 139.65, color: '#6366f1' },   // Tokyo
-      { lat: 52.52, lng: 13.40, color: '#22d3ee' },     // Berlin
-      { lat: 25.20, lng: 55.27, color: '#ec4899' },     // Dubai
-      { lat: 37.77, lng: -122.42, color: '#10b981' },   // SF
-      { lat: -33.87, lng: 151.21, color: '#f59e0b' },   // Sydney
-      { lat: -23.55, lng: -46.63, color: '#8b5cf6' },   // São Paulo
-      { lat: 48.86, lng: 2.35, color: '#6366f1' },      // Paris
-      { lat: 51.51, lng: -0.13, color: '#22d3ee' },     // London
+      { lat: 35.67, lng: 139.65, color: '#6366f1' },
+      { lat: 52.52, lng: 13.40, color: '#22d3ee' },
+      { lat: 25.20, lng: 55.27, color: '#ec4899' },
+      { lat: 37.77, lng: -122.42, color: '#10b981' },
+      { lat: -33.87, lng: 151.21, color: '#f59e0b' },
+      { lat: -23.55, lng: -46.63, color: '#8b5cf6' },
+      { lat: 48.86, lng: 2.35, color: '#6366f1' },
+      { lat: 51.51, lng: -0.13, color: '#22d3ee' },
     ];
 
     return positions.map((p) => {
@@ -91,14 +139,7 @@ function EventMarkers() {
   return (
     <group ref={markersRef}>
       {markers.map((m, i) => (
-        <group key={i} position={m.position}>
-          <Sphere args={[0.04, 16, 16]}>
-            <meshBasicMaterial color={m.color} />
-          </Sphere>
-          <Sphere args={[0.08, 16, 16]}>
-            <meshBasicMaterial color={m.color} transparent opacity={0.2} />
-          </Sphere>
-        </group>
+        <HeroMarker key={i} position={m.position} color={m.color} index={i} />
       ))}
     </group>
   );
