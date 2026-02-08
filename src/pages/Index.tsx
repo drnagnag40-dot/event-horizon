@@ -85,7 +85,7 @@ const Index = () => {
             </motion.div>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <TimelineCalendar />
+              <TimelineCalendar onEventClick={setDetailEvent} />
             </motion.div>
 
             <SearchFilter

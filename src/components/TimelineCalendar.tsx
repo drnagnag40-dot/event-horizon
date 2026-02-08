@@ -1,6 +1,6 @@
 import { useRef, useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, MapPin, Users, ChevronLeft, ChevronRight, X, Clock, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, Users, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 
@@ -151,9 +151,8 @@ function TimelineCard({
   );
 }
 
-export default function TimelineCalendar() {
+export default function TimelineCalendar({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<DentalEvent | null>(null);
 
   const events: TimelineEvent[] = useMemo(() => {
     return MOCK_EVENTS.map((e) => {
@@ -288,7 +287,7 @@ export default function TimelineCalendar() {
                       event={ev}
                       index={i}
                       isAbove={isAbove}
-                      onClick={() => setSelected(ev)}
+                      onClick={() => onEventClick?.(ev)}
                     />
                   </div>
                 );
@@ -317,100 +316,6 @@ export default function TimelineCalendar() {
         </motion.div>
       </div>
 
-      {/* Detail panel */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="absolute inset-0 bg-background/60 backdrop-blur-xl" onClick={() => setSelected(null)} />
-            <motion.div
-              className="relative glass-heavy rounded-2xl max-w-lg w-full overflow-hidden border border-primary/20 shadow-[0_30px_80px_-20px] shadow-primary/30"
-              initial={{ scale: 0.85, y: 30 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.85, y: 30 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            >
-              {/* Thumbnail banner */}
-              <div className="h-40 relative overflow-hidden">
-                <img
-                  src={getEventThumbnail(selected.id)}
-                  alt={selected.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
-                <button
-                  onClick={() => setSelected(null)}
-                  className="absolute top-4 right-4 p-1.5 rounded-full bg-background/50 hover:bg-background/80 transition-colors backdrop-blur-sm"
-                >
-                  <X className="w-4 h-4 text-foreground" />
-                </button>
-                <div className="absolute bottom-4 left-5 flex items-center gap-2">
-                  <span
-                    className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full backdrop-blur-sm"
-                    style={{ background: `${CATEGORY_COLORS[selected.category]}30`, color: CATEGORY_COLORS[selected.category] }}
-                  >
-                    {selected.category}
-                  </span>
-                  {selected.isFeatured && (
-                    <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full bg-glow-gold/20 text-glow-gold border border-glow-gold/30 backdrop-blur-sm">
-                      ⭐ Featured
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="p-6">
-                <h3 className="font-display text-xl font-bold text-foreground mb-2">{selected.title}</h3>
-                <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{selected.description}</p>
-
-                <div className="grid grid-cols-2 gap-3 mb-5">
-                  {[
-                    {
-                      icon: <Calendar className="w-4 h-4" />,
-                      label: 'Date',
-                      value: `${new Date(selected.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${selected.endDate ? ` – ${new Date(selected.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}`,
-                    },
-                    { icon: <MapPin className="w-4 h-4" />, label: 'Location', value: `${selected.city}, ${selected.country}` },
-                    { icon: <Users className="w-4 h-4" />, label: 'Capacity', value: `${Math.round((selected.attendees / selected.maxAttendees) * 100)}% filled` },
-                    { icon: <Clock className="w-4 h-4" />, label: 'Venue', value: selected.location },
-                  ].map((stat, i) => (
-                    <div key={i} className="glass rounded-xl p-3 text-center">
-                      <div className="flex justify-center mb-1" style={{ color: CATEGORY_COLORS[selected.category] }}>{stat.icon}</div>
-                      <p className="text-[9px] text-muted-foreground tracking-wider uppercase">{stat.label}</p>
-                      <p className="text-[11px] font-semibold text-foreground mt-0.5">{stat.value}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {selected.tags.map((tag) => (
-                    <span key={tag} className="text-[10px] px-2.5 py-1 rounded-full bg-muted text-muted-foreground">{tag}</span>
-                  ))}
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-border">
-                  <span className="font-display text-lg font-bold text-foreground">{selected.price}</span>
-                  <motion.button
-                    className="px-5 py-2.5 rounded-full text-sm font-semibold text-primary-foreground transition-all"
-                    style={{
-                      background: `linear-gradient(135deg, ${CATEGORY_COLORS[selected.category]}, ${CATEGORY_COLORS[selected.category]}cc)`,
-                      boxShadow: `0 8px 24px ${CATEGORY_COLORS[selected.category]}40`,
-                    }}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                  >
-                    Register Now
-                  </motion.button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
