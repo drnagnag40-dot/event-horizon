@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star } from 'lucide-react';
+import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker } from '@/data/events';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,33 +21,35 @@ const ALL_CATEGORIES: EventCategory[] = [
 
 const CARD_TYPES: Array<'holographic' | 'liquid' | 'portal'> = ['holographic', 'liquid', 'portal'];
 
-interface AddEventModalProps {
+interface EventModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (event: DentalEvent) => void;
+  onSave: (event: DentalEvent) => void;
+  editEvent?: DentalEvent | null;
 }
 
-const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [location, setLocation] = useState('');
-  const [country, setCountry] = useState('');
-  const [city, setCity] = useState('');
-  const [lat, setLat] = useState('');
-  const [lng, setLng] = useState('');
-  const [category, setCategory] = useState<EventCategory>('General');
-  const [tagsInput, setTagsInput] = useState('');
-  const [price, setPrice] = useState('');
-  const [attendees, setAttendees] = useState('');
-  const [maxAttendees, setMaxAttendees] = useState('');
-  const [registrationDeadline, setRegistrationDeadline] = useState('');
-  const [isFeatured, setIsFeatured] = useState(false);
-  const [cardType, setCardType] = useState<'holographic' | 'liquid' | 'portal'>('holographic');
+const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps) => {
+  const isEditMode = !!editEvent;
+  const [title, setTitle] = useState(editEvent?.title ?? '');
+  const [description, setDescription] = useState(editEvent?.description ?? '');
+  const [date, setDate] = useState(editEvent?.date ?? '');
+  const [endDate, setEndDate] = useState(editEvent?.endDate ?? '');
+  const [location, setLocation] = useState(editEvent?.location ?? '');
+  const [country, setCountry] = useState(editEvent?.country ?? '');
+  const [city, setCity] = useState(editEvent?.city ?? '');
+  const [lat, setLat] = useState(editEvent ? String(editEvent.lat) : '');
+  const [lng, setLng] = useState(editEvent ? String(editEvent.lng) : '');
+  const [category, setCategory] = useState<EventCategory>(editEvent?.category ?? 'General');
+  const [tagsInput, setTagsInput] = useState(editEvent?.tags.join(', ') ?? '');
+  const [price, setPrice] = useState(editEvent?.price ?? '');
+  const [attendees, setAttendees] = useState(editEvent ? String(editEvent.attendees) : '');
+  const [maxAttendees, setMaxAttendees] = useState(editEvent ? String(editEvent.maxAttendees) : '');
+  const [registrationDeadline, setRegistrationDeadline] = useState(editEvent?.registrationDeadline ?? '');
+  const [isFeatured, setIsFeatured] = useState(editEvent?.isFeatured ?? false);
+  const [cardType, setCardType] = useState<'holographic' | 'liquid' | 'portal'>(editEvent?.cardType ?? 'holographic');
   const [speakerName, setSpeakerName] = useState('');
   const [speakerTitle, setSpeakerTitle] = useState('');
-  const [speakers, setSpeakers] = useState<Speaker[]>([]);
+  const [speakers, setSpeakers] = useState<Speaker[]>(editEvent?.speakers ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validate = (): boolean => {
@@ -84,8 +86,8 @@ const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
   const handleSubmit = () => {
     if (!validate()) return;
 
-    const newEvent: DentalEvent = {
-      id: `custom-${Date.now()}`,
+    const eventData: DentalEvent = {
+      id: editEvent?.id ?? `custom-${Date.now()}`,
       title: title.trim(),
       description: description.trim(),
       date,
@@ -107,8 +109,7 @@ const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
       cardType,
     };
 
-    onAdd(newEvent);
-    resetForm();
+    onSave(eventData);
     onClose();
   };
 
@@ -152,9 +153,14 @@ const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
                   className="w-8 h-8 rounded-lg flex items-center justify-center"
                   style={{ background: `${categoryColor}20` }}
                 >
-                  <Plus className="w-4 h-4" style={{ color: categoryColor }} />
+                  {isEditMode
+                    ? <Pencil className="w-4 h-4" style={{ color: categoryColor }} />
+                    : <Plus className="w-4 h-4" style={{ color: categoryColor }} />
+                  }
                 </div>
-                <h2 className="font-display text-lg font-bold text-foreground">Add New Event</h2>
+                <h2 className="font-display text-lg font-bold text-foreground">
+                  {isEditMode ? 'Edit Event' : 'Add New Event'}
+                </h2>
               </div>
               <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted/50 transition-colors">
                 <X className="w-4 h-4 text-muted-foreground" />
@@ -462,7 +468,7 @@ const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
             {/* Footer */}
             <div className="flex items-center justify-between px-6 py-4 border-t border-border/50 bg-muted/20">
               <button
-                onClick={() => { resetForm(); onClose(); }}
+                onClick={() => { onClose(); }}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 Cancel
@@ -474,8 +480,8 @@ const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <Plus className="w-4 h-4" />
-                Add Event
+                {isEditMode ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                {isEditMode ? 'Save Changes' : 'Add Event'}
               </motion.button>
             </div>
           </motion.div>
@@ -485,4 +491,4 @@ const AddEventModal = ({ isOpen, onClose, onAdd }: AddEventModalProps) => {
   );
 };
 
-export default AddEventModal;
+export default EventFormModal;
