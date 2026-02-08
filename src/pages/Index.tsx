@@ -13,6 +13,7 @@ const SearchFilter = lazy(() => import('@/components/SearchFilter'));
 const MapView = lazy(() => import('@/components/MapView'));
 const EventDetailModal = lazy(() => import('@/components/EventDetailModal'));
 const EventMarquee = lazy(() => import('@/components/EventMarquee'));
+const AdBanner = lazy(() => import('@/components/AdBanner'));
 const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 
 const sectionVariants = {
@@ -85,13 +86,40 @@ const Index = () => {
               <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
             </motion.div>
 
+            {/* Ad slot 1 — split layout between cards and marquee */}
+            <AdBanner
+              slotId="mid-feed-1"
+              layout="split"
+              headline="Elevate Your Practice"
+              subtitle="Discover cutting-edge dental equipment trusted by professionals worldwide."
+              cta="Learn More"
+            />
+
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <EventMarquee onEventClick={setDetailEvent} />
             </motion.div>
 
+            {/* Ad slot 2 — slim banner between marquee and timeline */}
+            <AdBanner
+              slotId="pre-timeline"
+              layout="banner"
+              headline="Partner with Smile Events"
+              subtitle="Get your brand in front of 50,000+ dental professionals"
+              cta="Advertise"
+            />
+
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <TimelineCalendar onEventClick={setDetailEvent} />
             </motion.div>
+
+            {/* Ad slot 3 — showcase after timeline */}
+            <AdBanner
+              slotId="post-timeline"
+              layout="showcase"
+              headline="Next-Gen Dental Imaging"
+              subtitle="AI-powered diagnostics for modern clinics. See the difference precision makes."
+              cta="Explore Solutions"
+            />
 
             <SearchFilter
               events={MOCK_EVENTS}
