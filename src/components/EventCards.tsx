@@ -3,6 +3,7 @@ import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from
 import { MapPin, Calendar, Users, Heart, ExternalLink } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
+import { useFavorites } from '@/hooks/useFavorites';
 
 /** Shared Netflix-style hover expand wrapper */
 function NetflixHoverWrapper({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -114,9 +115,8 @@ function HoverExpandInfo({ event, categoryColor }: { event: DentalEvent; categor
   );
 }
 
-function HolographicCard({ event, index, onClick }: { event: DentalEvent; index: number; onClick: () => void }) {
+function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [saved, setSaved] = useState(false);
   const [hovered, setHovered] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -163,8 +163,8 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
               >
                 {event.category}
               </span>
-              <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
-                <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent scale-110' : 'text-muted-foreground'}`} />
+              <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+                <Heart className={`w-4 h-4 transition-all ${isSaved ? 'fill-glow-accent text-glow-accent scale-110' : 'text-muted-foreground'}`} />
               </button>
             </div>
 
@@ -212,8 +212,7 @@ function HolographicCard({ event, index, onClick }: { event: DentalEvent; index:
   );
 }
 
-function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: number; onClick: () => void }) {
-  const [saved, setSaved] = useState(false);
+function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
   const [hovered, setHovered] = useState(false);
   const categoryColor = CATEGORY_COLORS[event.category];
 
@@ -244,8 +243,8 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
               <span className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full" style={{ background: `${categoryColor}20`, color: categoryColor }}>
                 {event.category}
               </span>
-              <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
-                <Heart className={`w-4 h-4 transition-all ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
+              <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+                <Heart className={`w-4 h-4 transition-all ${isSaved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
               </button>
             </div>
 
@@ -297,8 +296,7 @@ function LiquidCard({ event, index, onClick }: { event: DentalEvent; index: numb
   );
 }
 
-function PortalCard({ event, index, onClick }: { event: DentalEvent; index: number; onClick: () => void }) {
-  const [saved, setSaved] = useState(false);
+function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
   const [hovered, setHovered] = useState(false);
   const categoryColor = CATEGORY_COLORS[event.category];
 
@@ -343,8 +341,8 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
             <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
               <div className="flex items-center gap-2">
                 <span className="font-display font-bold text-foreground">{event.price}</span>
-                <button onClick={(e) => { e.stopPropagation(); setSaved(!saved); }} className="p-1.5 rounded-full hover:bg-muted/50 transition-colors">
-                  <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
+                <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-1.5 rounded-full hover:bg-muted/50 transition-colors">
+                  <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
                 </button>
               </div>
               <button onClick={(e) => { e.stopPropagation(); onClick(); }} className="text-sm text-primary hover:text-glow-secondary transition-colors">
@@ -363,6 +361,19 @@ function PortalCard({ event, index, onClick }: { event: DentalEvent; index: numb
 }
 
 export default function EventCards({ events, onEventClick }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void }) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+
+  const renderCard = (event: DentalEvent, i: number) => {
+    const handleClick = () => onEventClick?.(event);
+    const saved = isFavorite(event.id);
+    const onToggle = () => toggleFavorite(event.id);
+    const props = { event, index: i, onClick: handleClick, isSaved: saved, onToggleSave: onToggle };
+
+    if (event.cardType === 'holographic') return <HolographicCard {...props} />;
+    if (event.cardType === 'liquid') return <LiquidCard {...props} />;
+    return <PortalCard {...props} />;
+  };
+
   return (
     <section id="events-section" className="relative py-16 sm:py-24 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
@@ -380,16 +391,11 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
         {/* Mobile: horizontal swipe cards */}
         <div className="md:hidden">
           <div className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-4 -mx-4 px-4">
-            {events.map((event, i) => {
-              const handleClick = () => onEventClick?.(event);
-              return (
-                <div key={event.id} className="snap-center flex-shrink-0 w-[85vw] max-w-[340px] h-[420px] [&>*]:h-full [&>*>*]:h-full">
-                  {event.cardType === 'holographic' && <HolographicCard event={event} index={i} onClick={handleClick} />}
-                  {event.cardType === 'liquid' && <LiquidCard event={event} index={i} onClick={handleClick} />}
-                  {event.cardType === 'portal' && <PortalCard event={event} index={i} onClick={handleClick} />}
-                </div>
-              );
-            })}
+            {events.map((event, i) => (
+              <div key={event.id} className="snap-center flex-shrink-0 w-[85vw] max-w-[340px] h-[420px] [&>*]:h-full [&>*>*]:h-full">
+                {renderCard(event, i)}
+              </div>
+            ))}
           </div>
           <p className="text-center text-xs text-muted-foreground mt-2">← Swipe to browse →</p>
         </div>
@@ -398,13 +404,9 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
         <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-fr">
           {events.map((event, i) => {
             const isFeaturedLarge = event.isFeatured && i < 2;
-            const handleClick = () => onEventClick?.(event);
-
             return (
               <div key={event.id} className={`${isFeaturedLarge ? 'md:col-span-2 lg:col-span-1' : ''} [&>*]:h-full [&>*>*]:h-full`}>
-                {event.cardType === 'holographic' && <HolographicCard event={event} index={i} onClick={handleClick} />}
-                {event.cardType === 'liquid' && <LiquidCard event={event} index={i} onClick={handleClick} />}
-                {event.cardType === 'portal' && <PortalCard event={event} index={i} onClick={handleClick} />}
+                {renderCard(event, i)}
               </div>
             );
           })}
