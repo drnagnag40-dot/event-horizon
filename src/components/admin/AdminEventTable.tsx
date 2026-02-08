@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { ChevronDown, ChevronUp, Search, Filter } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Pencil, Trash2 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -11,11 +11,13 @@ import { Input } from '@/components/ui/input';
 interface AdminEventTableProps {
   events: DentalEvent[];
   onSelectEvent: (event: DentalEvent) => void;
+  onEditEvent: (event: DentalEvent) => void;
+  onDeleteEvent: (event: DentalEvent) => void;
 }
 
 type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city';
 
-const AdminEventTable = ({ events, onSelectEvent }: AdminEventTableProps) => {
+const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent }: AdminEventTableProps) => {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortAsc, setSortAsc] = useState(true);
@@ -94,6 +96,7 @@ const AdminEventTable = ({ events, onSelectEvent }: AdminEventTableProps) => {
               ))}
               <TableHead className="text-xs font-medium">Price</TableHead>
               <TableHead className="text-xs font-medium">Status</TableHead>
+              <TableHead className="text-xs font-medium text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -103,7 +106,7 @@ const AdminEventTable = ({ events, onSelectEvent }: AdminEventTableProps) => {
               return (
                 <TableRow
                   key={event.id}
-                  className="cursor-pointer border-border/30 hover:bg-muted/30"
+                  className="cursor-pointer border-border/30 hover:bg-muted/30 group"
                   onClick={() => onSelectEvent(event)}
                 >
                   <TableCell className="font-medium text-sm max-w-[240px]">
@@ -155,6 +158,24 @@ const AdminEventTable = ({ events, onSelectEvent }: AdminEventTableProps) => {
                     >
                       {deadlinePassed ? 'Closed' : 'Open'}
                     </span>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onEditEvent(event); }}
+                        className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors"
+                        title="Edit event"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-primary" />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onDeleteEvent(event); }}
+                        className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors"
+                        title="Delete event"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                      </button>
+                    </div>
                   </TableCell>
                 </TableRow>
               );

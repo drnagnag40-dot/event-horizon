@@ -6,15 +6,49 @@ import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 import AdminEventTable from '@/components/admin/AdminEventTable';
 import AdminTrafficCharts from '@/components/admin/AdminTrafficCharts';
 import AdminStatsCards from '@/components/admin/AdminStatsCards';
-import AddEventModal from '@/components/admin/AddEventModal';
+import EventFormModal from '@/components/admin/AddEventModal';
+import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
+import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
   const [events, setEvents] = useState<DentalEvent[]>(MOCK_EVENTS);
   const [selectedEvent, setSelectedEvent] = useState<DentalEvent | null>(null);
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<DentalEvent | null>(null);
+  const [deletingEvent, setDeletingEvent] = useState<DentalEvent | null>(null);
 
-  const handleAddEvent = (newEvent: DentalEvent) => {
-    setEvents((prev) => [newEvent, ...prev]);
+  const handleAddEvent = () => {
+    setEditingEvent(null);
+    setShowFormModal(true);
+  };
+
+  const handleEditEvent = (event: DentalEvent) => {
+    setEditingEvent(event);
+    setShowFormModal(true);
+  };
+
+  const handleSaveEvent = (event: DentalEvent) => {
+    if (editingEvent) {
+      // Update existing
+      setEvents((prev) => prev.map((e) => (e.id === event.id ? event : e)));
+      toast({ title: 'Event updated', description: `"${event.title}" has been updated.` });
+    } else {
+      // Add new
+      setEvents((prev) => [event, ...prev]);
+      toast({ title: 'Event added', description: `"${event.title}" has been created.` });
+    }
+  };
+
+  const handleDeleteEvent = () => {
+    if (!deletingEvent) return;
+    setEvents((prev) => prev.filter((e) => e.id !== deletingEvent.id));
+    toast({ title: 'Event deleted', description: `"${deletingEvent.title}" has been removed.`, variant: 'destructive' });
+    setDeletingEvent(null);
+  };
+
+  const handleCloseForm = () => {
+    setShowFormModal(false);
+    setEditingEvent(null);
   };
 
   return (
@@ -41,7 +75,7 @@ const AdminDashboard = () => {
               {events.length} events
             </span>
             <motion.button
-              onClick={() => setShowAddModal(true)}
+              onClick={handleAddEvent}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
@@ -54,7 +88,6 @@ const AdminDashboard = () => {
       </header>
 
       <main className="max-w-[1600px] mx-auto px-6 py-8 space-y-8">
-        {/* Stats Overview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -63,7 +96,6 @@ const AdminDashboard = () => {
           <AdminStatsCards events={events} />
         </motion.div>
 
-        {/* Traffic Charts */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -72,22 +104,37 @@ const AdminDashboard = () => {
           <AdminTrafficCharts />
         </motion.div>
 
-        {/* Events Table */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <AdminEventTable events={events} onSelectEvent={setSelectedEvent} />
+          <AdminEventTable
+            events={events}
+            onSelectEvent={setSelectedEvent}
+            onEditEvent={handleEditEvent}
+            onDeleteEvent={setDeletingEvent}
+          />
         </motion.div>
       </main>
 
-      {/* Add Event Modal */}
-      <AddEventModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onAdd={handleAddEvent}
+      {/* Add / Edit Event Modal */}
+      <EventFormModal
+        key={editingEvent?.id ?? 'new'}
+        isOpen={showFormModal}
+        onClose={handleCloseForm}
+        onSave={handleSaveEvent}
+        editEvent={editingEvent}
       />
+
+      {/* Delete Confirmation */}
+      {deletingEvent && (
+        <DeleteConfirmDialog
+          event={deletingEvent}
+          onConfirm={handleDeleteEvent}
+          onCancel={() => setDeletingEvent(null)}
+        />
+      )}
     </div>
   );
 };
