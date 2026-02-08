@@ -1,13 +1,41 @@
 import { useRef, useMemo, useState } from 'react';
-import { Canvas, useFrame, useLoader } from '@react-three/fiber';
-import { Sphere, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Sphere, OrbitControls, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import { TextureLoader } from 'three';
+
+/**
+ * Calculate sun position based on current time.
+ * The subsolar point longitude ≈ (12 - UTC_hour) * 15°
+ * We also add a slight latitude tilt for realism (~23.4° seasonal).
+ */
+function useSunPosition() {
+  return useMemo(() => {
+    const now = new Date();
+    const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
+    // Sun longitude: noon UTC = 0°, each hour = 15° westward
+    const sunLng = (12 - utcHours) * 15;
+    // Approximate seasonal declination (simplified)
+    const dayOfYear = Math.floor(
+      (now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000
+    );
+    const sunLat = 23.44 * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
+
+    // Convert to 3D position (far away directional source)
+    const phi = (90 - sunLat) * (Math.PI / 180);
+    const theta = (sunLng + 180) * (Math.PI / 180);
+    const r = 12;
+    const x = -(r * Math.sin(phi) * Math.cos(theta));
+    const y = r * Math.cos(phi);
+    const z = r * Math.sin(phi) * Math.sin(theta);
+
+    return [x, y, z] as [number, number, number];
+  }, []);
+}
 
 function Globe() {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
-  const earthTexture = useLoader(TextureLoader, '/earth-texture.jpg');
+  const earthTexture = useTexture('/earth-texture.jpg');
 
   useFrame(({ clock }) => {
     if (meshRef.current) {
@@ -20,14 +48,16 @@ function Globe() {
 
   return (
     <group>
-      {/* Main globe with Earth texture */}
+      {/* Main globe — uses MeshStandardMaterial so it responds to directional light */}
       <Sphere ref={meshRef} args={[2, 64, 64]}>
         <meshStandardMaterial
           map={earthTexture}
           transparent
-          opacity={0.85}
-          emissive="#1a1a4e"
-          emissiveIntensity={0.1}
+          opacity={0.9}
+          emissive="#0a0a2e"
+          emissiveIntensity={0.15}
+          roughness={0.8}
+          metalness={0.1}
         />
       </Sphere>
 
@@ -51,7 +81,6 @@ function Globe() {
         />
       </Sphere>
 
-      {/* Event markers */}
       <EventMarkers />
     </group>
   );
@@ -180,6 +209,8 @@ function FloatingParticles() {
 }
 
 export default function GlobeScene() {
+  const sunPosition = useSunPosition();
+
   return (
     <div className="absolute inset-0 z-0">
       <Canvas
@@ -187,9 +218,39 @@ export default function GlobeScene() {
         gl={{ antialias: true, alpha: true }}
         style={{ background: 'transparent' }}
       >
-        <ambientLight intensity={0.3} />
-        <pointLight position={[10, 10, 10]} intensity={0.6} color="#6366f1" />
-        <pointLight position={[-10, -10, -10]} intensity={0.3} color="#ec4899" />
+        {/* Very dim ambient — night side stays dark */}
+        <ambientLight intensity={0.08} color="#1a1a4e" />
+
+        {/* Sun — directional light positioned by current UTC time */}
+        <directionalLight
+          position={sunPosition}
+          intensity={1.8}
+          color="#fffaf0"
+          castShadow={false}
+        />
+
+        {/* Subtle warm fill from sun side */}
+        <pointLight
+          position={sunPosition}
+          intensity={0.4}
+          color="#ffd700"
+          distance={30}
+          decay={2}
+        />
+
+        {/* Faint blue rim on night side (opposite sun) */}
+        <pointLight
+          position={[
+            -sunPosition[0] * 0.5,
+            -sunPosition[1] * 0.5,
+            -sunPosition[2] * 0.5,
+          ]}
+          intensity={0.15}
+          color="#4facfe"
+          distance={20}
+          decay={2}
+        />
+
         <Globe />
         <FloatingParticles />
         <OrbitControls
