@@ -1,16 +1,25 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import HeroSection from '@/components/HeroSection';
-import EventCards from '@/components/EventCards';
-import SearchFilter from '@/components/SearchFilter';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
-import MapView from '@/components/MapView';
-import TagBubbles from '@/components/TagBubbles';
-import TimelineCalendar from '@/components/TimelineCalendar';
-import EventDetailModal from '@/components/EventDetailModal';
+import LoadingSkeleton from '@/components/LoadingSkeleton';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 
+// Lazy load heavy components
+const HeroSection = lazy(() => import('@/components/HeroSection'));
+const TagBubbles = lazy(() => import('@/components/TagBubbles'));
+const EventCards = lazy(() => import('@/components/EventCards'));
+const TimelineCalendar = lazy(() => import('@/components/TimelineCalendar'));
+const SearchFilter = lazy(() => import('@/components/SearchFilter'));
+const MapView = lazy(() => import('@/components/MapView'));
+const EventDetailModal = lazy(() => import('@/components/EventDetailModal'));
+
+const sectionVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+};
+
 const Index = () => {
+  const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -24,6 +33,12 @@ const Index = () => {
           e.category === tag || e.tags.some((t) => t.toLowerCase().includes(tag.toLowerCase()))
         )
       );
+
+  // Simulate initial load
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 1800);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -42,36 +57,68 @@ const Index = () => {
   }, [handleKeyDown]);
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
-      <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
-      <TagBubbles onTagSelect={setSelectedTags} />
-      <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
-      <TimelineCalendar />
+    <AnimatePresence mode="wait">
+      {loading ? (
+        <LoadingSkeleton key="skeleton" />
+      ) : (
+        <motion.div
+          key="content"
+          className="min-h-screen bg-background relative"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
 
-      <SearchFilter
-        events={MOCK_EVENTS}
-        onFilter={setSearchFiltered}
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-      />
+          <Suspense fallback={null}>
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
+            </motion.div>
 
-      <AnimatePresence>
-        {mapOpen && <MapView onClose={() => setMapOpen(false)} />}
-      </AnimatePresence>
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <TagBubbles onTagSelect={setSelectedTags} />
+            </motion.div>
 
-      <AnimatePresence>
-        {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} />}
-      </AnimatePresence>
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
+            </motion.div>
 
-      <footer className="py-16 px-6 border-t border-border">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-sm text-muted-foreground">
-            © 2026 Smile Events. The future of dental event discovery.
-          </p>
-        </div>
-      </footer>
-    </div>
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <TimelineCalendar />
+            </motion.div>
+
+            <SearchFilter
+              events={MOCK_EVENTS}
+              onFilter={setSearchFiltered}
+              isOpen={searchOpen}
+              onClose={() => setSearchOpen(false)}
+            />
+
+            <AnimatePresence>
+              {mapOpen && <MapView onClose={() => setMapOpen(false)} />}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} />}
+            </AnimatePresence>
+          </Suspense>
+
+          <motion.footer
+            className="py-12 sm:py-16 px-6 border-t border-border"
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+          >
+            <div className="max-w-7xl mx-auto text-center">
+              <p className="text-sm text-muted-foreground">
+                © 2026 Smile Events. The future of dental event discovery.
+              </p>
+            </div>
+          </motion.footer>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
