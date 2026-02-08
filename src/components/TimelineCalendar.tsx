@@ -153,6 +153,62 @@ function TimelineCard({
 
 export default function TimelineCalendar({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
+  const velocity = useRef(0);
+  const lastX = useRef(0);
+  const lastTime = useRef(0);
+  const animFrame = useRef<number>(0);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    isDragging.current = true;
+    startX.current = e.clientX;
+    scrollLeft.current = el.scrollLeft;
+    lastX.current = e.clientX;
+    lastTime.current = Date.now();
+    velocity.current = 0;
+    cancelAnimationFrame(animFrame.current);
+    el.style.cursor = 'grabbing';
+    el.style.scrollBehavior = 'auto';
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging.current || !scrollRef.current) return;
+    const dx = e.clientX - startX.current;
+    scrollRef.current.scrollLeft = scrollLeft.current - dx;
+
+    const now = Date.now();
+    const dt = now - lastTime.current;
+    if (dt > 0) {
+      velocity.current = (e.clientX - lastX.current) / dt;
+    }
+    lastX.current = e.clientX;
+    lastTime.current = now;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDragging.current || !scrollRef.current) return;
+    isDragging.current = false;
+    const el = scrollRef.current;
+    el.style.cursor = 'grab';
+    el.style.scrollBehavior = 'smooth';
+    el.releasePointerCapture(e.pointerId);
+
+    // Momentum scroll
+    let v = velocity.current * 15; // amplify
+    const decel = 0.95;
+    const tick = () => {
+      if (Math.abs(v) < 0.5 || !scrollRef.current) return;
+      scrollRef.current.scrollLeft -= v;
+      v *= decel;
+      animFrame.current = requestAnimationFrame(tick);
+    };
+    animFrame.current = requestAnimationFrame(tick);
+  };
 
   const events: TimelineEvent[] = useMemo(() => {
     return MOCK_EVENTS.map((e) => {
@@ -223,8 +279,12 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
         {/* Scrollable timeline */}
         <div
           ref={scrollRef}
-          className="overflow-x-auto scrollbar-hide pb-4"
-          style={{ scrollBehavior: 'smooth' }}
+          className="overflow-x-auto scrollbar-hide pb-4 select-none"
+          style={{ scrollBehavior: 'smooth', cursor: 'grab' }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
         >
           <div className="relative" style={{ minWidth: 12 * 280 }}>
             {/* Central timeline track */}
