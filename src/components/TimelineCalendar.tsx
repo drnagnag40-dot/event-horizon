@@ -322,24 +322,51 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
             </div>
 
             {/* Month markers on the track */}
-            {MONTHS.map((m, i) => (
-              <div
-                key={m}
-                className="absolute top-1/2 -translate-y-1/2 flex flex-col items-center"
-                style={{ left: i * 280 }}
-              >
+            {MONTHS.map((m, i) => {
+              const isCurrent = i === new Date().getMonth();
+              return (
                 <div
-                  className="w-3 h-3 rounded-full border-2 mb-1"
-                  style={{
-                    borderColor: 'hsl(var(--primary) / 0.4)',
-                    background: eventsByMonth.has(i) ? 'hsl(var(--primary))' : 'transparent',
-                  }}
-                />
-                <span className="text-[10px] font-display font-bold text-muted-foreground tracking-widest uppercase mt-4">
-                  {m} <span className="text-muted-foreground/40">2026</span>
-                </span>
-              </div>
-            ))}
+                  key={m}
+                  className="absolute top-1/2 -translate-y-1/2 flex flex-col items-center"
+                  style={{ left: i * MONTH_WIDTH }}
+                >
+                  {/* Current month glow backdrop */}
+                  {isCurrent && (
+                    <motion.div
+                      className="absolute rounded-full"
+                      style={{
+                        width: 40,
+                        height: 40,
+                        background: 'hsl(var(--primary) / 0.15)',
+                        boxShadow: '0 0 20px hsl(var(--primary) / 0.3), 0 0 40px hsl(var(--primary) / 0.1)',
+                      }}
+                      animate={{ scale: [1, 1.3, 1], opacity: [0.6, 1, 0.6] }}
+                      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                  )}
+                  <div
+                    className={`rounded-full border-2 mb-1 ${isCurrent ? 'w-4 h-4' : 'w-3 h-3'}`}
+                    style={{
+                      borderColor: isCurrent ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.4)',
+                      background: isCurrent
+                        ? 'hsl(var(--primary))'
+                        : eventsByMonth.has(i)
+                          ? 'hsl(var(--primary))'
+                          : 'transparent',
+                      boxShadow: isCurrent ? '0 0 10px hsl(var(--primary) / 0.6)' : 'none',
+                    }}
+                  />
+                  <span
+                    className={`text-[10px] font-display font-bold tracking-widest uppercase mt-4 ${isCurrent ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    {m} <span className={isCurrent ? 'text-primary/60' : 'text-muted-foreground/40'}>2026</span>
+                    {isCurrent && (
+                      <span className="block text-[8px] text-primary/80 tracking-[0.2em] mt-0.5">NOW</span>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
 
             {/* Event cards — alternating above and below the track */}
             <div className="flex gap-6 px-10" style={{ paddingTop: 20, paddingBottom: 20 }}>
