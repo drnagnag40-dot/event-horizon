@@ -9,12 +9,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
+import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 import AdminEventTable from '@/components/admin/AdminEventTable';
 import AdminTrafficCharts from '@/components/admin/AdminTrafficCharts';
 import AdminStatsCards from '@/components/admin/AdminStatsCards';
 import EventFormModal from '@/components/admin/AddEventModal';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
 import ImportEventsModal from '@/components/admin/ImportEventsModal';
+import SponsoredContentManager from '@/components/admin/SponsoredContentManager';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -31,9 +33,21 @@ const AdminDashboard = () => {
   const [deletingEvent, setDeletingEvent] = useState<DentalEvent | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
 
+  const [ads, setAds] = useState<SponsoredAd[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-ads');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return DEFAULT_ADS;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
+
+  useEffect(() => {
+    localStorage.setItem('admin-ads', JSON.stringify(ads));
+  }, [ads]);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -199,6 +213,14 @@ const AdminDashboard = () => {
             onUpdateEvent={(updated) => setEvents((prev) => prev.map((e) => e.id === updated.id ? updated : e))}
             onReorder={setEvents}
           />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <SponsoredContentManager ads={ads} onUpdate={setAds} />
         </motion.div>
       </main>
 

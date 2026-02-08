@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
+import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 
-// Ad images
+// Fallback ad images (used when no custom image uploaded)
 import adDentalEquipment from '@/assets/ads/ad-dental-equipment.jpg';
 import adPartnership from '@/assets/ads/ad-partnership.jpg';
 import adDentalImaging from '@/assets/ads/ad-dental-imaging.jpg';
@@ -33,6 +34,25 @@ const Index = () => {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
   const [detailEvent, setDetailEvent] = useState<DentalEvent | null>(null);
+
+  // Load dynamic ads from localStorage (managed by admin dashboard)
+  const FALLBACK_IMAGES: Record<string, string> = {
+    'mid-feed-1': adDentalEquipment,
+    'pre-timeline': adPartnership,
+    'post-timeline': adDentalImaging,
+  };
+
+  const ads = useMemo(() => {
+    try {
+      const stored = localStorage.getItem('admin-ads');
+      const all: SponsoredAd[] = stored ? JSON.parse(stored) : DEFAULT_ADS;
+      return all.filter((a) => a.isActive);
+    } catch {
+      return DEFAULT_ADS;
+    }
+  }, []);
+
+  const getAdForSlot = (slotId: string) => ads.find((a) => a.slotId === slotId);
 
   const filteredEvents = selectedTags.length === 0
     ? searchFiltered
@@ -92,45 +112,51 @@ const Index = () => {
             </motion.div>
 
             {/* Ad slot 1 — split layout between cards and marquee */}
-            <AdBanner
-              slotId="mid-feed-1"
-              layout="split"
-              imageUrl={adDentalEquipment}
-              headline="Elevate Your Practice"
-              subtitle="Discover cutting-edge dental equipment trusted by professionals worldwide. State-of-the-art technology for modern clinics."
-              cta="Learn More"
-              href="https://example.com/dental-equipment"
-            />
+            {(() => { const ad = getAdForSlot('mid-feed-1'); return ad ? (
+              <AdBanner
+                slotId={ad.slotId}
+                layout={ad.layout}
+                imageUrl={ad.imageUrl || FALLBACK_IMAGES[ad.slotId]}
+                headline={ad.headline}
+                subtitle={ad.subtitle}
+                cta={ad.cta}
+                href={ad.href}
+              />
+            ) : null; })()}
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <EventMarquee onEventClick={setDetailEvent} />
             </motion.div>
 
             {/* Ad slot 2 — slim banner between marquee and timeline */}
-            <AdBanner
-              slotId="pre-timeline"
-              layout="banner"
-              imageUrl={adPartnership}
-              headline="Partner with Smile Events"
-              subtitle="Get your brand in front of 50,000+ dental professionals"
-              cta="Advertise"
-              href="https://example.com/advertise"
-            />
+            {(() => { const ad = getAdForSlot('pre-timeline'); return ad ? (
+              <AdBanner
+                slotId={ad.slotId}
+                layout={ad.layout}
+                imageUrl={ad.imageUrl || FALLBACK_IMAGES[ad.slotId]}
+                headline={ad.headline}
+                subtitle={ad.subtitle}
+                cta={ad.cta}
+                href={ad.href}
+              />
+            ) : null; })()}
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <TimelineCalendar onEventClick={setDetailEvent} />
             </motion.div>
 
             {/* Ad slot 3 — showcase after timeline */}
-            <AdBanner
-              slotId="post-timeline"
-              layout="showcase"
-              imageUrl={adDentalImaging}
-              headline="Next-Gen Dental Imaging"
-              subtitle="AI-powered diagnostics for modern clinics. See the difference precision makes."
-              cta="Explore Solutions"
-              href="https://example.com/dental-imaging"
-            />
+            {(() => { const ad = getAdForSlot('post-timeline'); return ad ? (
+              <AdBanner
+                slotId={ad.slotId}
+                layout={ad.layout}
+                imageUrl={ad.imageUrl || FALLBACK_IMAGES[ad.slotId]}
+                headline={ad.headline}
+                subtitle={ad.subtitle}
+                cta={ad.cta}
+                href={ad.href}
+              />
+            ) : null; })()}
 
             <SearchFilter
               events={MOCK_EVENTS}
