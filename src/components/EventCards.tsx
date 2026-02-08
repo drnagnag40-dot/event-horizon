@@ -1,6 +1,6 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
-import { MapPin, Calendar, Users, Heart, ExternalLink, ArrowUpDown, CalendarDays, DollarSign, TrendingUp } from 'lucide-react';
+import { MapPin, Calendar, Users, Heart, ExternalLink, ArrowUpDown, CalendarDays, DollarSign, TrendingUp, ChevronDown, Loader2 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -391,6 +391,25 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
     return sortAsc ? sorted : sorted.reverse();
   }, [events, sortBy, sortAsc]);
 
+  const INITIAL_COUNT = 9;
+  const LOAD_MORE_COUNT = 6;
+  const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const visibleEvents = useMemo(() => sortedEvents.slice(0, visibleCount), [sortedEvents, visibleCount]);
+  const hasMore = visibleCount < sortedEvents.length;
+  const remaining = sortedEvents.length - visibleCount;
+
+  const handleLoadMore = useCallback(() => {
+    setIsLoadingMore(true);
+    // Brief delay for visual feedback
+    setTimeout(() => {
+      setVisibleCount((prev) => Math.min(prev + LOAD_MORE_COUNT, sortedEvents.length));
+      setIsLoadingMore(false);
+    }, 400);
+  }, [sortedEvents.length]);
+
+  // Reset visible count when sort changes
   const handleSort = (option: SortOption) => {
     if (sortBy === option) {
       setSortAsc((prev) => !prev);
@@ -398,6 +417,7 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
       setSortBy(option);
       setSortAsc(option === 'popularity' ? false : true);
     }
+    setVisibleCount(INITIAL_COUNT);
   };
 
   const renderCard = (event: DentalEvent, i: number) => {
@@ -480,15 +500,65 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
 
         {/* Desktop: Bento grid */}
         <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-fr">
-          {sortedEvents.map((event, i) => {
+          {visibleEvents.map((event, i) => {
             const isFeaturedLarge = event.isFeatured && i < 2;
             return (
-              <div key={event.id} className={`${isFeaturedLarge ? 'md:col-span-2 lg:col-span-1' : ''} [&>*]:h-full [&>*>*]:h-full`}>
+              <motion.div
+                key={event.id}
+                className={`${isFeaturedLarge ? 'md:col-span-2 lg:col-span-1' : ''} [&>*]:h-full [&>*>*]:h-full`}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: i >= visibleCount - LOAD_MORE_COUNT ? (i % LOAD_MORE_COUNT) * 0.08 : 0 }}
+              >
                 {renderCard(event, i)}
-              </div>
+              </motion.div>
             );
           })}
         </div>
+
+        {/* Load More button */}
+        {hasMore && (
+          <motion.div
+            className="flex flex-col items-center mt-10 sm:mt-14 gap-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            <p className="text-xs text-muted-foreground">
+              Showing {visibleEvents.length} of {sortedEvents.length} events
+            </p>
+            <motion.button
+              onClick={handleLoadMore}
+              disabled={isLoadingMore}
+              className="group flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 border"
+              style={{
+                background: 'hsl(var(--muted) / 0.5)',
+                borderColor: 'hsl(var(--border))',
+                color: 'hsl(var(--foreground))',
+              }}
+              whileHover={{ scale: 1.03, boxShadow: '0 8px 30px -8px hsl(var(--primary) / 0.2)' }}
+              whileTap={{ scale: 0.97 }}
+            >
+              {isLoadingMore ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ChevronDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
+              )}
+              {isLoadingMore ? 'Loading...' : `Load ${Math.min(remaining, LOAD_MORE_COUNT)} more`}
+            </motion.button>
+          </motion.div>
+        )}
+
+        {/* All loaded message */}
+        {!hasMore && sortedEvents.length > INITIAL_COUNT && (
+          <motion.p
+            className="text-center text-xs text-muted-foreground mt-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            All {sortedEvents.length} events loaded
+          </motion.p>
+        )}
       </div>
     </section>
   );
