@@ -292,7 +292,7 @@ function MapParticles() {
   );
 }
 
-function EventFlyout({ event, screenPos, onClose }: { event: DentalEvent; screenPos: { x: number; y: number }; onClose: () => void }) {
+function EventFlyout({ event, screenPos, onClose, onViewDetails }: { event: DentalEvent; screenPos: { x: number; y: number }; onClose: () => void; onViewDetails: () => void }) {
   const categoryColor = CATEGORY_COLORS[event.category];
 
   return (
@@ -352,7 +352,7 @@ function EventFlyout({ event, screenPos, onClose }: { event: DentalEvent; screen
 
           <div className="flex items-center justify-between pt-3 border-t border-border">
             <span className="font-display font-bold text-foreground">{event.price}</span>
-            <button className="flex items-center gap-1 text-xs text-primary hover:text-glow-secondary transition-colors">
+            <button onClick={onViewDetails} className="flex items-center gap-1 text-xs text-primary hover:text-glow-secondary transition-colors">
               View Details <ExternalLink className="w-3 h-3" />
             </button>
           </div>
@@ -363,7 +363,7 @@ function EventFlyout({ event, screenPos, onClose }: { event: DentalEvent; screen
 }
 
 /* ========= Main Map View ========= */
-export default function MapView({ onClose }: { onClose: () => void }) {
+export default function MapView({ onClose, onEventClick }: { onClose: () => void; onEventClick?: (event: DentalEvent) => void }) {
   const [selectedEvent, setSelectedEvent] = useState<{ event: DentalEvent; pos: { x: number; y: number } } | null>(null);
   const sunPosition = useSunPosition();
 
@@ -490,6 +490,11 @@ export default function MapView({ onClose }: { onClose: () => void }) {
             event={selectedEvent.event}
             screenPos={selectedEvent.pos}
             onClose={() => setSelectedEvent(null)}
+            onViewDetails={() => {
+              const evt = selectedEvent.event;
+              setSelectedEvent(null);
+              onEventClick?.(evt);
+            }}
           />
         )}
       </AnimatePresence>
