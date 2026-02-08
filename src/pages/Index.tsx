@@ -11,7 +11,16 @@ import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 const Index = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
-  const [filteredEvents, setFilteredEvents] = useState<DentalEvent[]>(MOCK_EVENTS);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
+
+  const filteredEvents = selectedTags.length === 0
+    ? searchFiltered
+    : searchFiltered.filter((e) =>
+        selectedTags.some((tag) =>
+          e.category === tag || e.tags.some((t) => t.toLowerCase().includes(tag.toLowerCase()))
+        )
+      );
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -33,12 +42,12 @@ const Index = () => {
     <div className="min-h-screen bg-background relative">
       <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
       <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
-      <TagBubbles />
+      <TagBubbles onTagSelect={setSelectedTags} />
       <EventCards events={filteredEvents} />
 
       <SearchFilter
         events={MOCK_EVENTS}
-        onFilter={setFilteredEvents}
+        onFilter={setSearchFiltered}
         isOpen={searchOpen}
         onClose={() => setSearchOpen(false)}
       />
