@@ -1,7 +1,23 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ImagePlus, X, Images } from 'lucide-react';
+import { ImagePlus, X, Images, GripVertical } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  rectSortingStrategy,
+  useSortable,
+  arrayMove,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { restrictToParentElement } from '@dnd-kit/modifiers';
 
 interface ImageUploadProps {
   label: string;
@@ -94,45 +110,74 @@ export function GalleryUpload({ value, onChange }: GalleryUploadProps) {
     onChange(value.filter((_, i) => i !== index));
   };
 
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = value.indexOf(active.id as string);
+      const newIndex = value.indexOf(over.id as string);
+      onChange(arrayMove(value, oldIndex, newIndex));
+    }
+  };
+
   return (
     <div>
       <Label className="text-xs text-muted-foreground flex items-center gap-1.5 mb-1.5">
         <Images className="w-3.5 h-3.5" /> Gallery Images ({value.length}/10)
       </Label>
       <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFiles} />
-      <div className="grid grid-cols-4 gap-2">
-        <AnimatePresence mode="popLayout">
-          {value.map((img, i) => (
-            <motion.div
-              key={i}
-              className="relative group aspect-square rounded-lg overflow-hidden border border-border/50"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              layout
-            >
-              <img src={img} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToParentElement]}>
+        <SortableContext items={value} strategy={rectSortingStrategy}>
+          <div className="grid grid-cols-4 gap-2">
+            {value.map((img, i) => (
+              <SortableGalleryItem key={img} id={img} img={img} index={i} onRemove={() => removeImage(i)} />
+            ))}
+            {value.length < 10 && (
               <button
                 type="button"
-                onClick={() => removeImage(i)}
-                className="absolute top-1 right-1 p-1 rounded-full bg-background/80 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={() => inputRef.current?.click()}
+                className="aspect-square rounded-lg border-2 border-dashed border-border/50 hover:border-primary/40 transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-foreground"
               >
-                <X className="w-3 h-3" />
+                <ImagePlus className="w-4 h-4" />
+                <span className="text-[10px]">Add</span>
               </button>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-        {value.length < 10 && (
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="aspect-square rounded-lg border-2 border-dashed border-border/50 hover:border-primary/40 transition-colors flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-foreground"
-          >
-            <ImagePlus className="w-4 h-4" />
-            <span className="text-[10px]">Add</span>
-          </button>
-        )}
-      </div>
+            )}
+          </div>
+        </SortableContext>
+      </DndContext>
+    </div>
+  );
+}
+
+function SortableGalleryItem({ id, img, index, onRemove }: { id: string; img: string; index: number; onRemove: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="relative group aspect-square rounded-lg overflow-hidden border border-border/50">
+      <img src={img} alt={`Gallery ${index + 1}`} className="w-full h-full object-cover" />
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        className="absolute top-1 left-1 p-1 rounded-full bg-background/80 text-muted-foreground cursor-grab opacity-0 group-hover:opacity-100 transition-opacity"
+      >
+        <GripVertical className="w-3 h-3" />
+      </button>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="absolute top-1 right-1 p-1 rounded-full bg-background/80 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+      >
+        <X className="w-3 h-3" />
+      </button>
     </div>
   );
 }
