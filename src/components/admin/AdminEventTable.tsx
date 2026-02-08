@@ -18,7 +18,7 @@ interface AdminEventTableProps {
   onBulkDelete: (ids: string[]) => void;
 }
 
-type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city';
+type SortKey = 'title' | 'date' | 'attendees' | 'category' | 'city' | 'price' | 'status';
 
 const ALL_CATEGORIES: EventCategory[] = [
   'Orthodontics', 'Implants', 'Cosmetic', 'Endodontics',
@@ -75,9 +75,16 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
         switch (sortKey) {
           case 'title': cmp = a.title.localeCompare(b.title); break;
           case 'date': cmp = new Date(a.date).getTime() - new Date(b.date).getTime(); break;
-          case 'attendees': cmp = a.attendees - b.attendees; break;
+          case 'attendees': cmp = (a.attendees / a.maxAttendees) - (b.attendees / b.maxAttendees); break;
           case 'category': cmp = a.category.localeCompare(b.category); break;
-          case 'city': cmp = a.city.localeCompare(b.city); break;
+          case 'city': cmp = `${a.city}, ${a.country}`.localeCompare(`${b.city}, ${b.country}`); break;
+          case 'price': cmp = a.price.localeCompare(b.price); break;
+          case 'status': {
+            const aOpen = new Date(a.registrationDeadline) >= now ? 0 : 1;
+            const bOpen = new Date(b.registrationDeadline) >= now ? 0 : 1;
+            cmp = aOpen - bOpen;
+            break;
+          }
         }
         return sortAsc ? cmp : -cmp;
       });
@@ -292,10 +299,12 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                 ['date', 'Date'],
                 ['city', 'Location'],
                 ['attendees', 'Capacity'],
+                ['price', 'Price'],
+                ['status', 'Status'],
               ] as [SortKey, string][]).map(([key, label]) => (
                 <TableHead
                   key={key}
-                  className="cursor-pointer select-none text-xs font-medium"
+                  className="cursor-pointer select-none text-xs font-medium hover:text-foreground transition-colors"
                   onClick={() => handleSort(key)}
                 >
                   <span className="flex items-center gap-1">
@@ -303,8 +312,6 @@ const AdminEventTable = ({ events, onSelectEvent, onEditEvent, onDeleteEvent, on
                   </span>
                 </TableHead>
               ))}
-              <TableHead className="text-xs font-medium">Price</TableHead>
-              <TableHead className="text-xs font-medium">Status</TableHead>
               <TableHead className="text-xs font-medium text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
