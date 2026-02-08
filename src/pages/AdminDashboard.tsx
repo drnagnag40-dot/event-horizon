@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, LayoutDashboard, Plus } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard, Plus, Download } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 import AdminEventTable from '@/components/admin/AdminEventTable';
 import AdminTrafficCharts from '@/components/admin/AdminTrafficCharts';
@@ -51,6 +57,36 @@ const AdminDashboard = () => {
     toast({ title: 'Events deleted', description: `${ids.length} event${ids.length !== 1 ? 's' : ''} removed.`, variant: 'destructive' });
   };
 
+  const downloadFile = (content: string, filename: string, type: string) => {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportAsJSON = () => {
+    const data = events.map(({ image, ...rest }) => rest);
+    downloadFile(JSON.stringify(data, null, 2), 'dental-events.json', 'application/json');
+    toast({ title: 'Exported', description: `${events.length} events exported as JSON.` });
+  };
+
+  const exportAsCSV = () => {
+    const headers = ['Title', 'Category', 'Date', 'End Date', 'City', 'Country', 'Location', 'Price', 'Attendees', 'Max Attendees', 'Featured', 'Registration Deadline', 'Tags', 'Speakers'];
+    const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = events.map((e) => [
+      escape(e.title), escape(e.category), e.date, e.endDate || '',
+      escape(e.city), escape(e.country), escape(e.location), escape(e.price),
+      e.attendees, e.maxAttendees, e.isFeatured ? 'Yes' : 'No',
+      e.registrationDeadline, escape(e.tags.join('; ')),
+      escape(e.speakers.map((s) => `${s.name} (${s.title})`).join('; ')),
+    ].join(','));
+    downloadFile([headers.join(','), ...rows].join('\n'), 'dental-events.csv', 'text/csv');
+    toast({ title: 'Exported', description: `${events.length} events exported as CSV.` });
+  };
+
   const handleCloseForm = () => {
     setShowFormModal(false);
     setEditingEvent(null);
@@ -79,6 +115,22 @@ const AdminDashboard = () => {
             <span className="text-xs text-muted-foreground px-3 py-1.5 rounded-full bg-muted/50 border border-border/50">
               {events.length} events
             </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors">
+                  <Download className="w-4 h-4" />
+                  Export
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={exportAsCSV} className="cursor-pointer">
+                  Export as CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={exportAsJSON} className="cursor-pointer">
+                  Export as JSON
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <motion.button
               onClick={handleAddEvent}
               className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
