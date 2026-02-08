@@ -175,16 +175,23 @@ function MapCityLights({ sunPosition }: { sunPosition: [number, number, number] 
   );
 }
 
+const MAP_STAR_COLORS = [
+  [1.0, 0.3, 0.8], [0.3, 0.8, 1.0], [0.4, 1.0, 0.6], [1.0, 0.7, 0.2],
+  [0.6, 0.4, 1.0], [1.0, 0.4, 0.3], [0.2, 0.6, 1.0],
+];
+
 function MapShootingStars({ sunPosition }: { sunPosition: [number, number, number] }) {
   const groupRef = useRef<THREE.Group>(null);
   const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
-  const COUNT = 5;
+  const COUNT = 7;
+  const TRAIL_SEGMENTS = 12;
   const stars = useMemo(() => Array.from({ length: COUNT }, (_, i) => ({
-    speed: 0.7 + Math.random() * 1.0,
-    phase: (i / COUNT) * Math.PI * 2 + Math.random(),
-    tilt: (Math.random() - 0.5) * 1.2,
-    radius: 2.58 + Math.random() * 0.06,
-    length: 0.3 + Math.random() * 0.2,
+    speed: 0.6 + Math.random() * 1.4,
+    phase: (i / COUNT) * Math.PI * 2 + Math.random() * 2,
+    tilt: (Math.random() - 0.5) * 1.4,
+    radius: 2.56 + Math.random() * 0.08,
+    trailLength: 0.4 + Math.random() * 0.3,
+    color: MAP_STAR_COLORS[i % MAP_STAR_COLORS.length],
   })), []);
   const linesRef = useRef<THREE.Line[]>([]);
   const initRef = useRef(false);
@@ -193,10 +200,19 @@ function MapShootingStars({ sunPosition }: { sunPosition: [number, number, numbe
     if (!groupRef.current) return;
     if (!initRef.current) {
       initRef.current = true;
-      stars.forEach(() => {
+      stars.forEach((star) => {
+        const vertCount = TRAIL_SEGMENTS + 1;
         const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
-        const mat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 });
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(vertCount * 3), 3));
+        const colors = new Float32Array(vertCount * 3);
+        for (let j = 0; j <= TRAIL_SEGMENTS; j++) {
+          const t = j / TRAIL_SEGMENTS;
+          colors[j * 3] = THREE.MathUtils.lerp(star.color[0] * 0.3, 1, t);
+          colors[j * 3 + 1] = THREE.MathUtils.lerp(star.color[1] * 0.3, 1, t);
+          colors[j * 3 + 2] = THREE.MathUtils.lerp(star.color[2] * 0.3, 1, t);
+        }
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        const mat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0 });
         const line = new THREE.Line(geo, mat);
         linesRef.current.push(line);
         groupRef.current!.add(line);
@@ -207,23 +223,24 @@ function MapShootingStars({ sunPosition }: { sunPosition: [number, number, numbe
       const line = linesRef.current[i];
       if (!line) return;
       const cycle = (t * star.speed + star.phase) % (Math.PI * 2);
-      const theta = cycle;
-      const phi = Math.PI / 2 + star.tilt * Math.sin(t * 0.3 + i);
+      const phi = Math.PI / 2 + star.tilt * Math.sin(t * 0.25 + i);
       const r = star.radius;
-      const hx = -(r * Math.sin(phi) * Math.cos(theta));
-      const hy = r * Math.cos(phi);
-      const hz = r * Math.sin(phi) * Math.sin(theta);
+      const positions = line.geometry.attributes.position as THREE.BufferAttribute;
+      let hx = 0, hy = 0, hz = 0;
+      for (let j = 0; j <= TRAIL_SEGMENTS; j++) {
+        const segT = j / TRAIL_SEGMENTS;
+        const theta = cycle - star.trailLength * (1 - segT);
+        const x = -(r * Math.sin(phi) * Math.cos(theta));
+        const y = r * Math.cos(phi);
+        const z = r * Math.sin(phi) * Math.sin(theta);
+        positions.setXYZ(j, x, y, z);
+        if (j === TRAIL_SEGMENTS) { hx = x; hy = y; hz = z; }
+      }
+      positions.needsUpdate = true;
       const dot = new THREE.Vector3(hx, hy, hz).normalize().dot(sunDir);
       const night = THREE.MathUtils.clamp(-dot * 2, 0, 1);
-      const tailTheta = theta - star.length;
-      const tx = -(r * Math.sin(phi) * Math.cos(tailTheta));
-      const ty = r * Math.cos(phi);
-      const tz = r * Math.sin(phi) * Math.sin(tailTheta);
-      const pos = line.geometry.attributes.position as THREE.BufferAttribute;
-      pos.setXYZ(0, tx, ty, tz);
-      pos.setXYZ(1, hx, hy, hz);
-      pos.needsUpdate = true;
-      (line.material as THREE.LineBasicMaterial).opacity = night * (Math.sin(cycle) * 0.5 + 0.5) * 0.7;
+      const fadeIn = Math.sin(cycle) * 0.5 + 0.5;
+      (line.material as THREE.LineBasicMaterial).opacity = night * fadeIn * 1.0;
     });
   });
 
