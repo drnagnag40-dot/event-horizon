@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Pencil, Trash2, Megaphone, ExternalLink, Eye, EyeOff } from 'lucide-react';
+import { Plus, Pencil, Trash2, Megaphone, ExternalLink, Eye, EyeOff, BarChart3 } from 'lucide-react';
 import { SponsoredAd, AD_SLOT_OPTIONS } from '@/data/sponsoredAds';
 import { getAdAnalytics } from '@/components/AdBanner';
+import AdAnalyticsCharts from './AdAnalyticsCharts';
 import {
   Table,
   TableBody,
@@ -30,6 +31,7 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [editingAd, setEditingAd] = useState<SponsoredAd | null>(null);
   const [deletingAd, setDeletingAd] = useState<SponsoredAd | null>(null);
+  const [showCharts, setShowCharts] = useState(true);
 
   const analytics = getAdAnalytics();
 
@@ -82,30 +84,43 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
             {ads.length} ads
           </span>
         </div>
-        <motion.button
-          onClick={handleAdd}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-        >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">New Ad</span>
-        </motion.button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowCharts(!showCharts)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${showCharts ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30'}`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            <span className="hidden sm:inline">Analytics</span>
+          </button>
+          <motion.button
+            onClick={handleAdd}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">New Ad</span>
+          </motion.button>
+        </div>
       </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { label: 'Total Ads', value: ads.length },
-          { label: 'Active', value: ads.filter((a) => a.isActive).length },
-          { label: 'Total Clicks', value: analytics.clicks.length },
-        ].map((s, i) => (
-          <div key={i} className="glass rounded-xl p-3 text-center">
-            <p className="text-lg font-bold text-foreground">{s.value}</p>
-            <p className="text-[10px] tracking-wider uppercase text-muted-foreground">{s.label}</p>
-          </div>
-        ))}
-      </div>
+      {/* Analytics Charts or Stats */}
+      {showCharts ? (
+        <AdAnalyticsCharts />
+      ) : (
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { label: 'Total Ads', value: ads.length },
+            { label: 'Active', value: ads.filter((a) => a.isActive).length },
+            { label: 'Total Clicks', value: analytics.clicks.length },
+          ].map((s, i) => (
+            <div key={i} className="glass rounded-xl p-3 text-center">
+              <p className="text-lg font-bold text-foreground">{s.value}</p>
+              <p className="text-[10px] tracking-wider uppercase text-muted-foreground">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Table */}
       <div className="border border-border/50 rounded-xl overflow-hidden">
