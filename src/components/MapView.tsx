@@ -62,10 +62,10 @@ function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: Denta
           map={earthTexture}
           transparent
           opacity={0.9}
-          emissive="#0a0a2e"
-          emissiveIntensity={0.15}
-          roughness={0.8}
-          metalness={0.1}
+          emissive="#1a1a4e"
+          emissiveIntensity={0.35}
+          roughness={0.7}
+          metalness={0.05}
         />
       </Sphere>
       <Sphere ref={glowRef} args={[2.56, 64, 64]}>
@@ -391,19 +391,19 @@ export default function MapView({ onClose, onEventClick }: { onClose: () => void
         gl={{ antialias: true, alpha: true }}
         style={{ background: 'transparent' }}
       >
-        {/* Dim ambient for night side */}
-        <ambientLight intensity={0.08} color="#1a1a4e" />
+        {/* Ambient — enough to see the night side */}
+        <ambientLight intensity={0.25} color="#8090c0" />
 
         {/* Sun directional light based on real time */}
-        <directionalLight position={sunPosition} intensity={1.8} color="#fffaf0" />
-        <pointLight position={sunPosition} intensity={0.4} color="#ffd700" distance={30} decay={2} />
+        <directionalLight position={sunPosition} intensity={2.2} color="#fffaf0" />
+        <pointLight position={sunPosition} intensity={0.6} color="#ffd700" distance={30} decay={2} />
 
-        {/* Faint blue rim on night side */}
+        {/* Blue fill on night side for visibility */}
         <pointLight
-          position={[-sunPosition[0] * 0.5, -sunPosition[1] * 0.5, -sunPosition[2] * 0.5]}
-          intensity={0.15}
+          position={[-sunPosition[0] * 0.6, -sunPosition[1] * 0.6, -sunPosition[2] * 0.6]}
+          intensity={0.4}
           color="#4facfe"
-          distance={20}
+          distance={25}
           decay={2}
         />
 

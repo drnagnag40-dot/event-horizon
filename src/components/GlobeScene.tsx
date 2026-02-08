@@ -53,10 +53,10 @@ function Globe({ sunPosition }: { sunPosition: [number, number, number] }) {
           map={earthTexture}
           transparent
           opacity={0.9}
-          emissive="#0a0a2e"
-          emissiveIntensity={0.15}
-          roughness={0.8}
-          metalness={0.1}
+          emissive="#1a1a4e"
+          emissiveIntensity={0.35}
+          roughness={0.7}
+          metalness={0.05}
         />
       </Sphere>
 
@@ -260,13 +260,13 @@ export default function GlobeScene() {
         gl={{ antialias: true, alpha: true }}
         style={{ background: 'transparent' }}
       >
-        {/* Very dim ambient — night side stays dark */}
-        <ambientLight intensity={0.08} color="#1a1a4e" />
+        {/* Ambient — enough to see the night side */}
+        <ambientLight intensity={0.25} color="#8090c0" />
 
         {/* Sun — directional light positioned by current UTC time */}
         <directionalLight
           position={sunPosition}
-          intensity={1.8}
+          intensity={2.2}
           color="#fffaf0"
           castShadow={false}
         />
@@ -274,22 +274,22 @@ export default function GlobeScene() {
         {/* Subtle warm fill from sun side */}
         <pointLight
           position={sunPosition}
-          intensity={0.4}
+          intensity={0.6}
           color="#ffd700"
           distance={30}
           decay={2}
         />
 
-        {/* Faint blue rim on night side (opposite sun) */}
+        {/* Blue fill on night side for visibility */}
         <pointLight
           position={[
-            -sunPosition[0] * 0.5,
-            -sunPosition[1] * 0.5,
-            -sunPosition[2] * 0.5,
+            -sunPosition[0] * 0.6,
+            -sunPosition[1] * 0.6,
+            -sunPosition[2] * 0.6,
           ]}
-          intensity={0.15}
+          intensity={0.4}
           color="#4facfe"
-          distance={20}
+          distance={25}
           decay={2}
         />
 
