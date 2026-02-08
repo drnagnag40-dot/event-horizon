@@ -41,6 +41,73 @@ function latLngToVector3(lat: number, lng: number, radius: number): [number, num
   return [x, y, z];
 }
 
+const MAP_CITY_COORDS: [number, number][] = [
+  [40.71, -74.01], [34.05, -118.24], [41.88, -87.63], [29.76, -95.37],
+  [51.51, -0.13], [48.86, 2.35], [52.52, 13.40], [40.42, -3.70], [41.90, 12.50],
+  [55.76, 37.62], [50.45, 30.52],
+  [35.67, 139.65], [31.23, 121.47], [39.90, 116.40], [22.32, 114.17], [37.57, 126.98],
+  [19.08, 72.88], [28.61, 77.21], [13.08, 80.27],
+  [25.20, 55.27], [24.47, 54.37], [21.42, 39.83],
+  [-33.87, 151.21], [-37.81, 144.96],
+  [-23.55, -46.63], [-22.91, -43.17], [4.71, -74.07], [-34.60, -58.38], [19.43, -99.13],
+  [30.04, 31.24], [-1.29, 36.82], [6.52, 3.38], [-33.93, 18.42],
+  [1.35, 103.82], [13.76, 100.50], [-6.21, 106.85],
+  [59.33, 18.07], [60.17, 24.94], [59.91, 10.75],
+  [43.65, -79.38], [45.50, -73.57], [49.28, -123.12],
+];
+
+function MapCityLights({ sunPosition }: { sunPosition: [number, number, number] }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const lightsRef = useRef<(THREE.Mesh | null)[]>([]);
+  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+
+  const cities = useMemo(() => {
+    return MAP_CITY_COORDS.map(([lat, lng]) => {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lng + 180) * (Math.PI / 180);
+      const r = 2.52;
+      const x = -(r * Math.sin(phi) * Math.cos(theta));
+      const y = r * Math.cos(phi);
+      const z = r * Math.sin(phi) * Math.sin(theta);
+      return [x, y, z] as [number, number, number];
+    });
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y = clock.getElapsedTime() * 0.05;
+    }
+    const t = clock.getElapsedTime();
+    lightsRef.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      const worldPos = new THREE.Vector3();
+      mesh.getWorldPosition(worldPos);
+      const dot = worldPos.clone().normalize().dot(sunDir);
+      const nightAmount = THREE.MathUtils.clamp(-dot * 1.5, 0, 1);
+      const flicker = 0.7 + 0.3 * Math.sin(t * 3 + i * 1.7);
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = nightAmount * flicker;
+      const s = nightAmount > 0.1 ? 0.8 + nightAmount * 0.5 : 0;
+      mesh.scale.setScalar(s);
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {cities.map((pos, i) => (
+        <Sphere
+          key={i}
+          ref={(el) => { lightsRef.current[i] = el as THREE.Mesh | null; }}
+          args={[0.015, 6, 6]}
+          position={pos}
+        >
+          <meshBasicMaterial color="#ffd475" transparent opacity={0} />
+        </Sphere>
+      ))}
+    </group>
+  );
+}
+
 function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: DentalEvent, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
@@ -74,6 +141,7 @@ function MapGlobe({ onMarkerClick, sunPosition }: { onMarkerClick: (event: Denta
       <Sphere args={[2.85, 32, 32]}>
         <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
       </Sphere>
+      <MapCityLights sunPosition={sunPosition} />
       <MapMarkers onMarkerClick={onMarkerClick} sunPosition={sunPosition} />
       <ConnectionLines />
     </group>
