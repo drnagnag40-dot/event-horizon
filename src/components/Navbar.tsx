@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 
 export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onSearchClick: () => void; onMapClick: () => void; onLogoClick?: () => void }) {
@@ -41,6 +42,9 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
           <button onClick={() => scrollTo('timeline-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Calendar className="w-4 h-4" /> Calendar
           </button>
+          <Link to="/blog" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <FileText className="w-4 h-4" /> Blog
+          </Link>
           <button
             onClick={onSearchClick}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2"
@@ -112,7 +116,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
                 { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => scrollTo('events-section') },
                 { icon: <Map className="w-4 h-4" />, label: 'Map', onClick: () => { onMapClick(); setMenuOpen(false); } },
                 { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => scrollTo('timeline-section') },
-              ].map((item) => (
+               ].map((item) => (
                 <button
                   key={item.label}
                   onClick={item.onClick}
@@ -122,6 +126,13 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
                   {item.label}
                 </button>
               ))}
+              <Link
+                to="/blog"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
+              >
+                <FileText className="w-4 h-4" /> Blog
+              </Link>
               <div className="pt-2">
                 <button className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5">
                   <span className="relative z-10 flex items-center gap-1.5">

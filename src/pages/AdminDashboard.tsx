@@ -17,6 +17,8 @@ import EventFormModal from '@/components/admin/AddEventModal';
 import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
 import ImportEventsModal from '@/components/admin/ImportEventsModal';
 import SponsoredContentManager from '@/components/admin/SponsoredContentManager';
+import BlogManager from '@/components/admin/BlogManager';
+import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -41,6 +43,14 @@ const AdminDashboard = () => {
     return DEFAULT_ADS;
   });
 
+  const [blogArticles, setBlogArticles] = useState<BlogArticle[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-articles');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return MOCK_ARTICLES;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
@@ -48,6 +58,10 @@ const AdminDashboard = () => {
   useEffect(() => {
     localStorage.setItem('admin-ads', JSON.stringify(ads));
   }, [ads]);
+
+  useEffect(() => {
+    localStorage.setItem('admin-articles', JSON.stringify(blogArticles));
+  }, [blogArticles]);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -221,6 +235,14 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <SponsoredContentManager ads={ads} onUpdate={setAds} />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <BlogManager articles={blogArticles} onUpdate={setBlogArticles} />
         </motion.div>
       </main>
 

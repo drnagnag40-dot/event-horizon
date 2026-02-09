@@ -1,0 +1,198 @@
+import { useState, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight } from 'lucide-react';
+import { format } from 'date-fns';
+import { BlogArticle, MOCK_ARTICLES, ARTICLE_CATEGORIES } from '@/data/blogArticles';
+import BlogArticleView from '@/components/BlogArticleView';
+import Navbar from '@/components/Navbar';
+
+const categoryColors: Record<string, string> = {
+  'Event Coverage': 'hsl(245, 80%, 67%)',
+  'Recommendations': 'hsl(40, 90%, 60%)',
+  'Industry News': 'hsl(190, 90%, 55%)',
+  'Tips & Guides': 'hsl(330, 70%, 60%)',
+};
+
+const Blog = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const articleSlug = searchParams.get('article');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const articles = useMemo(() => {
+    try {
+      const stored = localStorage.getItem('admin-articles');
+      if (stored) {
+        const parsed: BlogArticle[] = JSON.parse(stored);
+        return parsed.filter((a) => a.isPublished);
+      }
+    } catch {}
+    return MOCK_ARTICLES.filter((a) => a.isPublished);
+  }, []);
+
+  const filteredArticles = useMemo(() => {
+    let result = articles;
+    if (selectedCategory) result = result.filter((a) => a.category === selectedCategory);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          a.excerpt.toLowerCase().includes(q) ||
+          a.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    return result.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+  }, [articles, selectedCategory, searchQuery]);
+
+  const selectedArticle = articleSlug ? articles.find((a) => a.slug === articleSlug) : null;
+
+  if (selectedArticle) {
+    return <BlogArticleView article={selectedArticle} onBack={() => setSearchParams({})} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
+
+      {/* Hero */}
+      <header className="pt-24 pb-12 px-4 sm:px-6 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
+        <div className="max-w-4xl mx-auto relative">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Events
+          </Link>
+          <motion.h1
+            className="font-display text-4xl sm:text-5xl font-bold gradient-text mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            Event News & Insights
+          </motion.h1>
+          <motion.p
+            className="text-lg text-muted-foreground max-w-2xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            In-depth coverage, recommendations, and guides for the dental conference world.
+          </motion.p>
+        </div>
+      </header>
+
+      {/* Filters */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-8">
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search articles..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+            />
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                !selectedCategory ? 'bg-primary text-primary-foreground' : 'bg-muted/50 text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              All
+            </button>
+            {ARTICLE_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(selectedCategory === cat ? null : cat)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  selectedCategory === cat ? 'bg-primary text-primary-foreground' : 'bg-muted/50 text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Article Grid */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pb-20">
+        <AnimatePresence mode="popLayout">
+          {filteredArticles.length === 0 ? (
+            <motion.p
+              className="text-center text-muted-foreground py-16"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              No articles found.
+            </motion.p>
+          ) : (
+            <div className="space-y-6">
+              {filteredArticles.map((article, i) => (
+                <motion.article
+                  key={article.id}
+                  layout
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="group"
+                >
+                  <button
+                    onClick={() => setSearchParams({ article: article.slug })}
+                    className="w-full text-left rounded-2xl bg-card border border-border/50 p-5 sm:p-6 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="flex-1 min-w-0">
+                        {/* Category badge */}
+                        <span
+                          className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-3"
+                          style={{
+                            backgroundColor: `${categoryColors[article.category]}20`,
+                            color: categoryColors[article.category],
+                          }}
+                        >
+                          {article.category}
+                        </span>
+
+                        <h2 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
+                          {article.title}
+                        </h2>
+
+                        <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{article.excerpt}</p>
+
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <User className="w-3 h-3" /> {article.author}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3" /> {format(new Date(article.publishedAt), 'MMM d, yyyy')}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {article.readTimeMinutes} min read
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="hidden sm:flex items-center self-center text-muted-foreground group-hover:text-primary transition-colors">
+                        <ArrowRight className="w-5 h-5" />
+                      </div>
+                    </div>
+                  </button>
+                </motion.article>
+              ))}
+            </div>
+          )}
+        </AnimatePresence>
+      </main>
+    </div>
+  );
+};
+
+export default Blog;
