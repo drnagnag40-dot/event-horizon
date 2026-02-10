@@ -106,6 +106,16 @@ export default function BlogArticleView({ article, onBack }: Props) {
           {article.title}
         </h1>
 
+        {article.coverImage && (
+          <div className="w-full rounded-2xl overflow-hidden mb-8 border border-border/30">
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              className="w-full h-64 sm:h-80 object-cover"
+            />
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-8 pb-8 border-b border-border/50">
           <span className="flex items-center gap-1.5">
             <User className="w-4 h-4" /> {article.author}
