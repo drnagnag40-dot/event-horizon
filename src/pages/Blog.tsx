@@ -146,9 +146,18 @@ const Blog = () => {
                 >
                   <button
                     onClick={() => setSearchParams({ article: article.slug })}
-                    className="w-full text-left rounded-2xl bg-card border border-border/50 p-5 sm:p-6 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
+                    className="w-full text-left rounded-2xl bg-card border border-border/50 overflow-hidden hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
                   >
-                    <div className="flex items-start gap-4">
+                    {article.coverImage && (
+                      <div className="w-full h-48 sm:h-56 overflow-hidden">
+                        <img
+                          src={article.coverImage}
+                          alt={article.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                    )}
+                    <div className="flex items-start gap-4 p-5 sm:p-6">
                       <div className="flex-1 min-w-0">
                         {/* Category badge */}
                         <span

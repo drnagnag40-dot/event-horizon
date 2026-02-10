@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Save } from 'lucide-react';
 import { BlogArticle, ARTICLE_CATEGORIES } from '@/data/blogArticles';
+import { SingleImageUpload } from '@/components/admin/ImageUpload';
 
 interface Props {
   article: BlogArticle | null;
@@ -24,6 +25,7 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
   const [category, setCategory] = useState<BlogArticle['category']>(article?.category ?? 'Event Coverage');
   const [tags, setTags] = useState(article?.tags.join(', ') ?? '');
   const [isPublished, setIsPublished] = useState(article?.isPublished ?? false);
+  const [coverImage, setCoverImage] = useState(article?.coverImage ?? '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +39,7 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
       slug: article?.slug ?? generateSlug(title),
       excerpt: excerpt.trim(),
       content,
-      coverImage: article?.coverImage ?? '',
+      coverImage: coverImage || '',
       author: author.trim() || 'Editorial Team',
       authorAvatar: article?.authorAvatar ?? '',
       publishedAt: article?.publishedAt ?? new Date().toISOString().split('T')[0],
@@ -80,6 +82,13 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Cover Image */}
+          <SingleImageUpload
+            label="Cover Image"
+            value={coverImage || undefined}
+            onChange={(url) => setCoverImage(url ?? '')}
+          />
+
           {/* Title */}
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Title</label>
