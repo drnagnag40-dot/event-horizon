@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useMemo } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import {
   X, Calendar, CalendarPlus, MapPin, Users, Clock, CheckCircle2,
-  ChevronLeft, ChevronRight, Ticket, Share2, Heart, Images,
+  ChevronLeft, ChevronRight, Ticket, Share2, Heart, Images, FileText, ArrowRight,
 } from 'lucide-react';
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
+import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import Lightbox from './Lightbox';
 
 interface AgendaItem {
@@ -187,6 +188,16 @@ export default function EventDetailModal({
   const [saved, setSaved] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const color = CATEGORY_COLORS[event.category];
+
+  const relatedArticles = useMemo(() => {
+    try {
+      const stored = localStorage.getItem('admin-articles');
+      const all: BlogArticle[] = stored ? JSON.parse(stored) : MOCK_ARTICLES;
+      return all.filter((a) => a.isPublished && a.relatedEventIds?.includes(event.id));
+    } catch {
+      return MOCK_ARTICLES.filter((a) => a.isPublished && a.relatedEventIds?.includes(event.id));
+    }
+  }, [event.id]);
 
   const { scrollYProgress } = useScroll({ container: scrollRef });
   const heroScale = useTransform(scrollYProgress, [0, 0.15], [1, 1.15]);
@@ -429,6 +440,49 @@ export default function EventDetailModal({
               <p className="font-display font-semibold text-foreground">{event.location}</p>
               <p className="text-sm text-muted-foreground">{event.city}, {event.country}</p>
             </motion.div>
+
+            {/* Related Articles */}
+            {relatedArticles.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+              >
+                <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-3 flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5" /> Related Articles
+                </h4>
+                <div className="space-y-2">
+                  {relatedArticles.map((article) => (
+                    <a
+                      key={article.id}
+                      href={`/blog?article=${article.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.location.href = `/blog?article=${article.slug}`;
+                      }}
+                      className="flex items-center gap-3 p-3 rounded-xl bg-muted/20 border border-border/30 hover:border-primary/30 hover:bg-muted/40 transition-all group"
+                    >
+                      {article.coverImage && (
+                        <img
+                          src={article.coverImage}
+                          alt={article.title}
+                          className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
+                          {article.title}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {article.author} · {article.readTimeMinutes} min read
+                        </p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </motion.div>
+            )}
           </div>
         </div>
 
