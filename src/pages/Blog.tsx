@@ -184,8 +184,13 @@ const Blog = () => {
                         <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{article.excerpt}</p>
 
                         <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <User className="w-3 h-3" /> {article.author}
+                          <span className="flex items-center gap-1.5">
+                            {article.authorAvatar ? (
+                              <img src={article.authorAvatar} alt={article.author} className="w-4 h-4 rounded-full object-cover" />
+                            ) : (
+                              <User className="w-3 h-3" />
+                            )}
+                            {article.author}
                           </span>
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" /> {format(new Date(article.publishedAt), 'MMM d, yyyy')}

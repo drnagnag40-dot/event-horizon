@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Save } from 'lucide-react';
+import { X, Save, UserCircle } from 'lucide-react';
 import { BlogArticle, ARTICLE_CATEGORIES } from '@/data/blogArticles';
 import { SingleImageUpload } from '@/components/admin/ImageUpload';
 
@@ -26,6 +26,7 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
   const [tags, setTags] = useState(article?.tags.join(', ') ?? '');
   const [isPublished, setIsPublished] = useState(article?.isPublished ?? false);
   const [coverImage, setCoverImage] = useState(article?.coverImage ?? '');
+  const [authorAvatar, setAuthorAvatar] = useState(article?.authorAvatar ?? '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +42,7 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
       content,
       coverImage: coverImage || '',
       author: author.trim() || 'Editorial Team',
-      authorAvatar: article?.authorAvatar ?? '',
+      authorAvatar: authorAvatar || '',
       publishedAt: article?.publishedAt ?? new Date().toISOString().split('T')[0],
       updatedAt: new Date().toISOString().split('T')[0],
       category,
@@ -101,8 +102,8 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
             />
           </div>
 
-          {/* Author + Category */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Author + Avatar + Category */}
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-4 items-end">
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">Author</label>
               <input
@@ -110,6 +111,14 @@ export default function BlogEditorModal({ article, onSave, onClose }: Props) {
                 onChange={(e) => setAuthor(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-xl bg-muted/30 border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                 placeholder="Author name"
+              />
+            </div>
+            <div className="w-20">
+              <SingleImageUpload
+                label="Avatar"
+                value={authorAvatar || undefined}
+                onChange={(url) => setAuthorAvatar(url ?? '')}
+                icon={<UserCircle className="w-3.5 h-3.5" />}
               />
             </div>
             <div>

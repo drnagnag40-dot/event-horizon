@@ -128,7 +128,12 @@ export default function BlogArticleView({ article, onBack, onEventClick }: Props
 
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-8 pb-8 border-b border-border/50">
           <span className="flex items-center gap-1.5">
-            <User className="w-4 h-4" /> {article.author}
+            {article.authorAvatar ? (
+              <img src={article.authorAvatar} alt={article.author} className="w-6 h-6 rounded-full object-cover" />
+            ) : (
+              <User className="w-4 h-4" />
+            )}
+            {article.author}
           </span>
           <span className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4" /> {format(new Date(article.publishedAt), 'MMMM d, yyyy')}
