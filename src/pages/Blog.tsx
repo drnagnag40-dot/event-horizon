@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
@@ -15,6 +15,7 @@ const categoryColors: Record<string, string> = {
 };
 
 const Blog = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const articleSlug = searchParams.get('article');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -49,7 +50,13 @@ const Blog = () => {
   const selectedArticle = articleSlug ? articles.find((a) => a.slug === articleSlug) : null;
 
   if (selectedArticle) {
-    return <BlogArticleView article={selectedArticle} onBack={() => setSearchParams({})} />;
+    return (
+      <BlogArticleView
+        article={selectedArticle}
+        onBack={() => setSearchParams({})}
+        onEventClick={(eventId) => navigate(`/?event=${eventId}`)}
+      />
+    );
   }
 
   return (

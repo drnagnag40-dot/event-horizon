@@ -1,12 +1,15 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, User, Calendar, Tag } from 'lucide-react';
+import { ArrowLeft, Clock, User, Calendar, Tag, MapPin, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { BlogArticle } from '@/data/blogArticles';
+import { DentalEvent, MOCK_EVENTS } from '@/data/events';
 import Navbar from '@/components/Navbar';
 
 interface Props {
   article: BlogArticle;
   onBack: () => void;
+  onEventClick?: (eventId: string) => void;
 }
 
 // Simple markdown-ish renderer for headings, bold, italic, lists, blockquotes
@@ -67,13 +70,20 @@ function formatInline(text: string): string {
     .replace(/\*(.+?)\*/g, '<em>$1</em>');
 }
 
-export default function BlogArticleView({ article, onBack }: Props) {
+export default function BlogArticleView({ article, onBack, onEventClick }: Props) {
   const categoryColors: Record<string, string> = {
     'Event Coverage': 'hsl(245, 80%, 67%)',
     'Recommendations': 'hsl(40, 90%, 60%)',
     'Industry News': 'hsl(190, 90%, 55%)',
     'Tips & Guides': 'hsl(330, 70%, 60%)',
   };
+
+  const relatedEvents = useMemo(() => {
+    if (!article.relatedEventIds?.length) return [];
+    return article.relatedEventIds
+      .map((id) => MOCK_EVENTS.find((e) => e.id === id))
+      .filter(Boolean) as DentalEvent[];
+  }, [article.relatedEventIds]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -132,6 +142,47 @@ export default function BlogArticleView({ article, onBack }: Props) {
         <div className="prose-custom space-y-1">
           {renderContent(article.content)}
         </div>
+
+        {/* Related Events */}
+        {relatedEvents.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-border/50">
+            <h3 className="font-display text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-primary" /> Related Events
+            </h3>
+            <div className="grid gap-3">
+              {relatedEvents.map((event) => (
+                <motion.button
+                  key={event.id}
+                  onClick={() => onEventClick?.(event.id)}
+                  className="w-full text-left flex items-center gap-4 p-4 rounded-xl bg-muted/20 border border-border/30 hover:border-primary/30 hover:bg-muted/40 transition-all group"
+                  whileHover={{ x: 4 }}
+                >
+                  {event.thumbnail && (
+                    <img
+                      src={event.thumbnail}
+                      alt={event.title}
+                      className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-sm text-foreground group-hover:text-primary transition-colors truncate">
+                      {event.title}
+                    </h4>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" /> {format(new Date(event.date), 'MMM d, yyyy')}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {event.city}, {event.country}
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Tags */}
         {article.tags.length > 0 && (
