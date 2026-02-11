@@ -58,7 +58,7 @@ export const DEFAULT_ADS: SponsoredAd[] = [
     id: 'ad-2',
     slotId: 'pre-timeline',
     layout: 'banner',
-    headline: 'Partner with Smile Events',
+    headline: 'Partner with EventaDent',
     subtitle: 'Get your brand in front of 50,000+ dental professionals',
     cta: 'Advertise',
     href: 'https://example.com/advertise',

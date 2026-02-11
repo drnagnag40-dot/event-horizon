@@ -25,7 +25,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
           <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-primary" />
           </div>
-          <span className="font-display font-bold text-lg text-foreground">Smile Events</span>
+          <span className="font-display font-bold text-lg text-foreground">EventaDent</span>
         </button>
 
         {/* Desktop nav */}
