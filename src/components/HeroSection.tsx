@@ -34,9 +34,9 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           </motion.p>
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-extrabold leading-[0.9] mb-6 sm:mb-8">
-            <span className="gradient-text">Smile</span>
+            <span className="gradient-text">Eventa</span>
             <br />
-            <span className="text-foreground">Events</span>
+            <span className="text-foreground">Dent</span>
             <br />
             <span className="gradient-text-gold">Reimagined</span>
           </h1>
