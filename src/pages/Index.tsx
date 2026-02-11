@@ -22,6 +22,7 @@ const EventMarquee = lazy(() => import('@/components/EventMarquee'));
 const AdBanner = lazy(() => import('@/components/AdBanner'));
 const RotatingAdSlot = lazy(() => import('@/components/RotatingAdSlot'));
 const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
+const ArticleSlider = lazy(() => import('@/components/ArticleSlider'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -134,6 +135,10 @@ const Index = () => {
             {(() => { const slotAds = getAdsForSlot('post-timeline'); return slotAds.length > 0 ? (
               <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['post-timeline']} />
             ) : null; })()}
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <ArticleSlider />
+            </motion.div>
 
             <SearchFilter
               events={MOCK_EVENTS}
