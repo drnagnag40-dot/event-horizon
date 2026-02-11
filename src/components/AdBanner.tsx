@@ -237,7 +237,7 @@ export default function AdBanner({
                   </span>
                 </div>
                 <p className="text-sm font-display font-semibold text-foreground truncate">
-                  {headline || 'Advertise with Smile Events'}
+                  {headline || 'Advertise with EventaDent'}
                 </p>
                 <p className="text-xs text-muted-foreground truncate hidden sm:block">
                   {subtitle || 'Premium dental industry advertising space'}

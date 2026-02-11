@@ -153,11 +153,11 @@ export default function CinematicFooter() {
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             <span className="font-display text-sm font-bold text-foreground">
-              Smile Events
+               EventaDent
             </span>
           </div>
           <p className="text-xs text-muted-foreground text-center">
-            © 2026 Smile Events. The future of dental event discovery.
+            © 2026 EventaDent. The future of dental event discovery.
           </p>
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <a href="#" className="hover:text-foreground transition-colors">Terms</a>
