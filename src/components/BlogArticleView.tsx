@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, User, Calendar, Tag, MapPin, ArrowRight, Share2 } from 'lucide-react';
+import { ArrowLeft, Clock, User, Calendar, Tag, MapPin, ArrowRight, Share2, Link2, Check } from 'lucide-react';
 import { format } from 'date-fns';
 import { BlogArticle } from '@/data/blogArticles';
 import { DentalEvent, MOCK_EVENTS } from '@/data/events';
@@ -71,6 +71,7 @@ function formatInline(text: string): string {
 }
 
 export default function BlogArticleView({ article, onBack, onEventClick }: Props) {
+  const [copied, setCopied] = useState(false);
   const categoryColors: Record<string, string> = {
     'Event Coverage': 'hsl(245, 80%, 67%)',
     'Recommendations': 'hsl(40, 90%, 60%)',
@@ -245,6 +246,17 @@ export default function BlogArticleView({ article, onBack, onEventClick }: Props
                 {s.icon}
               </a>
             ))}
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(window.location.href);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              aria-label="Copy link"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-muted/40 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+            >
+              {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </motion.article>
