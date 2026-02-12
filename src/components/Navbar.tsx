@@ -21,12 +21,12 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
       transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
-        <button onClick={() => { onLogoClick?.(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center gap-2 cursor-pointer">
+        <Link to="/" onClick={() => { onLogoClick?.(); }} className="flex items-center gap-2 cursor-pointer no-underline">
           <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-primary" />
           </div>
           <span className="font-display font-bold text-lg text-foreground">EventaDent</span>
-        </button>
+        </Link>
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
