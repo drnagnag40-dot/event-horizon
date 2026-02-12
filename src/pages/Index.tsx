@@ -23,6 +23,7 @@ const AdBanner = lazy(() => import('@/components/AdBanner'));
 const RotatingAdSlot = lazy(() => import('@/components/RotatingAdSlot'));
 const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 const ArticleSlider = lazy(() => import('@/components/ArticleSlider'));
+const BackToTop = lazy(() => import('@/components/BackToTop'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -91,75 +92,83 @@ const Index = () => {
       {loading ? (
         <LoadingSkeleton key="skeleton" />
       ) : (
-        <motion.div
-          key="content"
-          className="min-h-screen bg-background relative"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-        >
-          <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} />
+        <>
+          <motion.div
+            key="content"
+            className="min-h-screen bg-background relative"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
 
-          <Suspense fallback={null}>
-            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+            <Suspense fallback={null}>
               <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
-            </motion.div>
+            </Suspense>
 
-            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <TagBubbles onTagSelect={setSelectedTags} />
-            </motion.div>
-
-            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
-            </motion.div>
-
-            {/* Ad slot 1 — split layout between cards and marquee */}
-            {(() => { const slotAds = getAdsForSlot('mid-feed-1'); return slotAds.length > 0 ? (
-              <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['mid-feed-1']} />
-            ) : null; })()}
-
-            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+            <Suspense fallback={null}>
               <EventMarquee onEventClick={setDetailEvent} />
-            </motion.div>
+            </Suspense>
 
-            {/* Ad slot 2 — slim banner between marquee and timeline */}
-            {(() => { const slotAds = getAdsForSlot('pre-timeline'); return slotAds.length > 0 ? (
-              <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['pre-timeline']} />
-            ) : null; })()}
+            <Suspense fallback={null}>
+              <SearchFilter
+                events={MOCK_EVENTS}
+                isOpen={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                onFilter={setSearchFiltered}
+              />
+            </Suspense>
+
+            <Suspense fallback={null}>
+              <MapView onClose={() => setMapOpen(false)} onEventClick={setDetailEvent} />
+            </Suspense>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <TimelineCalendar onEventClick={setDetailEvent} />
+              <Suspense fallback={null}>
+                <TagBubbles onTagSelect={(tags) => setSelectedTags(tags)} />
+              </Suspense>
             </motion.div>
 
-            {/* Ad slot 3 — showcase after timeline */}
-            {(() => { const slotAds = getAdsForSlot('post-timeline'); return slotAds.length > 0 ? (
-              <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['post-timeline']} />
-            ) : null; })()}
+            <div id="events-section">
+              <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+                <Suspense fallback={null}>
+                  <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
+                </Suspense>
+              </motion.div>
+            </div>
+
+            <Suspense fallback={null}>
+              <RotatingAdSlot ads={getAdsForSlot('mid-feed-1')} fallbackImage={FALLBACK_IMAGES['mid-feed-1']} />
+            </Suspense>
+
+            <div id="timeline-section">
+              <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+                <Suspense fallback={null}>
+                  <TimelineCalendar onEventClick={setDetailEvent} />
+                </Suspense>
+              </motion.div>
+            </div>
+
+            <Suspense fallback={null}>
+              <RotatingAdSlot ads={getAdsForSlot('post-timeline')} fallbackImage={FALLBACK_IMAGES['post-timeline']} />
+            </Suspense>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <ArticleSlider />
+              <Suspense fallback={null}>
+                <ArticleSlider />
+              </Suspense>
             </motion.div>
-
-            <SearchFilter
-              events={MOCK_EVENTS}
-              onFilter={setSearchFiltered}
-              isOpen={searchOpen}
-              onClose={() => setSearchOpen(false)}
-            />
-
-            <AnimatePresence>
-              {mapOpen && <MapView onClose={() => setMapOpen(false)} onEventClick={(event) => { setMapOpen(false); setDetailEvent(event); }} />}
-            </AnimatePresence>
-
-            <AnimatePresence>
-              {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} onBackToGlobe={() => { setDetailEvent(null); setMapOpen(true); }} />}
-            </AnimatePresence>
-          </Suspense>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <CinematicFooter />
             </motion.div>
-        </motion.div>
+
+            <Suspense fallback={null}>
+              <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} />
+            </Suspense>
+          </motion.div>
+          <Suspense fallback={null}><BackToTop /></Suspense>
+        </>
       )}
     </AnimatePresence>
   );
