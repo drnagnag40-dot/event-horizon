@@ -1,3 +1,8 @@
+import coverOrthodonticCongress from '@/assets/blog/cover-orthodontic-congress.jpg';
+import coverTop5Conferences from '@/assets/blog/cover-top5-conferences.jpg';
+import coverDigitalWorkflows from '@/assets/blog/cover-digital-workflows.jpg';
+import coverFirstTimersGuide from '@/assets/blog/cover-first-timers-guide.jpg';
+
 export interface BlogArticle {
   id: string;
   title: string;
@@ -51,7 +56,7 @@ If you're attending, here are our top picks:
 Tokyo in April means cherry blossom season. Consider arriving a day early to enjoy the sakura at nearby Ueno Park. The conference venue is easily accessible from all major hotels via the Yurakucho Line.
 
 *Registration deadline: March 1, 2026. Early bird pricing ends February 15.*`,
-    coverImage: '',
+    coverImage: coverOrthodonticCongress,
     author: 'Dr. Elena Vasquez',
     authorAvatar: '',
     publishedAt: '2026-01-15',
@@ -90,7 +95,7 @@ Every year, we review hundreds of dental conferences worldwide to bring you the 
 - CBCT & 3D Imaging Masterclass (Singapore, July)
 
 *Tip: Many of these events offer combo discounts if you register for multiple conferences from the same organizer.*`,
-    coverImage: '',
+    coverImage: coverTop5Conferences,
     author: 'Editorial Team',
     authorAvatar: '',
     publishedAt: '2026-01-20',
@@ -126,7 +131,7 @@ Desktop 3D printers capable of producing clear aligners in-house are becoming af
 The **Digital Orthodontics Workshop** in Seoul (February 18–20) offers the most comprehensive hands-on training in this space. Led by Dr. Min-Ji Park, it covers everything from scanning protocols to aligner fabrication.
 
 *The future is digital, and the future is now.*`,
-    coverImage: '',
+    coverImage: coverDigitalWorkflows,
     author: 'Dr. Marcus Chen',
     authorAvatar: '',
     publishedAt: '2026-02-01',
@@ -167,7 +172,7 @@ Attending your first dental conference can be overwhelming. With thousands of at
 - Implement at least one new technique within 30 days
 
 *Remember: The best conference experience is one where you leave inspired AND with actionable next steps.*`,
-    coverImage: '',
+    coverImage: coverFirstTimersGuide,
     author: 'Sarah Mitchell',
     authorAvatar: '',
     publishedAt: '2026-02-05',
