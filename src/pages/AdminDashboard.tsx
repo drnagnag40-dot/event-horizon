@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, LayoutDashboard, Plus, Download, Upload } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard, Plus, Download, Upload, LogOut } from 'lucide-react';
+import AdminLoginGate, { logoutAdmin } from '@/components/admin/AdminLoginGate';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -137,7 +138,13 @@ const AdminDashboard = () => {
     setEditingEvent(null);
   };
 
+  const handleLogout = () => {
+    logoutAdmin();
+    window.location.reload();
+  };
+
   return (
+    <AdminLoginGate>
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 glass-heavy border-b border-border/50">
@@ -192,6 +199,14 @@ const AdminDashboard = () => {
               <Plus className="w-4 h-4" />
               <span className="hidden xs:inline">Add Event</span>
             </motion.button>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-destructive/30 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden xs:inline">Logout</span>
+            </button>
           </div>
         </div>
       </header>
@@ -270,6 +285,7 @@ const AdminDashboard = () => {
         onImport={handleImport}
       />
     </div>
+    </AdminLoginGate>
   );
 };
 
