@@ -32,6 +32,8 @@ const SLOT_COLORS: Record<string, string> = {
   'mid-feed-1': 'hsl(245, 80%, 67%)',
   'pre-timeline': 'hsl(190, 90%, 55%)',
   'post-timeline': 'hsl(330, 70%, 60%)',
+  'blog-top': 'hsl(40, 90%, 60%)',
+  'blog-inline': 'hsl(160, 70%, 50%)',
 };
 
 const CustomTooltip = ({ active, payload, label }: any) => {
