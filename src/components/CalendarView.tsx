@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MapPin, ArrowRight, CalendarDays } from 'luc
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
 
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const DAYS_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -91,17 +92,17 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
   return (
-    <section className="py-16 px-6 relative overflow-hidden">
+    <section className="py-10 md:py-16 px-4 md:px-6 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
         <motion.div
-          className="mb-10"
+          className="mb-6 md:mb-10"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
           <p className="text-[10px] tracking-[0.3em] uppercase text-primary mb-2">Schedule</p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold gradient-text">
+          <h2 className="font-display text-2xl md:text-3xl lg:text-4xl font-bold gradient-text">
             Event Calendar
           </h2>
         </motion.div>
@@ -114,53 +115,55 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
           transition={{ duration: 0.6 }}
         >
           {/* Calendar Grid */}
-          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-6 md:p-8"
+          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-4 md:p-6 lg:p-8"
             style={{ background: 'hsl(var(--glass) / 0.6)' }}
           >
             {/* Month Navigation */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-4 md:mb-8">
               <div>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.h3
                     key={`${currentMonth}-${currentYear}`}
-                    className="font-display text-2xl md:text-3xl font-bold text-foreground"
+                    className="font-display text-xl md:text-2xl lg:text-3xl font-bold text-foreground"
                     initial={{ opacity: 0, x: direction * 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: direction * -20 }}
                     transition={{ duration: 0.25 }}
                   >
-                    {MONTH_NAMES[currentMonth]}
-                    <span className="text-muted-foreground ml-2 text-lg font-normal">{currentYear}</span>
+                    <span className="hidden sm:inline">{MONTH_NAMES[currentMonth]}</span>
+                    <span className="sm:hidden">{MONTH_NAMES[currentMonth].slice(0, 3)}</span>
+                    <span className="text-muted-foreground ml-2 text-sm md:text-lg font-normal">{currentYear}</span>
                   </motion.h3>
                 </AnimatePresence>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5 md:gap-2">
                 <button
                   onClick={() => navigate(-1)}
-                  className="glass p-2 rounded-full hover:bg-muted/30 transition-colors border border-glass-border/30"
+                  className="glass p-1.5 md:p-2 rounded-full hover:bg-muted/30 transition-colors border border-glass-border/30"
                 >
-                  <ChevronLeft className="w-4 h-4 text-foreground" />
+                  <ChevronLeft className="w-3.5 h-3.5 md:w-4 md:h-4 text-foreground" />
                 </button>
                 <button
                   onClick={() => { setCurrentMonth(today.getMonth()); setCurrentYear(today.getFullYear()); setSelectedDate(null); setDirection(0); }}
-                  className="glass px-3 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase text-primary hover:bg-primary/10 transition-colors border border-glass-border/30"
+                  className="glass px-2 md:px-3 py-1 md:py-1.5 rounded-full text-[9px] md:text-[10px] font-bold tracking-widest uppercase text-primary hover:bg-primary/10 transition-colors border border-glass-border/30"
                 >
                   Today
                 </button>
                 <button
                   onClick={() => navigate(1)}
-                  className="glass p-2 rounded-full hover:bg-muted/30 transition-colors border border-glass-border/30"
+                  className="glass p-1.5 md:p-2 rounded-full hover:bg-muted/30 transition-colors border border-glass-border/30"
                 >
-                  <ChevronRight className="w-4 h-4 text-foreground" />
+                  <ChevronRight className="w-3.5 h-3.5 md:w-4 md:h-4 text-foreground" />
                 </button>
               </div>
             </div>
 
             {/* Day headers */}
-            <div className="grid grid-cols-7 mb-3">
-              {DAYS.map((d) => (
-                <div key={d} className="text-center text-[10px] font-bold tracking-widest text-muted-foreground uppercase py-2">
-                  {d}
+            <div className="grid grid-cols-7 mb-2 md:mb-3">
+              {DAYS.map((d, i) => (
+                <div key={d} className="text-center text-[9px] md:text-[10px] font-bold tracking-widest text-muted-foreground uppercase py-1 md:py-2">
+                  <span className="hidden sm:inline">{d}</span>
+                  <span className="sm:hidden">{DAYS_SHORT[i]}</span>
                 </div>
               ))}
             </div>
@@ -188,7 +191,7 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
                       key={day}
                       onClick={() => setSelectedDate(new Date(currentYear, currentMonth, day))}
                       className={`
-                        aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group
+                        aspect-square rounded-lg md:rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group
                         ${selectedClass
                           ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30'
                           : todayClass
@@ -197,26 +200,26 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
                         }
                       `}
                     >
-                      <span className={`text-sm font-body font-medium ${!selectedClass && !todayClass && !hasEvents ? 'text-muted-foreground' : ''}`}>
+                      <span className={`text-xs md:text-sm font-body font-medium ${!selectedClass && !todayClass && !hasEvents ? 'text-muted-foreground' : ''}`}>
                         {day}
                       </span>
 
                       {/* Event dots */}
                       {hasEvents && (
                         <div className="flex gap-0.5 mt-0.5">
-                          {dayEvents.slice(0, 3).map((ev, idx) => (
+                          {dayEvents.slice(0, 2).map((ev, idx) => (
                             <div
                               key={idx}
-                              className="w-1.5 h-1.5 rounded-full"
+                              className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full"
                               style={{
                                 background: selectedClass ? 'hsl(var(--primary-foreground))' : CATEGORY_COLORS[ev.category],
                                 boxShadow: selectedClass ? 'none' : `0 0 4px ${CATEGORY_COLORS[ev.category]}60`,
                               }}
                             />
                           ))}
-                          {dayEvents.length > 3 && (
-                            <span className={`text-[7px] font-bold ${selectedClass ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
-                              +{dayEvents.length - 3}
+                          {dayEvents.length > 2 && (
+                            <span className={`text-[6px] md:text-[7px] font-bold ${selectedClass ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                              +{dayEvents.length - 2}
                             </span>
                           )}
                         </div>
@@ -239,10 +242,10 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
           </div>
 
           {/* Upcoming Events Sidebar */}
-          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-6"
+          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-4 md:p-6"
             style={{ background: 'hsl(var(--glass) / 0.5)' }}
           >
-            <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-2 mb-4 md:mb-6">
               <CalendarDays className="w-4 h-4 text-primary" />
               <h4 className="font-display text-sm font-bold text-foreground tracking-wide uppercase">
                 {selectedDate
