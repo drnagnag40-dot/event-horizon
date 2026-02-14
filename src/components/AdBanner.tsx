@@ -32,12 +32,12 @@ interface AdSlotProps {
   adsenseFormat?: string;
 }
 
-function trackAdEvent(type: 'click' | 'impression', slotId: string, layout: AdLayout) {
-  const event = { type, slotId, layout, timestamp: new Date().toISOString() };
+function trackAdEvent(type: 'click' | 'impression' | 'viewability', slotId: string, layout: AdLayout, extra?: Record<string, any>) {
+  const event = { type, slotId, layout, timestamp: new Date().toISOString(), ...extra };
   console.log(`[Ad ${type}]`, event);
 
   // Store in localStorage for basic analytics
-  const key = `ad_${type}s`;
+  const key = `ad_${type === 'viewability' ? 'viewability' : type + 's'}`;
   const existing = JSON.parse(localStorage.getItem(key) || '[]');
   existing.push(event);
   // Keep last 500 events
@@ -66,27 +66,68 @@ export default function AdBanner({
   adsenseSlot,
   adsenseFormat,
 }: AdSlotProps) {
-  // Impression tracking via IntersectionObserver
+  // Impression & viewability tracking via IntersectionObserver
   const impressionRef = useRef<HTMLElement>(null);
   const impressionTracked = useRef(false);
+  const viewStartTime = useRef<number | null>(null);
+  const totalViewTime = useRef(0);
+  const viewabilityFlushed = useRef(false);
 
   useEffect(() => {
     const el = impressionRef.current;
-    if (!el || impressionTracked.current) return;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !impressionTracked.current) {
-          impressionTracked.current = true;
-          trackAdEvent('impression', slotId, layout);
-          observer.disconnect();
+        if (entry.isIntersecting) {
+          // Track impression once
+          if (!impressionTracked.current) {
+            impressionTracked.current = true;
+            trackAdEvent('impression', slotId, layout);
+          }
+          // Start timing viewability
+          if (viewStartTime.current === null) {
+            viewStartTime.current = performance.now();
+          }
+        } else {
+          // Accumulate time when leaving viewport
+          if (viewStartTime.current !== null) {
+            totalViewTime.current += (performance.now() - viewStartTime.current) / 1000;
+            viewStartTime.current = null;
+          }
         }
       },
       { threshold: 0.5 }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // Flush viewability on unmount or page hide
+    const flushViewability = () => {
+      if (viewabilityFlushed.current) return;
+      if (viewStartTime.current !== null) {
+        totalViewTime.current += (performance.now() - viewStartTime.current) / 1000;
+        viewStartTime.current = null;
+      }
+      if (totalViewTime.current > 0) {
+        viewabilityFlushed.current = true;
+        trackAdEvent('viewability', slotId, layout, {
+          viewTimeSeconds: Math.round(totalViewTime.current * 10) / 10,
+          viewable: totalViewTime.current >= 1, // IAB standard: 1s+ = viewable
+        });
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushViewability();
+    });
+    window.addEventListener('pagehide', flushViewability);
+
+    return () => {
+      observer.disconnect();
+      flushViewability();
+      window.removeEventListener('pagehide', flushViewability);
+    };
   }, [slotId, layout]);
 
   // Render Google AdSense unit
@@ -319,5 +360,6 @@ export default function AdBanner({
 export function getAdAnalytics() {
   const clicks = JSON.parse(localStorage.getItem('ad_clicks') || '[]');
   const impressions = JSON.parse(localStorage.getItem('ad_impressions') || '[]');
-  return { clicks, impressions };
+  const viewability = JSON.parse(localStorage.getItem('ad_viewability') || '[]');
+  return { clicks, impressions, viewability };
 }
