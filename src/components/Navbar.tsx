@@ -30,7 +30,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
-          <button onClick={() => scrollTo('events-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => scrollTo('timeline-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Globe className="w-4 h-4" /> Explore
           </button>
           <button
@@ -39,7 +39,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
           >
             <Map className="w-4 h-4" /> Map
           </button>
-          <button onClick={() => scrollTo('timeline-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => scrollTo('calendar-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Calendar className="w-4 h-4" /> Calendar
           </button>
           <Link to="/blog" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -113,9 +113,9 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
           >
             <div className="px-4 py-4 space-y-1">
               {[
-                { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => scrollTo('events-section') },
+                { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => scrollTo('timeline-section') },
                 { icon: <Map className="w-4 h-4" />, label: 'Map', onClick: () => { onMapClick(); setMenuOpen(false); } },
-                { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => scrollTo('timeline-section') },
+                { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => scrollTo('calendar-section') },
                ].map((item) => (
                 <button
                   key={item.label}
