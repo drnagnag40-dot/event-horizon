@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Pencil, Link, Type, Image as ImageIcon, Megaphone } from 'lucide-react';
-import { SponsoredAd, AdLayout, AdTransition, AdTransitionSpeed, AD_SLOT_OPTIONS, AD_TRANSITION_OPTIONS, AD_TRANSITION_SPEED_OPTIONS } from '@/data/sponsoredAds';
+import { SponsoredAd, AdLayout, AdType, AdTransition, AdTransitionSpeed, AD_SLOT_OPTIONS, AD_TRANSITION_OPTIONS, AD_TRANSITION_SPEED_OPTIONS } from '@/data/sponsoredAds';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -36,6 +36,10 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
   const [href, setHref] = useState(editAd?.href ?? '');
   const [slotId, setSlotId] = useState(editAd?.slotId ?? AD_SLOT_OPTIONS[0].value);
   const [layout, setLayout] = useState<AdLayout>(editAd?.layout ?? 'banner');
+  const [adType, setAdType] = useState<AdType>(editAd?.adType ?? 'custom');
+  const [adsenseClient, setAdsenseClient] = useState(editAd?.adsenseClient ?? '');
+  const [adsenseSlot, setAdsenseSlot] = useState(editAd?.adsenseSlot ?? '');
+  const [adsenseFormat, setAdsenseFormat] = useState(editAd?.adsenseFormat ?? 'auto');
   const [imageUrl, setImageUrl] = useState<string | undefined>(editAd?.imageUrl);
   const [isActive, setIsActive] = useState(editAd?.isActive ?? true);
   const [displayDuration, setDisplayDuration] = useState(editAd?.displayDuration ?? 8);
@@ -47,9 +51,14 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
 
   const validate = () => {
     const errs: Record<string, string> = {};
-    if (!headline.trim()) errs.headline = 'Required';
-    if (!subtitle.trim()) errs.subtitle = 'Required';
-    if (!cta.trim()) errs.cta = 'Required';
+    if (adType === 'adsense') {
+      if (!adsenseClient.trim()) errs.adsenseClient = 'Required';
+      if (!adsenseSlot.trim()) errs.adsenseSlot = 'Required';
+    } else {
+      if (!headline.trim()) errs.headline = 'Required';
+      if (!subtitle.trim()) errs.subtitle = 'Required';
+      if (!cta.trim()) errs.cta = 'Required';
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -60,6 +69,10 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
       id: editAd?.id ?? `ad-${Date.now()}`,
       slotId,
       layout,
+      adType,
+      adsenseClient: adsenseClient.trim() || undefined,
+      adsenseSlot: adsenseSlot.trim() || undefined,
+      adsenseFormat: adsenseFormat || 'auto',
       headline: headline.trim(),
       subtitle: subtitle.trim(),
       cta: cta.trim(),
@@ -111,11 +124,23 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
 
             {/* Form */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-              {/* Placement */}
+              {/* Ad Type & Placement */}
               <div className="space-y-3">
                 <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
-                  <Megaphone className="w-3.5 h-3.5" /> Placement
+                  <Megaphone className="w-3.5 h-3.5" /> Type & Placement
                 </h3>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Ad Type</Label>
+                  <Select value={adType} onValueChange={(v) => setAdType(v as AdType)}>
+                    <SelectTrigger className="mt-1 bg-muted/30 border-border/50">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="custom">Custom (self-managed)</SelectItem>
+                      <SelectItem value="adsense">Google AdSense</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label className="text-xs text-muted-foreground">Ad Slot</Label>
@@ -130,19 +155,21 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
                       </SelectContent>
                     </Select>
                   </div>
-                  <div>
-                    <Label className="text-xs text-muted-foreground">Layout</Label>
-                    <Select value={layout} onValueChange={(v) => setLayout(v as AdLayout)}>
-                      <SelectTrigger className="mt-1 bg-muted/30 border-border/50">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {LAYOUT_OPTIONS.map((l) => (
-                          <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {adType === 'custom' && (
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Layout</Label>
+                      <Select value={layout} onValueChange={(v) => setLayout(v as AdLayout)}>
+                        <SelectTrigger className="mt-1 bg-muted/30 border-border/50">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LAYOUT_OPTIONS.map((l) => (
+                            <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   <Switch checked={isActive} onCheckedChange={setIsActive} />
@@ -150,7 +177,43 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
                 </div>
               </div>
 
-              {/* Copy */}
+              {/* Google AdSense fields */}
+              {adType === 'adsense' && (
+                <div className="space-y-3">
+                  <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
+                    📊 Google AdSense
+                  </h3>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Publisher ID (ca-pub-…) *</Label>
+                    <Input value={adsenseClient} onChange={(e) => setAdsenseClient(e.target.value)} placeholder="ca-pub-XXXXXXXXXXXXXXXX" className="mt-1 bg-muted/30 border-border/50" />
+                    {errors.adsenseClient && <p className="text-[11px] text-destructive mt-1">{errors.adsenseClient}</p>}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Ad Slot ID *</Label>
+                      <Input value={adsenseSlot} onChange={(e) => setAdsenseSlot(e.target.value)} placeholder="1234567890" className="mt-1 bg-muted/30 border-border/50" />
+                      {errors.adsenseSlot && <p className="text-[11px] text-destructive mt-1">{errors.adsenseSlot}</p>}
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Format</Label>
+                      <Select value={adsenseFormat} onValueChange={setAdsenseFormat}>
+                        <SelectTrigger className="mt-1 bg-muted/30 border-border/50">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="auto">Auto</SelectItem>
+                          <SelectItem value="rectangle">Rectangle</SelectItem>
+                          <SelectItem value="horizontal">Horizontal</SelectItem>
+                          <SelectItem value="vertical">Vertical</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Copy (custom ads only) */}
+              {adType === 'custom' && (
               <div className="space-y-3">
                 <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
                   <Type className="w-3.5 h-3.5" /> Content
@@ -177,6 +240,7 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Schedule & Duration */}
               <div className="space-y-3">
@@ -239,13 +303,15 @@ export default function SponsoredAdFormModal({ isOpen, onClose, onSave, editAd }
                 </div>
               </div>
 
-              {/* Image */}
+              {/* Image (custom only) */}
+              {adType === 'custom' && (
               <div className="space-y-3">
                 <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
                   <ImageIcon className="w-3.5 h-3.5" /> Creative
                 </h3>
                 <SingleImageUpload label="Ad Image" value={imageUrl} onChange={setImageUrl} />
               </div>
+              )}
             </div>
 
             {/* Footer */}

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Megaphone } from 'lucide-react';
+import GoogleAdSense from './GoogleAdSense';
 
 type AdLayout = 'banner' | 'split' | 'showcase';
 
@@ -20,6 +21,14 @@ interface AdSlotProps {
   cta?: string;
   /** Custom click handler for analytics */
   onAdClick?: (slotId: string, layout: AdLayout) => void;
+  /** If 'adsense', render a Google AdSense unit instead of custom content */
+  adType?: 'custom' | 'adsense';
+  /** Google AdSense client ID */
+  adsenseClient?: string;
+  /** Google AdSense slot ID */
+  adsenseSlot?: string;
+  /** Google AdSense format */
+  adsenseFormat?: string;
 }
 
 function trackAdEvent(type: 'click' | 'impression', slotId: string, layout: AdLayout) {
@@ -51,7 +60,32 @@ export default function AdBanner({
   subtitle,
   cta,
   onAdClick,
+  adType = 'custom',
+  adsenseClient,
+  adsenseSlot,
+  adsenseFormat,
 }: AdSlotProps) {
+  // Render Google AdSense unit
+  if (adType === 'adsense' && adsenseClient && adsenseSlot) {
+    return (
+      <section className="py-6 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="rounded-xl border border-border/30 overflow-hidden p-1">
+            <span className="block text-[8px] tracking-[0.3em] uppercase text-primary/40 font-bold px-4 pt-2">
+              Sponsored
+            </span>
+            <GoogleAdSense
+              client={adsenseClient}
+              slot={adsenseSlot}
+              format={adsenseFormat || 'auto'}
+              className="min-h-[90px]"
+            />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const handleClick = () => {
     trackAdEvent('click', slotId, layout);
     onAdClick?.(slotId, layout);
