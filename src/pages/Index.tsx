@@ -134,7 +134,7 @@ const Index = () => {
               <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['pre-timeline']} />
             ) : null; })()}
 
-            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+            <motion.div id="calendar-section" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <CalendarView onEventClick={setDetailEvent} />
             </motion.div>
 
