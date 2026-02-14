@@ -1,0 +1,319 @@
+import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight, MapPin, ArrowRight, CalendarDays } from 'lucide-react';
+import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
+
+const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function getDaysInMonth(year: number, month: number) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function getFirstDayOfWeek(year: number, month: number) {
+  const day = new Date(year, month, 1).getDay();
+  return day === 0 ? 6 : day - 1; // Monday-based
+}
+
+function isSameDay(d1: Date, d2: Date) {
+  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+}
+
+function isDateInRange(date: Date, start: Date, end: Date) {
+  const d = date.getTime();
+  return d >= start.setHours(0,0,0,0) && d <= end.setHours(23,59,59,999);
+}
+
+export default function CalendarView({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
+  const today = new Date();
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
+  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [direction, setDirection] = useState(0);
+
+  const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+  const firstDay = getFirstDayOfWeek(currentYear, currentMonth);
+
+  // Map events to days of the current month
+  const eventsByDay = useMemo(() => {
+    const map = new Map<number, DentalEvent[]>();
+    MOCK_EVENTS.forEach((ev) => {
+      const start = new Date(ev.date);
+      const end = ev.endDate ? new Date(ev.endDate) : start;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(currentYear, currentMonth, d);
+        if (isDateInRange(new Date(date), new Date(start), new Date(end))) {
+          const arr = map.get(d) || [];
+          arr.push(ev);
+          map.set(d, arr);
+        }
+      }
+    });
+    return map;
+  }, [currentMonth, currentYear, daysInMonth]);
+
+  // Upcoming events for the selected date or the month
+  const upcomingEvents = useMemo(() => {
+    if (selectedDate) {
+      return MOCK_EVENTS.filter((ev) => {
+        const start = new Date(ev.date);
+        const end = ev.endDate ? new Date(ev.endDate) : start;
+        return isDateInRange(new Date(selectedDate), new Date(start), new Date(end));
+      });
+    }
+    return MOCK_EVENTS.filter((ev) => {
+      const d = new Date(ev.date);
+      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(0, 4);
+  }, [selectedDate, currentMonth, currentYear]);
+
+  const navigate = (dir: number) => {
+    setDirection(dir);
+    setSelectedDate(null);
+    if (dir === 1) {
+      if (currentMonth === 11) { setCurrentMonth(0); setCurrentYear((y) => y + 1); }
+      else setCurrentMonth((m) => m + 1);
+    } else {
+      if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear((y) => y - 1); }
+      else setCurrentMonth((m) => m - 1);
+    }
+  };
+
+  const isToday = (day: number) => isSameDay(new Date(currentYear, currentMonth, day), today);
+  const isSelected = (day: number) => selectedDate && isSameDay(new Date(currentYear, currentMonth, day), selectedDate);
+
+  // Build grid cells
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+  return (
+    <section className="py-16 px-6 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto">
+        {/* Section Header */}
+        <motion.div
+          className="mb-10"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <p className="text-[10px] tracking-[0.3em] uppercase text-primary mb-2">Schedule</p>
+          <h2 className="font-display text-3xl md:text-4xl font-bold gradient-text">
+            Event Calendar
+          </h2>
+        </motion.div>
+
+        <motion.div
+          className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          {/* Calendar Grid */}
+          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-6 md:p-8"
+            style={{ background: 'hsl(var(--glass) / 0.6)' }}
+          >
+            {/* Month Navigation */}
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.h3
+                    key={`${currentMonth}-${currentYear}`}
+                    className="font-display text-2xl md:text-3xl font-bold text-foreground"
+                    initial={{ opacity: 0, x: direction * 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: direction * -20 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {MONTH_NAMES[currentMonth]}
+                    <span className="text-muted-foreground ml-2 text-lg font-normal">{currentYear}</span>
+                  </motion.h3>
+                </AnimatePresence>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => navigate(-1)}
+                  className="glass p-2 rounded-full hover:bg-muted/30 transition-colors border border-glass-border/30"
+                >
+                  <ChevronLeft className="w-4 h-4 text-foreground" />
+                </button>
+                <button
+                  onClick={() => { setCurrentMonth(today.getMonth()); setCurrentYear(today.getFullYear()); setSelectedDate(null); setDirection(0); }}
+                  className="glass px-3 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase text-primary hover:bg-primary/10 transition-colors border border-glass-border/30"
+                >
+                  Today
+                </button>
+                <button
+                  onClick={() => navigate(1)}
+                  className="glass p-2 rounded-full hover:bg-muted/30 transition-colors border border-glass-border/30"
+                >
+                  <ChevronRight className="w-4 h-4 text-foreground" />
+                </button>
+              </div>
+            </div>
+
+            {/* Day headers */}
+            <div className="grid grid-cols-7 mb-3">
+              {DAYS.map((d) => (
+                <div key={d} className="text-center text-[10px] font-bold tracking-widest text-muted-foreground uppercase py-2">
+                  {d}
+                </div>
+              ))}
+            </div>
+
+            {/* Calendar Grid */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${currentMonth}-${currentYear}`}
+                className="grid grid-cols-7 gap-1"
+                initial={{ opacity: 0, x: direction * 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -40 }}
+                transition={{ duration: 0.3 }}
+              >
+                {cells.map((day, i) => {
+                  if (day === null) return <div key={`empty-${i}`} className="aspect-square" />;
+
+                  const dayEvents = eventsByDay.get(day);
+                  const hasEvents = !!dayEvents && dayEvents.length > 0;
+                  const todayClass = isToday(day);
+                  const selectedClass = isSelected(day);
+
+                  return (
+                    <button
+                      key={day}
+                      onClick={() => setSelectedDate(new Date(currentYear, currentMonth, day))}
+                      className={`
+                        aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group
+                        ${selectedClass
+                          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30'
+                          : todayClass
+                            ? 'bg-accent text-accent-foreground ring-2 ring-primary/40'
+                            : 'hover:bg-muted/40 text-foreground'
+                        }
+                      `}
+                    >
+                      <span className={`text-sm font-body font-medium ${!selectedClass && !todayClass && !hasEvents ? 'text-muted-foreground' : ''}`}>
+                        {day}
+                      </span>
+
+                      {/* Event dots */}
+                      {hasEvents && (
+                        <div className="flex gap-0.5 mt-0.5">
+                          {dayEvents.slice(0, 3).map((ev, idx) => (
+                            <div
+                              key={idx}
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{
+                                background: selectedClass ? 'hsl(var(--primary-foreground))' : CATEGORY_COLORS[ev.category],
+                                boxShadow: selectedClass ? 'none' : `0 0 4px ${CATEGORY_COLORS[ev.category]}60`,
+                              }}
+                            />
+                          ))}
+                          {dayEvents.length > 3 && (
+                            <span className={`text-[7px] font-bold ${selectedClass ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                              +{dayEvents.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Category Legend */}
+            <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t border-glass-border/20">
+              {Object.entries(CATEGORY_COLORS).slice(0, 6).map(([cat, color]) => (
+                <div key={cat} className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full" style={{ background: color, boxShadow: `0 0 6px ${color}60` }} />
+                  <span className="text-[10px] text-muted-foreground">{cat}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Upcoming Events Sidebar */}
+          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-6"
+            style={{ background: 'hsl(var(--glass) / 0.5)' }}
+          >
+            <div className="flex items-center gap-2 mb-6">
+              <CalendarDays className="w-4 h-4 text-primary" />
+              <h4 className="font-display text-sm font-bold text-foreground tracking-wide uppercase">
+                {selectedDate
+                  ? selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+                  : 'Upcoming Events'
+                }
+              </h4>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedDate?.toISOString() ?? 'default'}
+                className="space-y-3"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+              >
+                {upcomingEvents.length === 0 ? (
+                  <div className="text-center py-10">
+                    <CalendarDays className="w-8 h-8 text-muted-foreground/40 mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">No events on this day</p>
+                  </div>
+                ) : (
+                  upcomingEvents.map((ev, idx) => {
+                    const color = CATEGORY_COLORS[ev.category];
+                    return (
+                      <motion.button
+                        key={ev.id}
+                        className="w-full text-left rounded-xl p-3 border border-glass-border/30 backdrop-blur-md transition-all duration-200 hover:border-primary/30 group"
+                        style={{ background: 'hsl(var(--glass) / 0.4)' }}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                        onClick={() => onEventClick?.(ev)}
+                      >
+                        <div className="flex items-start gap-3">
+                          {/* Color accent bar */}
+                          <div className="w-1 h-12 rounded-full mt-0.5 flex-shrink-0" style={{ background: `linear-gradient(180deg, ${color}, ${color}40)` }} />
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span
+                                className="text-[8px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded-full"
+                                style={{ background: `${color}20`, color }}
+                              >
+                                {ev.category}
+                              </span>
+                            </div>
+                            <h5 className="font-display text-xs font-bold text-foreground leading-tight line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+                              {ev.title}
+                            </h5>
+                            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                              <MapPin className="w-3 h-3 flex-shrink-0" style={{ color }} />
+                              <span className="truncate">{ev.city}, {ev.country}</span>
+                              <span className="text-muted-foreground/40 mx-1">•</span>
+                              <span>{new Date(ev.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                            </div>
+                          </div>
+
+                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors mt-3 flex-shrink-0" />
+                        </div>
+                      </motion.button>
+                    );
+                  })
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}

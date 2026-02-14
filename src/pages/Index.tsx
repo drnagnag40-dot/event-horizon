@@ -15,6 +15,7 @@ import adDentalImaging from '@/assets/ads/ad-dental-imaging.jpg';
 const HeroSection = lazy(() => import('@/components/HeroSection'));
 const TagBubbles = lazy(() => import('@/components/TagBubbles'));
 const EventCards = lazy(() => import('@/components/EventCards'));
+const CalendarView = lazy(() => import('@/components/CalendarView'));
 const TimelineCalendar = lazy(() => import('@/components/TimelineCalendar'));
 const SearchFilter = lazy(() => import('@/components/SearchFilter'));
 const MapView = lazy(() => import('@/components/MapView'));
@@ -132,6 +133,10 @@ const Index = () => {
             {(() => { const slotAds = getAdsForSlot('pre-timeline'); return slotAds.length > 0 ? (
               <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['pre-timeline']} />
             ) : null; })()}
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <CalendarView onEventClick={setDetailEvent} />
+            </motion.div>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <TimelineCalendar onEventClick={setDetailEvent} />
