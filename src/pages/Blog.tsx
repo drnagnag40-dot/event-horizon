@@ -9,6 +9,7 @@ import BlogArticleView from '@/components/BlogArticleView';
 import Navbar from '@/components/Navbar';
 import AdBanner from '@/components/AdBanner';
 import RotatingAdSlot from '@/components/RotatingAdSlot';
+import SEO from '@/components/SEO';
 
 const categoryColors: Record<string, string> = {
   'Event Coverage': 'hsl(245, 80%, 67%)',
@@ -73,16 +74,34 @@ const Blog = () => {
 
   if (selectedArticle) {
     return (
-      <BlogArticleView
-        article={selectedArticle}
-        onBack={() => setSearchParams({})}
-        onEventClick={(eventId) => navigate(`/?event=${eventId}`)}
-      />
+      <>
+        <SEO
+          title={selectedArticle.title}
+          description={selectedArticle.excerpt}
+          jsonLd={{
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: selectedArticle.title,
+            description: selectedArticle.excerpt,
+            author: { '@type': 'Person', name: selectedArticle.author },
+            datePublished: selectedArticle.publishedAt,
+          }}
+        />
+        <BlogArticleView
+          article={selectedArticle}
+          onBack={() => setSearchParams({})}
+          onEventClick={(eventId) => navigate(`/?event=${eventId}`)}
+        />
+      </>
     );
   }
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Blog — Event News & Insights"
+        description="In-depth coverage, recommendations, and guides for the dental conference world. Stay informed about the latest dental events."
+      />
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
       {/* Hero */}
