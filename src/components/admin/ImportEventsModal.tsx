@@ -74,6 +74,7 @@ function parseCSV(text: string): DentalEvent[] {
       price: get('Price') || 'Free',
       isFeatured: get('Featured')?.toLowerCase() === 'yes',
       registrationDeadline: get('Registration Deadline') || '',
+      registrationUrl: get('Registration URL') || undefined,
       cardType: CARD_TYPES[Math.floor(Math.random() * CARD_TYPES.length)],
     };
   });
@@ -110,6 +111,7 @@ function parseJSON(text: string): DentalEvent[] {
     price: item.price || 'Free',
     isFeatured: !!item.isFeatured,
     registrationDeadline: item.registrationDeadline || '',
+    registrationUrl: item.registrationUrl || undefined,
     cardType: CARD_TYPES[Math.floor(Math.random() * CARD_TYPES.length)],
   }));
 }

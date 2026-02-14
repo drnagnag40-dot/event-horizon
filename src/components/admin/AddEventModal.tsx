@@ -46,6 +46,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
   const [attendees, setAttendees] = useState(editEvent ? String(editEvent.attendees) : '');
   const [maxAttendees, setMaxAttendees] = useState(editEvent ? String(editEvent.maxAttendees) : '');
   const [registrationDeadline, setRegistrationDeadline] = useState(editEvent?.registrationDeadline ?? '');
+  const [registrationUrl, setRegistrationUrl] = useState(editEvent?.registrationUrl ?? '');
   const [isFeatured, setIsFeatured] = useState(editEvent?.isFeatured ?? false);
   const [cardType, setCardType] = useState<'holographic' | 'liquid' | 'portal'>(editEvent?.cardType ?? 'holographic');
   const [thumbnail, setThumbnail] = useState<string | undefined>(editEvent?.thumbnail);
@@ -111,6 +112,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
       price: price.trim(),
       isFeatured,
       registrationDeadline,
+      registrationUrl: registrationUrl.trim() || undefined,
       cardType,
     };
 
@@ -123,7 +125,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
     setLocation(''); setCountry(''); setCity(''); setLat(''); setLng('');
     setCategory('General'); setTagsInput(''); setPrice('');
     setAttendees(''); setMaxAttendees(''); setRegistrationDeadline('');
-    setIsFeatured(false); setCardType('holographic');
+    setRegistrationUrl(''); setIsFeatured(false); setCardType('holographic');
     setThumbnail(undefined); setGallery([]);
     setSpeakers([]); setSpeakerName(''); setSpeakerTitle('');
     setErrors({});
@@ -413,6 +415,18 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
                     className="mt-1 bg-muted/30 border-border/50"
                   />
                   {errors.registrationDeadline && <p className="text-[11px] text-destructive mt-1">{errors.registrationDeadline}</p>}
+                </div>
+                <div>
+                  <Label htmlFor="registrationUrl" className="text-xs text-muted-foreground">Registration URL</Label>
+                  <Input
+                    id="registrationUrl"
+                    type="url"
+                    value={registrationUrl}
+                    onChange={(e) => setRegistrationUrl(e.target.value)}
+                    placeholder="https://example.com/register"
+                    className="mt-1 bg-muted/30 border-border/50"
+                    maxLength={500}
+                  />
                 </div>
               </div>
 

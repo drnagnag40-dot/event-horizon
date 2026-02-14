@@ -20,6 +20,7 @@ export interface DentalEvent {
   price: string;
   isFeatured: boolean;
   registrationDeadline: string;
+  registrationUrl?: string;
   cardType: 'holographic' | 'liquid' | 'portal';
 }
 
