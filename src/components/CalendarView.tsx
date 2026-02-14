@@ -188,65 +188,106 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
                   const selectedClass = isSelected(day);
 
                   return (
-                    <button
-                      key={day}
-                      onClick={() => setSelectedDate(new Date(currentYear, currentMonth, day))}
-                      className={`
-                        aspect-square rounded-lg md:rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group overflow-hidden
-                        ${selectedClass
-                          ? 'shadow-lg shadow-primary/30 ring-2 ring-primary'
-                          : todayClass
-                            ? 'ring-2 ring-primary/40'
-                            : 'hover:bg-muted/40'
-                        }
-                      `}
-                    >
-                      {/* Thumbnail background for event days */}
-                      {hasEvents && (
-                        <>
-                          <img
-                            src={getEventThumbnail(dayEvents[0].id)}
-                            alt=""
-                            className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-300"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/50 to-background/30" />
-                          {/* Category color accent line at bottom */}
-                          <div
-                            className="absolute bottom-0 left-0 right-0 h-0.5"
-                            style={{ background: CATEGORY_COLORS[dayEvents[0].category] }}
-                          />
-                        </>
-                      )}
-
-                      <span className={`relative z-10 text-xs md:text-sm font-body font-semibold ${
-                        selectedClass ? 'text-primary-foreground' : 
-                        hasEvents ? 'text-foreground' :
-                        todayClass ? 'text-accent-foreground' : 'text-muted-foreground'
-                      }`}>
-                        {day}
-                      </span>
-
-                      {/* Event dots */}
-                      {hasEvents && (
-                        <div className="relative z-10 flex gap-0.5 mt-0.5">
-                          {dayEvents.slice(0, 2).map((ev, idx) => (
-                            <div
-                              key={idx}
-                              className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full"
-                              style={{
-                                background: selectedClass ? 'hsl(var(--primary-foreground))' : CATEGORY_COLORS[ev.category],
-                                boxShadow: selectedClass ? 'none' : `0 0 4px ${CATEGORY_COLORS[ev.category]}60`,
-                              }}
+                    <div key={day} className="relative group/tip">
+                      <button
+                        onClick={() => setSelectedDate(new Date(currentYear, currentMonth, day))}
+                        className={`
+                          w-full aspect-square rounded-lg md:rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group overflow-hidden
+                          ${selectedClass
+                            ? 'shadow-lg shadow-primary/30 ring-2 ring-primary'
+                            : todayClass
+                              ? 'ring-2 ring-primary/40'
+                              : 'hover:bg-muted/40'
+                          }
+                        `}
+                      >
+                        {/* Thumbnail background for event days */}
+                        {hasEvents && (
+                          <>
+                            <img
+                              src={getEventThumbnail(dayEvents[0].id)}
+                              alt=""
+                              className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-300"
                             />
-                          ))}
-                          {dayEvents.length > 2 && (
-                            <span className={`text-[6px] md:text-[7px] font-bold ${selectedClass ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
-                              +{dayEvents.length - 2}
-                            </span>
-                          )}
+                            <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/50 to-background/30" />
+                            <div
+                              className="absolute bottom-0 left-0 right-0 h-0.5"
+                              style={{ background: CATEGORY_COLORS[dayEvents[0].category] }}
+                            />
+                          </>
+                        )}
+
+                        <span className={`relative z-10 text-xs md:text-sm font-body font-semibold ${
+                          selectedClass ? 'text-primary-foreground' : 
+                          hasEvents ? 'text-foreground' :
+                          todayClass ? 'text-accent-foreground' : 'text-muted-foreground'
+                        }`}>
+                          {day}
+                        </span>
+
+                        {hasEvents && (
+                          <div className="relative z-10 flex gap-0.5 mt-0.5">
+                            {dayEvents.slice(0, 2).map((ev, idx) => (
+                              <div
+                                key={idx}
+                                className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full"
+                                style={{
+                                  background: selectedClass ? 'hsl(var(--primary-foreground))' : CATEGORY_COLORS[ev.category],
+                                  boxShadow: selectedClass ? 'none' : `0 0 4px ${CATEGORY_COLORS[ev.category]}60`,
+                                }}
+                              />
+                            ))}
+                            {dayEvents.length > 2 && (
+                              <span className={`text-[6px] md:text-[7px] font-bold ${selectedClass ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                                +{dayEvents.length - 2}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </button>
+
+                      {/* Hover tooltip */}
+                      {hasEvents && (
+                        <div className="hidden md:block pointer-events-none absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 opacity-0 scale-95 group-hover/tip:opacity-100 group-hover/tip:scale-100 transition-all duration-200 origin-bottom">
+                          <div className="rounded-xl overflow-hidden border border-glass-border/40 backdrop-blur-xl shadow-2xl"
+                            style={{ background: 'hsl(var(--glass) / 0.85)' }}
+                          >
+                            <div className="relative h-24 overflow-hidden">
+                              <img
+                                src={getEventThumbnail(dayEvents[0].id)}
+                                alt={dayEvents[0].title}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+                              <span
+                                className="absolute top-2 left-2 text-[7px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded-full backdrop-blur-sm"
+                                style={{ background: `${CATEGORY_COLORS[dayEvents[0].category]}30`, color: CATEGORY_COLORS[dayEvents[0].category], border: `1px solid ${CATEGORY_COLORS[dayEvents[0].category]}30` }}
+                              >
+                                {dayEvents[0].category}
+                              </span>
+                            </div>
+                            <div className="p-3">
+                              <h6 className="font-display text-xs font-bold text-foreground leading-tight line-clamp-2 mb-1">
+                                {dayEvents[0].title}
+                              </h6>
+                              <div className="flex items-center gap-1 text-[9px] text-muted-foreground">
+                                <MapPin className="w-2.5 h-2.5 flex-shrink-0" style={{ color: CATEGORY_COLORS[dayEvents[0].category] }} />
+                                <span className="truncate">{dayEvents[0].city}, {dayEvents[0].country}</span>
+                              </div>
+                              {dayEvents.length > 1 && (
+                                <p className="text-[8px] text-primary mt-1.5 font-bold tracking-wide">
+                                  +{dayEvents.length - 1} more event{dayEvents.length > 2 ? 's' : ''}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          {/* Tooltip arrow */}
+                          <div className="w-3 h-3 rotate-45 mx-auto -mt-1.5 border-r border-b border-glass-border/40"
+                            style={{ background: 'hsl(var(--glass) / 0.85)' }}
+                          />
                         </div>
                       )}
-                    </button>
+                    </div>
                   );
                 })}
               </motion.div>
