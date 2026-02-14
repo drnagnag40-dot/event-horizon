@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Megaphone } from 'lucide-react';
 import GoogleAdSense from './GoogleAdSense';
@@ -65,10 +66,33 @@ export default function AdBanner({
   adsenseSlot,
   adsenseFormat,
 }: AdSlotProps) {
+  // Impression tracking via IntersectionObserver
+  const impressionRef = useRef<HTMLElement>(null);
+  const impressionTracked = useRef(false);
+
+  useEffect(() => {
+    const el = impressionRef.current;
+    if (!el || impressionTracked.current) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !impressionTracked.current) {
+          impressionTracked.current = true;
+          trackAdEvent('impression', slotId, layout);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [slotId, layout]);
+
   // Render Google AdSense unit
   if (adType === 'adsense' && adsenseClient && adsenseSlot) {
     return (
-      <section className="py-6 px-4 sm:px-6">
+      <section ref={impressionRef as any} className="py-6 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
           <div className="rounded-xl border border-border/30 overflow-hidden p-1">
             <span className="block text-[8px] tracking-[0.3em] uppercase text-primary/40 font-bold px-4 pt-2">
@@ -98,7 +122,7 @@ export default function AdBanner({
 
   if (layout === 'split') {
     return (
-      <section className="py-8 px-4 sm:px-6">
+      <section ref={impressionRef as any} className="py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -168,7 +192,7 @@ export default function AdBanner({
 
   if (layout === 'showcase') {
     return (
-      <section className="py-8 px-4 sm:px-6">
+      <section ref={impressionRef as any} className="py-8 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -227,7 +251,7 @@ export default function AdBanner({
 
   // Default: banner layout — slim horizontal strip
   return (
-    <section className="py-6 px-4 sm:px-6">
+    <section ref={impressionRef as any} className="py-6 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
