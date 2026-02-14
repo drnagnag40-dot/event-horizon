@@ -523,18 +523,21 @@ export default function EventDetailModal({
               <button className="hidden sm:flex p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
                 <Share2 className="w-4 h-4 text-muted-foreground" />
               </button>
-              <motion.button
-                className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold text-primary-foreground"
+              <motion.a
+                href={`https://eventadent.com/register/${event.id}/${event.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold text-primary-foreground no-underline transition-shadow"
                 style={{
                   background: `linear-gradient(135deg, ${color}, ${color}cc)`,
                   boxShadow: `0 8px 30px ${color}40`,
                 }}
-                whileHover={{ scale: 1.03, boxShadow: `0 12px 40px ${color}60` }}
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
               >
                 <Ticket className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
                 Register
-              </motion.button>
+              </motion.a>
             </div>
           </div>
         </motion.div>
