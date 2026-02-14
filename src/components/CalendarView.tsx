@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MapPin, ArrowRight, CalendarDays } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
@@ -72,7 +72,7 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
     }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(0, 4);
   }, [selectedDate, currentMonth, currentYear]);
 
-  const navigate = (dir: number) => {
+  const navigate = useCallback((dir: number) => {
     setDirection(dir);
     setSelectedDate(null);
     if (dir === 1) {
@@ -82,7 +82,26 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
       if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear((y) => y - 1); }
       else setCurrentMonth((m) => m - 1);
     }
-  };
+  }, [currentMonth]);
+
+  // Swipe gesture support
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const SWIPE_THRESHOLD = 50;
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (!touchStart.current) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
+    // Only swipe if horizontal movement is dominant
+    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      navigate(dx < 0 ? 1 : -1);
+    }
+    touchStart.current = null;
+  }, [navigate]);
 
   const isToday = (day: number) => isSameDay(new Date(currentYear, currentMonth, day), today);
   const isSelected = (day: number) => selectedDate && isSameDay(new Date(currentYear, currentMonth, day), selectedDate);
@@ -173,7 +192,9 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${currentMonth}-${currentYear}`}
-                className="grid grid-cols-7 gap-1"
+                className="grid grid-cols-7 gap-1 touch-pan-y"
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
                 initial={{ opacity: 0, x: direction * 40 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: direction * -40 }}
