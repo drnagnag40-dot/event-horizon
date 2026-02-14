@@ -17,6 +17,8 @@ interface AdEvent {
   slotId: string;
   layout: string;
   timestamp: string;
+  viewTimeSeconds?: number;
+  viewable?: boolean;
 }
 
 type RangePreset = '7d' | '14d' | '30d' | '90d' | 'custom';
@@ -97,10 +99,15 @@ function generateTimelineData(clicks: AdEvent[], impressions: AdEvent[], from: D
   }));
 }
 
-function generateSlotData(clicks: AdEvent[], impressions: AdEvent[]) {
+function generateSlotData(clicks: AdEvent[], impressions: AdEvent[], viewability: AdEvent[]) {
   return AD_SLOT_OPTIONS.map((slot) => {
     const slotClicks = clicks.filter((c) => c.slotId === slot.value).length;
     const slotImpressions = impressions.filter((i) => i.slotId === slot.value).length;
+    const slotViews = viewability.filter((v) => v.slotId === slot.value);
+    const viewableCount = slotViews.filter((v) => v.viewable).length;
+    const avgViewTime = slotViews.length > 0
+      ? slotViews.reduce((sum, v) => sum + (v.viewTimeSeconds ?? 0), 0) / slotViews.length
+      : 0;
     return {
       slot: slot.label.split('(')[0].trim(),
       slotId: slot.value,
@@ -109,6 +116,10 @@ function generateSlotData(clicks: AdEvent[], impressions: AdEvent[]) {
       ctr: slotImpressions > 0
         ? ((slotClicks / slotImpressions) * 100).toFixed(1)
         : (Math.random() * 8 + 3).toFixed(1),
+      avgViewTime: Math.round(avgViewTime * 10) / 10,
+      viewabilityRate: slotViews.length > 0
+        ? Math.round((viewableCount / slotViews.length) * 100)
+        : 0,
     };
   });
 }
@@ -130,6 +141,7 @@ export default function AdAnalyticsCharts() {
 
   const filteredClicks = useMemo(() => filterByRange(analytics.clicks, from, to), [analytics.clicks, from, to]);
   const filteredImpressions = useMemo(() => filterByRange(analytics.impressions, from, to), [analytics.impressions, from, to]);
+  const filteredViewability = useMemo(() => filterByRange(analytics.viewability, from, to), [analytics.viewability, from, to]);
 
   const timelineData = useMemo(
     () => generateTimelineData(filteredClicks, filteredImpressions, from, to),
@@ -137,13 +149,20 @@ export default function AdAnalyticsCharts() {
   );
 
   const slotData = useMemo(
-    () => generateSlotData(filteredClicks, filteredImpressions),
-    [filteredClicks, filteredImpressions]
+    () => generateSlotData(filteredClicks, filteredImpressions, filteredViewability),
+    [filteredClicks, filteredImpressions, filteredViewability]
   );
 
   const totalClicks = filteredClicks.length || slotData.reduce((s, d) => s + d.clicks, 0);
   const totalImpressions = filteredImpressions.length || slotData.reduce((s, d) => s + d.impressions, 0);
   const avgCtr = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(1) : '5.2';
+
+  const totalViewability = filteredViewability.length > 0
+    ? Math.round((filteredViewability.filter((v: AdEvent) => v.viewable).length / filteredViewability.length) * 100)
+    : 0;
+  const avgViewTime = filteredViewability.length > 0
+    ? (filteredViewability.reduce((s: number, v: AdEvent) => s + (v.viewTimeSeconds ?? 0), 0) / filteredViewability.length).toFixed(1)
+    : '0.0';
 
   return (
     <div className="space-y-4">
@@ -228,11 +247,13 @@ export default function AdAnalyticsCharts() {
       </div>
 
       {/* Summary stats */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
         {[
           { label: 'Impressions', value: totalImpressions.toLocaleString() },
           { label: 'Clicks', value: totalClicks.toLocaleString() },
           { label: 'Avg CTR', value: `${avgCtr}%` },
+          { label: 'Viewability', value: `${totalViewability}%` },
+          { label: 'Avg View Time', value: `${avgViewTime}s` },
           { label: 'Active Slots', value: AD_SLOT_OPTIONS.length },
         ].map((s, i) => (
           <div key={i} className="glass rounded-xl p-3 text-center">
@@ -285,7 +306,7 @@ export default function AdAnalyticsCharts() {
             </BarChart>
           </ResponsiveContainer>
 
-          {/* CTR list */}
+          {/* CTR & Viewability list */}
           <div className="mt-3 space-y-2">
             {slotData.map((s) => (
               <div key={s.slotId} className="flex items-center justify-between text-xs">
@@ -293,7 +314,15 @@ export default function AdAnalyticsCharts() {
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: SLOT_COLORS[s.slotId] || 'hsl(220, 50%, 60%)' }} />
                   <span className="text-muted-foreground">{s.slot}</span>
                 </div>
-                <span className="font-mono text-foreground">{s.ctr}% CTR</span>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-foreground">{s.ctr}% CTR</span>
+                  <span className="font-mono text-muted-foreground" title="Avg time in view">
+                    {s.avgViewTime > 0 ? `${s.avgViewTime}s` : '—'}
+                  </span>
+                  <span className={`font-mono ${s.viewabilityRate >= 70 ? 'text-emerald-400' : s.viewabilityRate > 0 ? 'text-amber-400' : 'text-muted-foreground'}`} title="Viewability rate">
+                    {s.viewabilityRate > 0 ? `${s.viewabilityRate}%` : '—'}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
