@@ -229,7 +229,7 @@ export default function EventDetailModal({
 
       {/* Modal panel — full width on mobile, side panel on desktop */}
       <motion.div
-        className="relative w-full sm:max-w-2xl h-full bg-card/95 backdrop-blur-xl sm:border-l border-border overflow-hidden flex flex-col"
+        className="relative w-full sm:max-w-2xl h-full bg-card/90 backdrop-blur-2xl sm:border-l border-glass-border/40 overflow-hidden flex flex-col"
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}

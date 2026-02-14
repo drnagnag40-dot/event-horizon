@@ -156,14 +156,16 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { eve
       <NetflixHoverWrapper>
         <div className="holo-border rounded-2xl overflow-hidden h-full">
           <div className="relative bg-card p-6 rounded-2xl h-full flex flex-col">
-            <div className="flex items-center justify-between mb-4">
+            {/* Frosted glass header strip */}
+            <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-glass/80 to-transparent backdrop-blur-sm rounded-t-2xl pointer-events-none z-[1]" />
+            <div className="flex items-center justify-between mb-4 relative z-[2]">
               <span
-                className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full"
+                className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full backdrop-blur-md"
                 style={{ background: `${categoryColor}20`, color: categoryColor, border: `1px solid ${categoryColor}40` }}
               >
                 {event.category}
               </span>
-              <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-2 rounded-full glass hover:bg-muted/50 transition-colors">
                 <Heart className={`w-4 h-4 transition-all ${isSaved ? 'fill-glow-accent text-glow-accent scale-110' : 'text-muted-foreground'}`} />
               </button>
             </div>
@@ -228,7 +230,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
+        <div className="relative rounded-2xl overflow-hidden bg-card/80 backdrop-blur-lg border border-glass-border/40 hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
           <div className="absolute inset-0 overflow-hidden">
             <div
               className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full animate-morph opacity-20 blur-3xl"
@@ -239,11 +241,11 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
           <div className="relative p-6 flex flex-col flex-1">
             <AnimatedThumbnail eventId={event.id} title={event.title} categoryColor={categoryColor} height="h-36" roundedTop />
 
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full" style={{ background: `${categoryColor}20`, color: categoryColor }}>
+            <div className="flex items-center justify-between mb-4 relative">
+              <span className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full backdrop-blur-md" style={{ background: `${categoryColor}20`, color: categoryColor }}>
                 {event.category}
               </span>
-              <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); onToggleSave(); }} className="p-2 rounded-full glass hover:bg-muted/50 transition-colors">
                 <Heart className={`w-4 h-4 transition-all ${isSaved ? 'fill-glow-accent text-glow-accent' : 'text-muted-foreground'}`} />
               </button>
             </div>
@@ -312,7 +314,7 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden glass transition-all duration-500 h-full flex flex-col">
+        <div className="relative rounded-2xl overflow-hidden glass transition-all duration-500 h-full flex flex-col border border-glass-border/30">
           <div className="absolute top-4 right-4 w-24 h-24 rounded-full overflow-hidden opacity-60 group-hover/netflix:opacity-100 group-hover/netflix:scale-110 transition-all duration-500 z-20">
             <div className="w-full h-full animate-spin-slow" style={{ background: `conic-gradient(from 0deg, ${categoryColor}, transparent, ${categoryColor})` }} />
           </div>
@@ -447,7 +449,7 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
 
         {/* Sort controls */}
         <motion.div
-          className="flex items-center justify-center gap-2 mb-8 sm:mb-12"
+          className="flex items-center justify-center gap-2 mb-8 sm:mb-12 glass rounded-full px-4 py-2 mx-auto w-fit"
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}

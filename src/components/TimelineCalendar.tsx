@@ -62,13 +62,13 @@ function TimelineCard({
 
       {/* Card */}
       <div
-        className="w-[220px] rounded-xl overflow-hidden transition-all duration-300 border"
+        className="w-[220px] rounded-xl overflow-hidden transition-all duration-300 border backdrop-blur-lg"
         style={{
-          background: 'hsl(var(--card))',
-          borderColor: hovered ? `${color}50` : 'hsl(var(--border))',
+          background: hovered ? 'hsl(var(--glass) / 0.85)' : 'hsl(var(--card) / 0.9)',
+          borderColor: hovered ? `${color}50` : 'hsl(var(--glass-border) / 0.5)',
           boxShadow: hovered
             ? `0 12px 40px -8px ${color}30, 0 0 0 1px ${color}20`
-            : '0 4px 20px -4px rgba(0,0,0,0.3)',
+            : '0 4px 20px -4px rgba(0,0,0,0.2)',
           transform: hovered ? 'translateY(-4px)' : 'translateY(0)',
         }}
       >
@@ -86,7 +86,7 @@ function TimelineCard({
           {/* Category badge */}
           <div className="absolute top-2 left-2">
             <span
-              className="text-[9px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full backdrop-blur-sm"
+              className="text-[9px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full glass"
               style={{ background: `${color}30`, color, border: `1px solid ${color}30` }}
             >
               {event.category}

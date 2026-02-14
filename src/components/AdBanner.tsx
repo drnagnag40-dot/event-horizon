@@ -303,9 +303,9 @@ export default function AdBanner({
           <Wrapper
             {...wrapperProps}
             data-ad-slot={slotId}
-            className="block relative rounded-xl border border-border/30 overflow-hidden group cursor-pointer transition-all duration-500 hover:border-primary/20 hover:shadow-[0_4px_30px_-8px_hsl(var(--primary)/0.15)]"
+            className="block relative rounded-xl border border-glass-border/40 overflow-hidden group cursor-pointer transition-all duration-500 hover:border-primary/20 hover:shadow-[0_4px_30px_-8px_hsl(var(--primary)/0.15)] backdrop-blur-lg"
             style={{
-              background: 'linear-gradient(90deg, hsl(var(--card)) 0%, hsl(var(--muted)/0.2) 50%, hsl(var(--card)) 100%)',
+              background: 'hsl(var(--glass) / 0.6)',
             }}
           >
             {/* Animated shimmer */}
