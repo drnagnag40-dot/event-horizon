@@ -1,11 +1,14 @@
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { BlogArticle, MOCK_ARTICLES, ARTICLE_CATEGORIES } from '@/data/blogArticles';
+import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 import BlogArticleView from '@/components/BlogArticleView';
 import Navbar from '@/components/Navbar';
+import AdBanner from '@/components/AdBanner';
+import RotatingAdSlot from '@/components/RotatingAdSlot';
 
 const categoryColors: Record<string, string> = {
   'Event Coverage': 'hsl(245, 80%, 67%)',
@@ -31,6 +34,25 @@ const Blog = () => {
     } catch {}
     return MOCK_ARTICLES.filter((a) => a.isPublished);
   }, []);
+
+  // Load sponsored ads for blog slots
+  const blogAds = useMemo(() => {
+    let ads: SponsoredAd[] = DEFAULT_ADS;
+    try {
+      const stored = localStorage.getItem('admin-sponsored-ads');
+      if (stored) ads = JSON.parse(stored);
+    } catch {}
+    const now = new Date().toISOString().split('T')[0];
+    return ads.filter((ad) => {
+      if (!ad.isActive) return false;
+      if (ad.startDate && ad.startDate > now) return false;
+      if (ad.endDate && ad.endDate < now) return false;
+      return ad.slotId === 'blog-top' || ad.slotId === 'blog-inline';
+    });
+  }, []);
+
+  const topAds = blogAds.filter((a) => a.slotId === 'blog-top');
+  const inlineAds = blogAds.filter((a) => a.slotId === 'blog-inline');
 
   const filteredArticles = useMemo(() => {
     let result = articles;
@@ -91,6 +113,13 @@ const Blog = () => {
         </div>
       </header>
 
+      {/* Top Ad Banner */}
+      {topAds.length > 0 && (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-6">
+          <RotatingAdSlot ads={topAds} />
+        </div>
+      )}
+
       {/* Filters */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-8">
         <div className="flex flex-col sm:flex-row gap-4">
@@ -142,71 +171,91 @@ const Blog = () => {
           ) : (
             <div className="space-y-6">
               {filteredArticles.map((article, i) => (
-                <motion.article
-                  key={article.id}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ delay: i * 0.05 }}
-                  className="group"
-                >
-                  <button
-                    onClick={() => setSearchParams({ article: article.slug })}
-                    className="w-full text-left rounded-2xl bg-card border border-border/50 overflow-hidden hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
+                <React.Fragment key={article.id}>
+                  <motion.article
+                    layout
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="group"
                   >
-                    {article.coverImage && (
-                      <div className="w-full h-48 sm:h-56 overflow-hidden">
-                        <img
-                          src={article.coverImage}
-                          alt={article.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      </div>
-                    )}
-                    <div className="flex items-start gap-4 p-5 sm:p-6">
-                      <div className="flex-1 min-w-0">
-                        {/* Category badge */}
-                        <span
-                          className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-3"
-                          style={{
-                            backgroundColor: `${categoryColors[article.category]}20`,
-                            color: categoryColors[article.category],
-                          }}
-                        >
-                          {article.category}
-                        </span>
-
-                        <h2 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
-                          {article.title}
-                        </h2>
-
-                        <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{article.excerpt}</p>
-
-                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1.5">
-                            {article.authorAvatar ? (
-                              <img src={article.authorAvatar} alt={article.author} className="w-4 h-4 rounded-full object-cover" />
-                            ) : (
-                              <User className="w-3 h-3" />
-                            )}
-                            {article.author}
+                    <button
+                      onClick={() => setSearchParams({ article: article.slug })}
+                      className="w-full text-left rounded-2xl bg-card border border-border/50 overflow-hidden hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
+                    >
+                      {article.coverImage && (
+                        <div className="w-full h-48 sm:h-56 overflow-hidden">
+                          <img
+                            src={article.coverImage}
+                            alt={article.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+                      )}
+                      <div className="flex items-start gap-4 p-5 sm:p-6">
+                        <div className="flex-1 min-w-0">
+                          {/* Category badge */}
+                          <span
+                            className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-3"
+                            style={{
+                              backgroundColor: `${categoryColors[article.category]}20`,
+                              color: categoryColors[article.category],
+                            }}
+                          >
+                            {article.category}
                           </span>
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" /> {format(new Date(article.publishedAt), 'MMM d, yyyy')}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {article.readTimeMinutes} min read
-                          </span>
+
+                          <h2 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
+                            {article.title}
+                          </h2>
+
+                          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{article.excerpt}</p>
+
+                          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1.5">
+                              {article.authorAvatar ? (
+                                <img src={article.authorAvatar} alt={article.author} className="w-4 h-4 rounded-full object-cover" />
+                              ) : (
+                                <User className="w-3 h-3" />
+                              )}
+                              {article.author}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" /> {format(new Date(article.publishedAt), 'MMM d, yyyy')}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" /> {article.readTimeMinutes} min read
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="hidden sm:flex items-center self-center text-muted-foreground group-hover:text-primary transition-colors">
+                          <ArrowRight className="w-5 h-5" />
                         </div>
                       </div>
+                    </button>
+                  </motion.article>
 
-                      <div className="hidden sm:flex items-center self-center text-muted-foreground group-hover:text-primary transition-colors">
-                        <ArrowRight className="w-5 h-5" />
-                      </div>
+                  {/* Inline ad after every 2nd article */}
+                  {inlineAds.length > 0 && (i + 1) % 2 === 0 && i < filteredArticles.length - 1 && (
+                    <div className="py-2">
+                      <AdBanner
+                        slotId={inlineAds[(Math.floor(i / 2)) % inlineAds.length].slotId}
+                        layout={inlineAds[(Math.floor(i / 2)) % inlineAds.length].layout}
+                        headline={inlineAds[(Math.floor(i / 2)) % inlineAds.length].headline}
+                        subtitle={inlineAds[(Math.floor(i / 2)) % inlineAds.length].subtitle}
+                        cta={inlineAds[(Math.floor(i / 2)) % inlineAds.length].cta}
+                        href={inlineAds[(Math.floor(i / 2)) % inlineAds.length].href}
+                        imageUrl={inlineAds[(Math.floor(i / 2)) % inlineAds.length].imageUrl}
+                        adType={inlineAds[(Math.floor(i / 2)) % inlineAds.length].adType}
+                        adsenseClient={inlineAds[(Math.floor(i / 2)) % inlineAds.length].adsenseClient}
+                        adsenseSlot={inlineAds[(Math.floor(i / 2)) % inlineAds.length].adsenseSlot}
+                        adsenseFormat={inlineAds[(Math.floor(i / 2)) % inlineAds.length].adsenseFormat}
+                      />
                     </div>
-                  </button>
-                </motion.article>
+                  )}
+                </React.Fragment>
               ))}
             </div>
           )}

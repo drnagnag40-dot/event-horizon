@@ -66,6 +66,10 @@ export default function RotatingAdSlot({ ads, fallbackImage }: Props) {
             subtitle={currentAd.subtitle}
             cta={currentAd.cta}
             href={currentAd.href}
+            adType={currentAd.adType}
+            adsenseClient={currentAd.adsenseClient}
+            adsenseSlot={currentAd.adsenseSlot}
+            adsenseFormat={currentAd.adsenseFormat}
           />
         </motion.div>
       </AnimatePresence>

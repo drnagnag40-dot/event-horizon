@@ -27,6 +27,11 @@ const LAYOUT_BADGES: Record<string, { label: string; className: string }> = {
   showcase: { label: 'Showcase', className: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
 };
 
+const TYPE_BADGES: Record<string, { label: string; className: string }> = {
+  custom: { label: 'Custom', className: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' },
+  adsense: { label: 'AdSense', className: 'bg-red-500/15 text-red-400 border-red-500/20' },
+};
+
 export default function SponsoredContentManager({ ads, onUpdate }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [editingAd, setEditingAd] = useState<SponsoredAd | null>(null);
@@ -160,9 +165,12 @@ export default function SponsoredContentManager({ ads, onUpdate }: Props) {
                     <span className="text-xs text-muted-foreground">{slotLabel(ad.slotId)}</span>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badge.className}`}>
-                      {badge.label}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badge.className}`}>
+                        {badge.label}
+                      </span>
+                      {(() => { const tb = TYPE_BADGES[ad.adType ?? 'custom']; return tb ? <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${tb.className}`}>{tb.label}</span> : null; })()}
+                    </div>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell text-center">
                     <span className="text-xs font-mono text-muted-foreground">{getClickCount(ad.slotId)}</span>

@@ -1,4 +1,5 @@
 export type AdLayout = 'banner' | 'split' | 'showcase';
+export type AdType = 'custom' | 'adsense';
 export type AdTransition = 'fade' | 'slide' | 'flip';
 export type AdTransitionSpeed = 'slow' | 'normal' | 'fast';
 
@@ -18,6 +19,14 @@ export interface SponsoredAd {
   id: string;
   slotId: string;
   layout: AdLayout;
+  /** 'custom' for self-managed ads, 'adsense' for Google AdSense units. Default 'custom'. */
+  adType?: AdType;
+  /** Google AdSense publisher ID (e.g. ca-pub-XXXXXXX). Required when adType='adsense'. */
+  adsenseClient?: string;
+  /** Google AdSense ad unit slot ID. Required when adType='adsense'. */
+  adsenseSlot?: string;
+  /** AdSense ad format (e.g. 'auto', 'rectangle', 'horizontal'). Default 'auto'. */
+  adsenseFormat?: string;
   headline: string;
   subtitle: string;
   cta: string;
@@ -39,6 +48,8 @@ export const AD_SLOT_OPTIONS: { value: string; label: string }[] = [
   { value: 'mid-feed-1', label: 'Mid Feed (between cards & marquee)' },
   { value: 'pre-timeline', label: 'Pre Timeline (between marquee & timeline)' },
   { value: 'post-timeline', label: 'Post Timeline (after timeline)' },
+  { value: 'blog-top', label: 'Blog Page (top banner)' },
+  { value: 'blog-inline', label: 'Blog Page (between articles)' },
 ];
 
 export const DEFAULT_ADS: SponsoredAd[] = [
