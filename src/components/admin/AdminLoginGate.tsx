@@ -4,6 +4,7 @@ import { Lock, Eye, EyeOff, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const ADMIN_CREDENTIALS = {
   username: 'admin',
@@ -11,13 +12,16 @@ const ADMIN_CREDENTIALS = {
 };
 
 const SESSION_KEY = 'admin-authenticated';
+const REMEMBER_KEY = 'admin-remember-me';
 
 export const isAdminAuthenticated = (): boolean => {
-  return sessionStorage.getItem(SESSION_KEY) === 'true';
+  return sessionStorage.getItem(SESSION_KEY) === 'true' || localStorage.getItem(SESSION_KEY) === 'true';
 };
 
 export const logoutAdmin = () => {
   sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(REMEMBER_KEY);
 };
 
 interface AdminLoginGateProps {
@@ -29,6 +33,7 @@ const AdminLoginGate = ({ children }: AdminLoginGateProps) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(localStorage.getItem(REMEMBER_KEY) === 'true');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -44,7 +49,12 @@ const AdminLoginGate = ({ children }: AdminLoginGateProps) => {
       username === ADMIN_CREDENTIALS.username &&
       password === ADMIN_CREDENTIALS.password
     ) {
-      sessionStorage.setItem(SESSION_KEY, 'true');
+      if (rememberMe) {
+        localStorage.setItem(SESSION_KEY, 'true');
+        localStorage.setItem(REMEMBER_KEY, 'true');
+      } else {
+        sessionStorage.setItem(SESSION_KEY, 'true');
+      }
       setAuthenticated(true);
     } else {
       setError('Invalid username or password');
@@ -112,6 +122,17 @@ const AdminLoginGate = ({ children }: AdminLoginGateProps) => {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="remember-me"
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(checked === true)}
+              />
+              <Label htmlFor="remember-me" className="text-sm font-normal text-muted-foreground cursor-pointer">
+                Remember me
+              </Label>
             </div>
 
             {error && (
