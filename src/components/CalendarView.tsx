@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MapPin, ArrowRight, CalendarDays } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { getEventThumbnail } from '@/data/eventThumbnails';
 
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const DAYS_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -191,22 +192,43 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
                       key={day}
                       onClick={() => setSelectedDate(new Date(currentYear, currentMonth, day))}
                       className={`
-                        aspect-square rounded-lg md:rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group
+                        aspect-square rounded-lg md:rounded-xl flex flex-col items-center justify-center relative transition-all duration-200 group overflow-hidden
                         ${selectedClass
-                          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30'
+                          ? 'shadow-lg shadow-primary/30 ring-2 ring-primary'
                           : todayClass
-                            ? 'bg-accent text-accent-foreground ring-2 ring-primary/40'
-                            : 'hover:bg-muted/40 text-foreground'
+                            ? 'ring-2 ring-primary/40'
+                            : 'hover:bg-muted/40'
                         }
                       `}
                     >
-                      <span className={`text-xs md:text-sm font-body font-medium ${!selectedClass && !todayClass && !hasEvents ? 'text-muted-foreground' : ''}`}>
+                      {/* Thumbnail background for event days */}
+                      {hasEvents && (
+                        <>
+                          <img
+                            src={getEventThumbnail(dayEvents[0].id)}
+                            alt=""
+                            className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity duration-300"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/50 to-background/30" />
+                          {/* Category color accent line at bottom */}
+                          <div
+                            className="absolute bottom-0 left-0 right-0 h-0.5"
+                            style={{ background: CATEGORY_COLORS[dayEvents[0].category] }}
+                          />
+                        </>
+                      )}
+
+                      <span className={`relative z-10 text-xs md:text-sm font-body font-semibold ${
+                        selectedClass ? 'text-primary-foreground' : 
+                        hasEvents ? 'text-foreground' :
+                        todayClass ? 'text-accent-foreground' : 'text-muted-foreground'
+                      }`}>
                         {day}
                       </span>
 
                       {/* Event dots */}
                       {hasEvents && (
-                        <div className="flex gap-0.5 mt-0.5">
+                        <div className="relative z-10 flex gap-0.5 mt-0.5">
                           {dayEvents.slice(0, 2).map((ev, idx) => (
                             <div
                               key={idx}
@@ -275,38 +297,48 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
                     return (
                       <motion.button
                         key={ev.id}
-                        className="w-full text-left rounded-xl p-3 border border-glass-border/30 backdrop-blur-md transition-all duration-200 hover:border-primary/30 group"
+                        className="w-full text-left rounded-xl overflow-hidden border border-glass-border/30 backdrop-blur-md transition-all duration-200 hover:border-primary/30 group"
                         style={{ background: 'hsl(var(--glass) / 0.4)' }}
                         initial={{ opacity: 0, x: 10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: idx * 0.05 }}
                         onClick={() => onEventClick?.(ev)}
                       >
-                        <div className="flex items-start gap-3">
-                          {/* Color accent bar */}
-                          <div className="w-1 h-12 rounded-full mt-0.5 flex-shrink-0" style={{ background: `linear-gradient(180deg, ${color}, ${color}40)` }} />
+                        {/* Thumbnail header */}
+                        <div className="relative h-20 overflow-hidden">
+                          <img
+                            src={getEventThumbnail(ev.id)}
+                            alt={ev.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+                          {/* Category badge */}
+                          <span
+                            className="absolute top-2 left-2 text-[8px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded-full backdrop-blur-sm"
+                            style={{ background: `${color}30`, color, border: `1px solid ${color}30` }}
+                          >
+                            {ev.category}
+                          </span>
+                          {/* Date badge */}
+                          <div className="absolute bottom-2 right-2 glass rounded-md px-1.5 py-0.5 text-center backdrop-blur-sm">
+                            <span className="text-[9px] font-bold text-foreground">
+                              {new Date(ev.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            </span>
+                          </div>
+                        </div>
 
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span
-                                className="text-[8px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded-full"
-                                style={{ background: `${color}20`, color }}
-                              >
-                                {ev.category}
-                              </span>
-                            </div>
-                            <h5 className="font-display text-xs font-bold text-foreground leading-tight line-clamp-1 mb-1 group-hover:text-primary transition-colors">
-                              {ev.title}
-                            </h5>
+                        {/* Content */}
+                        <div className="p-3">
+                          <h5 className="font-display text-xs font-bold text-foreground leading-tight line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+                            {ev.title}
+                          </h5>
+                          <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                               <MapPin className="w-3 h-3 flex-shrink-0" style={{ color }} />
                               <span className="truncate">{ev.city}, {ev.country}</span>
-                              <span className="text-muted-foreground/40 mx-1">•</span>
-                              <span>{new Date(ev.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                             </div>
+                            <ArrowRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
                           </div>
-
-                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors mt-3 flex-shrink-0" />
                         </div>
                       </motion.button>
                     );
