@@ -78,6 +78,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$1,200',
     isFeatured: true,
     registrationDeadline: '2026-03-01',
+    registrationUrl: 'https://www.wfo.org/congress',
     cardType: 'holographic',
   },
   {
@@ -102,6 +103,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$950',
     isFeatured: true,
     registrationDeadline: '2026-04-15',
+    registrationUrl: 'https://www.eao.org/congress',
     cardType: 'liquid',
   },
   {
@@ -126,6 +128,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$2,500',
     isFeatured: false,
     registrationDeadline: '2026-02-20',
+    registrationUrl: 'https://www.digitalsmiledesign.com/events',
     cardType: 'portal',
   },
   {
@@ -150,6 +153,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$800',
     isFeatured: true,
     registrationDeadline: '2026-05-01',
+    registrationUrl: 'https://www.ada.org/education/conferences',
     cardType: 'holographic',
   },
   {
@@ -198,6 +202,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$550',
     isFeatured: false,
     registrationDeadline: '2026-07-30',
+    registrationUrl: 'https://www.ifea.com/endodontics',
     cardType: 'portal',
   },
   {
