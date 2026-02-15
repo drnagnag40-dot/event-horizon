@@ -20,7 +20,9 @@ import ImportEventsModal from '@/components/admin/ImportEventsModal';
 import SponsoredContentManager from '@/components/admin/SponsoredContentManager';
 import BlogManager from '@/components/admin/BlogManager';
 import SubscriberManager from '@/components/admin/SubscriberManager';
+import PartnersManager from '@/components/admin/PartnersManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
+import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -53,6 +55,14 @@ const AdminDashboard = () => {
     return MOCK_ARTICLES;
   });
 
+  const [partners, setPartners] = useState<Partner[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-partners');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return DEFAULT_PARTNERS;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
@@ -64,6 +74,10 @@ const AdminDashboard = () => {
   useEffect(() => {
     localStorage.setItem('admin-articles', JSON.stringify(blogArticles));
   }, [blogArticles]);
+
+  useEffect(() => {
+    localStorage.setItem('admin-partners', JSON.stringify(partners));
+  }, [partners]);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -267,6 +281,14 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.5 }}
         >
           <SubscriberManager />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
+        >
+          <PartnersManager partners={partners} onUpdate={setPartners} />
         </motion.div>
       </main>
 
