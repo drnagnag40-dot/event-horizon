@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical, LayoutTemplate, ChevronDown } from 'lucide-react';
+import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical, LayoutTemplate, ChevronDown, Save, Bookmark } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker, AgendaItem, DayAgenda } from '@/data/events';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -144,6 +144,23 @@ interface AgendaTemplate {
   emoji: string;
   description: string;
   days: DayAgenda[];
+  isCustom?: boolean;
+  id?: string;
+}
+
+const CUSTOM_TEMPLATES_KEY = 'admin-custom-agenda-templates';
+
+function loadCustomTemplates(): AgendaTemplate[] {
+  try {
+    const stored = localStorage.getItem(CUSTOM_TEMPLATES_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomTemplates(templates: AgendaTemplate[]) {
+  localStorage.setItem(CUSTOM_TEMPLATES_KEY, JSON.stringify(templates));
 }
 
 const AGENDA_TEMPLATES: AgendaTemplate[] = [
@@ -259,6 +276,40 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
   categoryColor: string;
 }) {
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [newTemplateName, setNewTemplateName] = useState('');
+  const [newTemplateEmoji, setNewTemplateEmoji] = useState('📋');
+  const [customTemplates, setCustomTemplates] = useState<AgendaTemplate[]>(loadCustomTemplates);
+
+  const allTemplates = [...AGENDA_TEMPLATES, ...customTemplates];
+
+  const saveAsTemplate = () => {
+    if (!newTemplateName.trim() || agenda.length === 0) return;
+    const totalSessions = agenda.reduce((sum, d) => sum + d.items.length, 0);
+    const newTpl: AgendaTemplate = {
+      id: `custom-${Date.now()}`,
+      label: newTemplateName.trim(),
+      emoji: newTemplateEmoji,
+      description: `${agenda.length} day${agenda.length > 1 ? 's' : ''}, ${totalSessions} session${totalSessions !== 1 ? 's' : ''}`,
+      days: agenda.map((day) => ({
+        ...day,
+        items: day.items.map((item) => ({ ...item })),
+      })),
+      isCustom: true,
+    };
+    const updated = [...customTemplates, newTpl];
+    setCustomTemplates(updated);
+    saveCustomTemplates(updated);
+    setShowSaveDialog(false);
+    setNewTemplateName('');
+    setNewTemplateEmoji('📋');
+  };
+
+  const deleteCustomTemplate = (id: string) => {
+    const updated = customTemplates.filter((t) => t.id !== id);
+    setCustomTemplates(updated);
+    saveCustomTemplates(updated);
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -339,6 +390,68 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
           <Clock className="w-3.5 h-3.5" /> Day-by-Day Agenda
         </h3>
         <div className="flex items-center gap-1.5">
+          {/* Save as template */}
+          {agenda.length > 0 && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowSaveDialog(!showSaveDialog)}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+                title="Save current agenda as template"
+              >
+                <Save className="w-3 h-3" /> Save
+              </button>
+              {showSaveDialog && (
+                <div className="absolute right-0 top-full mt-1 w-72 z-50 rounded-xl border border-border/50 bg-card shadow-xl p-3 space-y-2.5">
+                  <p className="text-xs font-semibold text-foreground">Save as Custom Template</p>
+                  <div className="flex gap-2">
+                    <select
+                      value={newTemplateEmoji}
+                      onChange={(e) => setNewTemplateEmoji(e.target.value)}
+                      className="w-12 bg-muted/30 border border-border/50 rounded px-1 py-1.5 text-center text-sm"
+                    >
+                      {['📋', '🎯', '💡', '🏥', '🦷', '⚡', '🌟', '📌', '🎓', '🔧'].map((e) => (
+                        <option key={e} value={e}>{e}</option>
+                      ))}
+                    </select>
+                    <input
+                      value={newTemplateName}
+                      onChange={(e) => setNewTemplateName(e.target.value)}
+                      placeholder="Template name..."
+                      className="flex-1 bg-muted/30 border border-border/50 rounded px-2.5 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground/60"
+                      maxLength={40}
+                      autoFocus
+                      onKeyDown={(e) => e.key === 'Enter' && saveAsTemplate()}
+                    />
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] text-muted-foreground">
+                      {agenda.length} day{agenda.length !== 1 ? 's' : ''}, {agenda.reduce((s, d) => s + d.items.length, 0)} sessions
+                    </span>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => { setShowSaveDialog(false); setNewTemplateName(''); }}
+                        className="px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={saveAsTemplate}
+                        disabled={!newTemplateName.trim()}
+                        className="px-3 py-1 text-[11px] font-medium rounded-full bg-primary text-primary-foreground disabled:opacity-40 transition-colors"
+                      >
+                        Save Template
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Templates dropdown */}
           <div className="relative">
             <button
               type="button"
@@ -348,17 +461,20 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
               <LayoutTemplate className="w-3 h-3" /> Templates <ChevronDown className={`w-3 h-3 transition-transform ${showTemplates ? 'rotate-180' : ''}`} />
             </button>
             {showTemplates && (
-              <div className="absolute right-0 top-full mt-1 w-64 z-50 rounded-xl border border-border/50 bg-card shadow-xl overflow-hidden">
+              <div className="absolute right-0 top-full mt-1 w-72 z-50 rounded-xl border border-border/50 bg-card shadow-xl overflow-hidden max-h-80 overflow-y-auto">
+                {/* Built-in templates */}
+                <div className="px-3 py-1.5 bg-muted/30 border-b border-border/30">
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Built-in</span>
+                </div>
                 {AGENDA_TEMPLATES.map((tpl, i) => (
                   <button
-                    key={i}
+                    key={`builtin-${i}`}
                     type="button"
                     onClick={() => {
-                      const freshDays = applyTemplateWithFreshIds(tpl);
-                      onChange([...agenda, ...freshDays]);
+                      onChange([...agenda, ...applyTemplateWithFreshIds(tpl)]);
                       setShowTemplates(false);
                     }}
-                    className="w-full text-left px-3 py-2.5 hover:bg-muted/30 transition-colors border-b border-border/20 last:border-b-0"
+                    className="w-full text-left px-3 py-2.5 hover:bg-muted/30 transition-colors border-b border-border/20"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-base">{tpl.emoji}</span>
@@ -370,6 +486,52 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
                     </div>
                   </button>
                 ))}
+
+                {/* Custom templates */}
+                {customTemplates.length > 0 && (
+                  <>
+                    <div className="px-3 py-1.5 bg-muted/30 border-b border-border/30 border-t border-border/30">
+                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                        <Bookmark className="w-3 h-3" /> My Templates
+                      </span>
+                    </div>
+                    {customTemplates.map((tpl) => (
+                      <div
+                        key={tpl.id}
+                        className="flex items-center hover:bg-muted/30 transition-colors border-b border-border/20 last:border-b-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onChange([...agenda, ...applyTemplateWithFreshIds(tpl)]);
+                            setShowTemplates(false);
+                          }}
+                          className="flex-1 text-left px-3 py-2.5"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="text-base">{tpl.emoji}</span>
+                            <div>
+                              <p className="text-xs font-semibold text-foreground">{tpl.label}</p>
+                              <p className="text-[10px] text-muted-foreground">{tpl.description}</p>
+                            </div>
+                            <span className="ml-auto text-[10px] text-muted-foreground/60">{tpl.days.length}d</span>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteCustomTemplate(tpl.id!);
+                          }}
+                          className="p-1.5 mr-2 rounded hover:bg-destructive/20 transition-colors"
+                          title="Delete template"
+                        >
+                          <Trash2 className="w-3 h-3 text-destructive/60" />
+                        </button>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -389,9 +551,9 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
           <p className="text-xs text-muted-foreground">No agenda configured yet</p>
           <p className="text-[10px] text-muted-foreground/60 mt-0.5 mb-3">Start from a template or build from scratch</p>
           <div className="flex flex-wrap justify-center gap-2">
-            {AGENDA_TEMPLATES.map((tpl, i) => (
+            {allTemplates.map((tpl, i) => (
               <button
-                key={i}
+                key={tpl.id || `tpl-${i}`}
                 type="button"
                 onClick={() => onChange(applyTemplateWithFreshIds(tpl))}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border border-border/50 hover:bg-muted/30 transition-colors text-muted-foreground hover:text-foreground"
