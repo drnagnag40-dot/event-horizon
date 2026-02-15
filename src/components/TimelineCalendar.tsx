@@ -62,13 +62,13 @@ function TimelineCard({
 
       {/* Card */}
       <div
-        className="w-[220px] rounded-xl overflow-hidden transition-all duration-300 border backdrop-blur-lg"
+        className="w-[220px] rounded-xl overflow-hidden transition-all duration-300 border backdrop-blur-xl"
         style={{
-          background: hovered ? 'hsl(var(--glass) / 0.85)' : 'hsl(var(--card) / 0.9)',
-          borderColor: hovered ? `${color}50` : 'hsl(var(--glass-border) / 0.5)',
+          background: hovered ? 'hsl(var(--glass) / 0.85)' : 'hsl(var(--glass) / 0.55)',
+          borderColor: hovered ? `${color}50` : 'hsl(var(--glass-border) / 0.3)',
           boxShadow: hovered
-            ? `0 12px 40px -8px ${color}30, 0 0 0 1px ${color}20`
-            : '0 4px 20px -4px rgba(0,0,0,0.2)',
+            ? `0 12px 40px -8px ${color}30, 0 0 0 1px ${color}20, inset 0 1px 0 hsl(0 0% 100% / 0.08)`
+            : '0 4px 20px -4px rgba(0,0,0,0.2), inset 0 1px 0 hsl(0 0% 100% / 0.04)',
           transform: hovered ? 'translateY(-4px)' : 'translateY(0)',
         }}
       >

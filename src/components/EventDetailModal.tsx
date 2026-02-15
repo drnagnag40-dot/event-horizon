@@ -229,7 +229,7 @@ export default function EventDetailModal({
 
       {/* Modal panel — full width on mobile, side panel on desktop */}
       <motion.div
-        className="relative w-full sm:max-w-2xl h-full bg-card/90 backdrop-blur-2xl sm:border-l border-glass-border/40 overflow-hidden flex flex-col"
+        className="relative w-full sm:max-w-2xl h-full bg-card/85 backdrop-blur-3xl sm:border-l border-glass-border/40 overflow-hidden flex flex-col"
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -337,7 +337,7 @@ export default function EventDetailModal({
                 { icon: <Users className="w-4 h-4" />, label: 'Capacity', value: `${capacityPercent}% filled` },
                 { icon: <Clock className="w-4 h-4" />, label: 'Deadline', value: `${daysUntilDeadline} days left` },
               ].map((stat, i) => (
-                <div key={i} className="glass rounded-xl p-3 text-center">
+                <div key={i} className="glass-stat rounded-xl p-3 text-center refract-border">
                   <div className="flex justify-center mb-1.5" style={{ color }}>{stat.icon}</div>
                   <p className="text-[10px] text-muted-foreground tracking-wider uppercase">{stat.label}</p>
                   <p className="text-xs font-semibold text-foreground mt-0.5">{stat.value}</p>

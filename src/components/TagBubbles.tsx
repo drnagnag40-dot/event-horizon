@@ -240,7 +240,7 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
 
         <div
           ref={containerRef}
-          className="relative w-full h-[240px] sm:h-[320px] rounded-2xl glass overflow-hidden cursor-none touch-pan-x"
+          className="relative w-full h-[240px] sm:h-[320px] rounded-2xl glass-refract glass-prismatic overflow-hidden cursor-none touch-pan-x"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
@@ -248,7 +248,7 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
           {bubbles.map((b) => (
             <motion.button
               key={b.id}
-              className="absolute flex items-center justify-center rounded-full font-display text-xs font-semibold whitespace-nowrap select-none transition-shadow duration-200"
+              className="absolute flex items-center justify-center rounded-full font-display text-xs font-semibold whitespace-nowrap select-none transition-shadow duration-200 backdrop-blur-md"
               style={{
                 left: b.x - b.radius,
                 top: b.y - b.radius,
@@ -260,14 +260,14 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
                 border: `2px solid ${b.selected ? b.color : `${b.color}40`}`,
                 color: b.selected ? 'white' : b.color,
                 boxShadow: b.selected
-                  ? `0 0 24px ${b.color}60, 0 0 48px ${b.color}20`
-                  : `0 0 0 transparent`,
+                  ? `0 0 24px ${b.color}60, 0 0 48px ${b.color}20, inset 0 1px 0 hsl(0 0% 100% / 0.15)`
+                  : `inset 0 1px 0 hsl(0 0% 100% / 0.06)`,
               }}
               onClick={() => handleBubbleClick(b)}
-              whileHover={{ scale: 1.15 }}
+              whileHover={{ scale: 1.15, boxShadow: `0 0 20px ${b.color}40` }}
               whileTap={{ scale: 0.95 }}
             >
-              {b.label}
+              <span className="relative z-10">{b.label}</span>
             </motion.button>
           ))}
 
