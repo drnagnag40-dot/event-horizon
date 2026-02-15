@@ -52,6 +52,8 @@ export default function CinematicFooter() {
         <img
           src={footerMap}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover opacity-[0.15]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />

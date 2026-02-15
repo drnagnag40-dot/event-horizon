@@ -417,7 +417,7 @@ function Globe({ sunPosition }: { sunPosition: [number, number, number] }) {
 
   return (
     <group>
-      <Sphere ref={meshRef} args={[2, 64, 64]}>
+      <Sphere ref={meshRef} args={[2, 48, 48]}>
         <meshStandardMaterial
           map={earthTexture}
           transparent
@@ -429,7 +429,7 @@ function Globe({ sunPosition }: { sunPosition: [number, number, number] }) {
         />
       </Sphere>
 
-      <Sphere ref={glowRef} args={[2.05, 64, 64]}>
+      <Sphere ref={glowRef} args={[2.05, 32, 32]}>
         <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
       </Sphere>
 
@@ -592,7 +592,7 @@ function FloatingParticles() {
   const particlesRef = useRef<THREE.Points>(null);
 
   const particles = useMemo(() => {
-    const count = 500;
+    const count = 300;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count * 3; i++) {
       positions[i] = (Math.random() - 0.5) * 15;

@@ -70,10 +70,11 @@ const Index = () => {
         )
       );
 
-  // Simulate initial load
+  // Quick load — no artificial delay
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1800);
-    return () => clearTimeout(timer);
+    // Use requestIdleCallback or fallback to rAF for fastest paint
+    const id = requestAnimationFrame(() => setLoading(false));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
