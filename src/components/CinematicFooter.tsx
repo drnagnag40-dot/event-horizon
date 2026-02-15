@@ -82,12 +82,12 @@ export default function CinematicFooter() {
             Get curated event recommendations, early-bird access, and exclusive speaker announcements delivered weekly.
           </p>
 
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto" autoComplete="off">
             <div className="relative flex-1 w-full group">
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com"
+              <input id="footer-email" name="footer-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com" autoComplete="off"
                 className="w-full px-5 py-3.5 rounded-full bg-card border border-border text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors" required />
             </div>
-            <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name"
+            <input id="footer-firstname" name="footer-firstname" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name" autoComplete="off"
               className="w-full sm:w-36 px-5 py-3.5 rounded-full bg-card border border-border text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors" required />
             <motion.button type="submit" disabled={loading}
               className="btn-magnetic px-6 py-3.5 rounded-full text-primary-foreground text-sm font-medium flex items-center gap-2 shrink-0 disabled:opacity-50 w-full sm:w-auto justify-center"

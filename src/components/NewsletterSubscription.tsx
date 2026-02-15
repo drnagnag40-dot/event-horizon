@@ -82,19 +82,19 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
   }
 
   return (
-    <motion.form onSubmit={handleSubmit} className="space-y-5 max-w-lg mx-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+    <motion.form onSubmit={handleSubmit} className="space-y-5 max-w-lg mx-auto" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} autoComplete="off">
       {/* Email & Name */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="sm:col-span-2">
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address *" className={inputClass('email')} aria-label="Email" />
+          <input id="modal-email" name="modal-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address *" className={inputClass('email')} aria-label="Email" autoComplete="off" />
           {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
         </div>
         <div>
-          <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name *" className={inputClass('firstName')} aria-label="First name" />
+          <input id="modal-firstname" name="modal-firstname" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name *" className={inputClass('firstName')} aria-label="First name" autoComplete="off" />
           {errors.firstName && <p className="text-xs text-destructive mt-1">{errors.firstName}</p>}
         </div>
         <div>
-          <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" className={inputClass('lastName')} aria-label="Last name" />
+          <input id="modal-lastname" name="modal-lastname" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" className={inputClass('lastName')} aria-label="Last name" autoComplete="off" />
         </div>
       </div>
 
