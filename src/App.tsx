@@ -19,6 +19,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
+          <div className="grain-overlay" aria-hidden="true" />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
