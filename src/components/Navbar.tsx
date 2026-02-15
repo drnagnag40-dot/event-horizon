@@ -72,7 +72,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           </motion.button>
           <button onClick={onGetStartedClick} className="btn-magnetic text-primary-foreground px-5 py-2 rounded-full text-sm font-medium relative overflow-hidden flex items-center gap-1.5 no-underline">
             <span className="relative z-10 flex items-center gap-1.5">
-              Get Started <ArrowRight className="w-3.5 h-3.5" />
+              Join Now <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </button>
         </div>
@@ -136,7 +136,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
               <div className="pt-2">
                 <button onClick={() => { onGetStartedClick?.(); setMenuOpen(false); }} className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5 no-underline">
                   <span className="relative z-10 flex items-center gap-1.5">
-                    Get Started <ArrowRight className="w-3.5 h-3.5" />
+                    Join Now <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </button>
               </div>
