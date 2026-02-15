@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical } from 'lucide-react';
+import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical, LayoutTemplate, ChevronDown } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker, AgendaItem, DayAgenda } from '@/data/events';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -137,12 +137,129 @@ function SortableAgendaItem({ item, dayIdx, itemIdx, onUpdate, onRemove }: {
   );
 }
 
+const uid = () => `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+interface AgendaTemplate {
+  label: string;
+  emoji: string;
+  description: string;
+  days: DayAgenda[];
+}
+
+const AGENDA_TEMPLATES: AgendaTemplate[] = [
+  {
+    label: 'Conference Day',
+    emoji: '🎙️',
+    description: 'Keynotes, talks, panels & networking',
+    days: [{
+      dayLabel: 'Conference Day',
+      items: [
+        { id: uid(), time: '08:30', title: 'Registration & Welcome Coffee', type: 'break' },
+        { id: uid(), time: '09:00', title: 'Opening Keynote', type: 'keynote' },
+        { id: uid(), time: '10:00', title: 'Research Presentation I', type: 'talk' },
+        { id: uid(), time: '10:45', title: 'Coffee Break', type: 'break' },
+        { id: uid(), time: '11:15', title: 'Research Presentation II', type: 'talk' },
+        { id: uid(), time: '12:00', title: 'Panel Discussion', type: 'talk' },
+        { id: uid(), time: '13:00', title: 'Lunch & Exhibition', type: 'break' },
+        { id: uid(), time: '14:30', title: 'Afternoon Keynote', type: 'keynote' },
+        { id: uid(), time: '15:30', title: 'Breakout Sessions', type: 'talk' },
+        { id: uid(), time: '16:30', title: 'Closing Remarks & Networking', type: 'break' },
+      ],
+    }],
+  },
+  {
+    label: 'Workshop Day',
+    emoji: '🔬',
+    description: 'Hands-on sessions with guided practice',
+    days: [{
+      dayLabel: 'Workshop Day',
+      items: [
+        { id: uid(), time: '08:30', title: 'Registration & Materials Setup', type: 'break' },
+        { id: uid(), time: '09:00', title: 'Workshop Introduction & Theory', type: 'keynote' },
+        { id: uid(), time: '10:00', title: 'Hands-On Session I', type: 'workshop' },
+        { id: uid(), time: '11:30', title: 'Coffee Break', type: 'break' },
+        { id: uid(), time: '12:00', title: 'Hands-On Session II', type: 'workshop' },
+        { id: uid(), time: '13:00', title: 'Lunch', type: 'break' },
+        { id: uid(), time: '14:00', title: 'Advanced Techniques Demo', type: 'workshop' },
+        { id: uid(), time: '15:30', title: 'Practice & Q&A', type: 'workshop' },
+        { id: uid(), time: '17:00', title: 'Wrap-Up & Certificates', type: 'break' },
+      ],
+    }],
+  },
+  {
+    label: 'Multi-Day Conference',
+    emoji: '📅',
+    description: '3-day event with varied sessions',
+    days: [
+      {
+        dayLabel: 'Day 1 — Opening',
+        items: [
+          { id: uid(), time: '09:00', title: 'Welcome & Registration', type: 'break' },
+          { id: uid(), time: '09:30', title: 'Opening Ceremony', type: 'keynote' },
+          { id: uid(), time: '10:30', title: 'Plenary Lecture', type: 'talk' },
+          { id: uid(), time: '12:00', title: 'Lunch & Exhibition', type: 'break' },
+          { id: uid(), time: '14:00', title: 'Parallel Sessions', type: 'talk' },
+          { id: uid(), time: '16:00', title: 'Welcome Reception', type: 'break' },
+        ],
+      },
+      {
+        dayLabel: 'Day 2 — Deep Dives',
+        items: [
+          { id: uid(), time: '09:00', title: 'Morning Keynote', type: 'keynote' },
+          { id: uid(), time: '10:00', title: 'Workshop Track A', type: 'workshop' },
+          { id: uid(), time: '10:00', title: 'Workshop Track B', type: 'workshop' },
+          { id: uid(), time: '12:00', title: 'Lunch', type: 'break' },
+          { id: uid(), time: '13:30', title: 'Live Demonstration', type: 'workshop' },
+          { id: uid(), time: '15:00', title: 'Poster Session', type: 'talk' },
+          { id: uid(), time: '17:00', title: 'Gala Dinner', type: 'break' },
+        ],
+      },
+      {
+        dayLabel: 'Day 3 — Closing',
+        items: [
+          { id: uid(), time: '09:00', title: 'Case Presentations', type: 'talk' },
+          { id: uid(), time: '10:30', title: 'Panel: Future Directions', type: 'talk' },
+          { id: uid(), time: '12:00', title: 'Awards Ceremony', type: 'keynote' },
+          { id: uid(), time: '13:00', title: 'Farewell Lunch', type: 'break' },
+        ],
+      },
+    ],
+  },
+  {
+    label: 'Symposium',
+    emoji: '🏛️',
+    description: 'Focused talks with expert discussions',
+    days: [{
+      dayLabel: 'Symposium',
+      items: [
+        { id: uid(), time: '09:00', title: 'Welcome & Introduction', type: 'break' },
+        { id: uid(), time: '09:15', title: 'Invited Lecture I', type: 'keynote' },
+        { id: uid(), time: '10:00', title: 'Invited Lecture II', type: 'talk' },
+        { id: uid(), time: '10:45', title: 'Discussion & Coffee', type: 'break' },
+        { id: uid(), time: '11:15', title: 'Short Oral Presentations', type: 'talk' },
+        { id: uid(), time: '12:30', title: 'Lunch', type: 'break' },
+        { id: uid(), time: '13:30', title: 'Round Table Discussion', type: 'talk' },
+        { id: uid(), time: '15:00', title: 'Closing Summary', type: 'keynote' },
+      ],
+    }],
+  },
+];
+
+function applyTemplateWithFreshIds(template: AgendaTemplate): DayAgenda[] {
+  return template.days.map((day) => ({
+    ...day,
+    items: day.items.map((item) => ({ ...item, id: uid() })),
+  }));
+}
+
 /* ─── Agenda Editor ─── */
 function AgendaEditor({ agenda, onChange, categoryColor }: {
   agenda: DayAgenda[];
   onChange: (a: DayAgenda[]) => void;
   categoryColor: string;
 }) {
+  const [showTemplates, setShowTemplates] = useState(false);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -221,28 +338,76 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
         <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
           <Clock className="w-3.5 h-3.5" /> Day-by-Day Agenda
         </h3>
-        <button
-          type="button"
-          onClick={addDay}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
-        >
-          <Plus className="w-3 h-3" /> Add Day
-        </button>
+        <div className="flex items-center gap-1.5">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowTemplates(!showTemplates)}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+            >
+              <LayoutTemplate className="w-3 h-3" /> Templates <ChevronDown className={`w-3 h-3 transition-transform ${showTemplates ? 'rotate-180' : ''}`} />
+            </button>
+            {showTemplates && (
+              <div className="absolute right-0 top-full mt-1 w-64 z-50 rounded-xl border border-border/50 bg-card shadow-xl overflow-hidden">
+                {AGENDA_TEMPLATES.map((tpl, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => {
+                      const freshDays = applyTemplateWithFreshIds(tpl);
+                      onChange([...agenda, ...freshDays]);
+                      setShowTemplates(false);
+                    }}
+                    className="w-full text-left px-3 py-2.5 hover:bg-muted/30 transition-colors border-b border-border/20 last:border-b-0"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{tpl.emoji}</span>
+                      <div>
+                        <p className="text-xs font-semibold text-foreground">{tpl.label}</p>
+                        <p className="text-[10px] text-muted-foreground">{tpl.description}</p>
+                      </div>
+                      <span className="ml-auto text-[10px] text-muted-foreground/60">{tpl.days.length}d</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={addDay}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+          >
+            <Plus className="w-3 h-3" /> Add Day
+          </button>
+        </div>
       </div>
 
       {agenda.length === 0 && (
         <div className="text-center py-6 rounded-xl border border-dashed border-border/50">
-          <Clock className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
+          <LayoutTemplate className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
           <p className="text-xs text-muted-foreground">No agenda configured yet</p>
-          <p className="text-[10px] text-muted-foreground/60 mt-0.5">A default agenda will be shown in the event detail view</p>
-          <button
-            type="button"
-            onClick={addDay}
-            className="mt-3 px-3 py-1.5 text-xs font-medium rounded-full transition-colors"
-            style={{ background: `${categoryColor}20`, color: categoryColor }}
-          >
-            + Add First Day
-          </button>
+          <p className="text-[10px] text-muted-foreground/60 mt-0.5 mb-3">Start from a template or build from scratch</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {AGENDA_TEMPLATES.map((tpl, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onChange(applyTemplateWithFreshIds(tpl))}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border border-border/50 hover:bg-muted/30 transition-colors text-muted-foreground hover:text-foreground"
+              >
+                <span>{tpl.emoji}</span> {tpl.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={addDay}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full transition-colors"
+              style={{ background: `${categoryColor}20`, color: categoryColor }}
+            >
+              <Plus className="w-3 h-3" /> Blank Day
+            </button>
+          </div>
         </div>
       )}
 
