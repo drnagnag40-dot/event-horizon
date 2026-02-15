@@ -312,6 +312,121 @@
     0%, 100% { transform: scale(1); opacity: 0.6; }
     50% { transform: scale(1.15); opacity: 0.3; }
   }
+
+  /* ── Frosted Glass with Refraction ── */
+  .glass-refract {
+    background: hsl(var(--glass) / 0.45);
+    backdrop-filter: blur(24px) saturate(1.6);
+    border: 1px solid hsl(var(--glass-border) / 0.25);
+    box-shadow:
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.06),
+      inset 0 -1px 0 0 hsl(0 0% 0% / 0.08),
+      0 8px 32px -8px hsl(var(--glow-primary) / 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-refract::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--glow-primary) / 0.06) 0%,
+      transparent 40%,
+      hsl(var(--glow-cyan) / 0.04) 60%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .light .glass-refract {
+    background: hsl(0 0% 100% / 0.55);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid hsl(var(--glass-border) / 0.4);
+    box-shadow:
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.5),
+      0 4px 24px -6px hsl(230 25% 10% / 0.08);
+  }
+
+  /* Prismatic shimmer sweep overlay */
+  .glass-prismatic {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-prismatic::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      hsl(var(--glow-primary) / 0.05),
+      hsl(var(--glow-secondary) / 0.06),
+      hsl(var(--glow-cyan) / 0.05),
+      hsl(var(--glow-accent) / 0.04),
+      hsl(var(--glow-primary) / 0.05)
+    );
+    animation: prismatic-rotate 12s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes prismatic-rotate {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Rainbow edge refraction border */
+  .refract-border {
+    position: relative;
+  }
+
+  .refract-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--glow-primary) / 0.4),
+      hsl(var(--glow-cyan) / 0.3),
+      hsl(var(--glow-secondary) / 0.3),
+      hsl(var(--glow-accent) / 0.2)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.6;
+    transition: opacity 0.4s ease;
+  }
+
+  .refract-border:hover::before {
+    opacity: 1;
+  }
+
+  /* Frosted stat card */
+  .glass-stat {
+    background: hsl(var(--glass) / 0.5);
+    backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid hsl(var(--glass-border) / 0.2);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.05),
+      0 4px 16px -4px hsl(var(--glow-primary) / 0.1);
+  }
+
+  .light .glass-stat {
+    background: hsl(0 0% 100% / 0.6);
+    backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid hsl(var(--glass-border) / 0.35);
+    box-shadow: 0 2px 12px -4px hsl(230 25% 10% / 0.06);
+  }
 }
 
 @layer utilities {

@@ -135,8 +135,7 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
           transition={{ duration: 0.6 }}
         >
           {/* Calendar Grid */}
-          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-4 md:p-6 lg:p-8"
-            style={{ background: 'hsl(var(--glass) / 0.6)' }}
+          <div className="glass-refract rounded-2xl border border-glass-border/40 p-4 md:p-6 lg:p-8"
           >
             {/* Month Navigation */}
             <div className="flex items-center justify-between mb-4 md:mb-8">
@@ -326,8 +325,7 @@ export default function CalendarView({ onEventClick }: { onEventClick?: (event: 
           </div>
 
           {/* Upcoming Events Sidebar */}
-          <div className="rounded-2xl border border-glass-border/40 backdrop-blur-xl p-4 md:p-6"
-            style={{ background: 'hsl(var(--glass) / 0.5)' }}
+          <div className="glass-refract glass-prismatic rounded-2xl border border-glass-border/40 p-4 md:p-6"
           >
             <div className="flex items-center gap-2 mb-4 md:mb-6">
               <CalendarDays className="w-4 h-4 text-primary" />

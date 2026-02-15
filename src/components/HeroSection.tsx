@@ -66,17 +66,17 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
 
             <button
               onClick={onMapClick}
-              className="glass px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-sm sm:text-base flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center"
+              className="glass-refract px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-sm sm:text-base flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center refract-border"
             >
-              <Map className="w-5 h-5" />
-              View Globe
+              <Map className="w-5 h-5 relative z-10" />
+              <span className="relative z-10">View Globe</span>
             </button>
           </motion.div>
         </motion.div>
 
         {/* Stats */}
         <motion.div
-          className="mt-12 sm:mt-20 grid grid-cols-3 gap-4 sm:gap-8 max-w-md mx-auto"
+          className="mt-12 sm:mt-20 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg mx-auto"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 1 }}
@@ -85,11 +85,18 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             { value: '240+', label: 'Events' },
             { value: '65', label: 'Countries' },
             { value: '50K+', label: 'Attendees' },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <p className="text-2xl sm:text-3xl font-display font-bold gradient-text">{stat.value}</p>
-              <p className="text-xs text-muted-foreground mt-1 tracking-widest uppercase">{stat.label}</p>
-            </div>
+          ].map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              className="text-center glass-refract glass-prismatic rounded-2xl px-4 py-5 refract-border"
+              initial={{ opacity: 0, y: 30, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 1.3 + i * 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ scale: 1.08, y: -4 }}
+            >
+              <p className="text-2xl sm:text-3xl font-display font-bold gradient-text relative z-10">{stat.value}</p>
+              <p className="text-xs text-muted-foreground mt-1 tracking-widest uppercase relative z-10">{stat.label}</p>
+            </motion.div>
           ))}
         </motion.div>
       </div>
