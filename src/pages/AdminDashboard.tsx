@@ -22,6 +22,7 @@ import BlogManager from '@/components/admin/BlogManager';
 import SubscriberManager from '@/components/admin/SubscriberManager';
 import PartnersManager from '@/components/admin/PartnersManager';
 import TrackingPixelsManager from '@/components/admin/TrackingPixelsManager';
+import PerformanceWidget from '@/components/admin/PerformanceWidget';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { toast } from '@/hooks/use-toast';
@@ -296,6 +297,14 @@ const AdminDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.7 }}
+        >
+          <PerformanceWidget />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.8 }}
         >
           <TrackingPixelsManager />
         </motion.div>
