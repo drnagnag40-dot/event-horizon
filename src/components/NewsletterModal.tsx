@@ -3,41 +3,49 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles } from 'lucide-react';
 import NewsletterSubscription from './NewsletterSubscription';
 
-const DISMISSED_KEY = 'newsletter-modal-dismissed';
-const DISMISS_DAYS = 7;
+const SHOWN_KEY = 'newsletter-modal-shown-session';
 
 export default function NewsletterModal() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    // Check if dismissed recently
-    const dismissed = localStorage.getItem(DISMISSED_KEY);
-    if (dismissed) {
-      const dismissedAt = new Date(dismissed).getTime();
-      if (Date.now() - dismissedAt < DISMISS_DAYS * 86400000) return;
-    }
+    // Only show once per session
+    if (sessionStorage.getItem(SHOWN_KEY)) return;
 
-    // Show after 30s OR 50% scroll
-    const timer = setTimeout(() => setShow(true), 30000);
+    let triggered = false;
+    const trigger = () => {
+      if (triggered) return;
+      triggered = true;
+      sessionStorage.setItem(SHOWN_KEY, '1');
+      setShow(true);
+      cleanup();
+    };
 
+    // Trigger after 10 seconds
+    const timer = setTimeout(trigger, 10000);
+
+    // Trigger when calendar section is scrolled past
     const handleScroll = () => {
-      const scrollPercent = window.scrollY / (document.body.scrollHeight - window.innerHeight);
-      if (scrollPercent > 0.5) {
-        setShow(true);
-        window.removeEventListener('scroll', handleScroll);
+      const calendarSection = document.getElementById('calendar-section');
+      if (calendarSection) {
+        const rect = calendarSection.getBoundingClientRect();
+        if (rect.bottom < window.innerHeight) {
+          trigger();
+        }
       }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    return () => {
+    const cleanup = () => {
       clearTimeout(timer);
       window.removeEventListener('scroll', handleScroll);
     };
+
+    return cleanup;
   }, []);
 
   const dismiss = () => {
     setShow(false);
-    localStorage.setItem(DISMISSED_KEY, new Date().toISOString());
   };
 
   return (
