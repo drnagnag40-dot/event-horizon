@@ -83,8 +83,19 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
             onClick={toggleTheme}
             className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
+            transition={{ duration: 0.3 }}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-glow-gold" /> : <Moon className="w-4 h-4 text-primary" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={theme}
+                initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
+                transition={{ duration: 0.2 }}
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-glow-gold" /> : <Moon className="w-4 h-4 text-primary" />}
+              </motion.div>
+            </AnimatePresence>
           </motion.button>
           <button
             onClick={onSearchClick}
