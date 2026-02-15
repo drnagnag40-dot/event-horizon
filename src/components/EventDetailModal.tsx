@@ -4,31 +4,24 @@ import {
   X, Calendar, CalendarPlus, MapPin, Users, Clock, CheckCircle2,
   ChevronLeft, ChevronRight, Ticket, Share2, Heart, Images, FileText, ArrowRight,
 } from 'lucide-react';
-import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
+import { DentalEvent, CATEGORY_COLORS, AgendaItem, DayAgenda } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import Lightbox from './Lightbox';
 
-interface AgendaItem {
-  time: string;
-  title: string;
-  speaker?: string;
-  type: 'talk' | 'workshop' | 'break' | 'keynote';
-}
-
-function generateAgenda(event: DentalEvent): AgendaItem[] {
-  const base: AgendaItem[] = [
-    { time: '09:00', title: 'Registration & Welcome Coffee', type: 'break' },
-    { time: '09:30', title: 'Opening Keynote', speaker: event.speakers[0]?.name, type: 'keynote' },
-    { time: '10:30', title: 'Latest Research Findings', speaker: event.speakers[1]?.name || 'Guest Speaker', type: 'talk' },
-    { time: '11:30', title: 'Networking Break', type: 'break' },
-    { time: '12:00', title: 'Hands-On Workshop', type: 'workshop' },
-    { time: '13:00', title: 'Lunch & Exhibition', type: 'break' },
-    { time: '14:00', title: 'Panel Discussion: Future Trends', type: 'talk' },
-    { time: '15:30', title: 'Live Demonstration', speaker: event.speakers[0]?.name, type: 'workshop' },
-    { time: '17:00', title: 'Closing Remarks & Networking', type: 'break' },
+function generateDefaultAgenda(event: DentalEvent): DayAgenda[] {
+  const defaultItems: AgendaItem[] = [
+    { id: 'g1', time: '09:00', title: 'Registration & Welcome Coffee', type: 'break' },
+    { id: 'g2', time: '09:30', title: 'Opening Keynote', speaker: event.speakers[0]?.name, type: 'keynote' },
+    { id: 'g3', time: '10:30', title: 'Latest Research Findings', speaker: event.speakers[1]?.name || 'Guest Speaker', type: 'talk' },
+    { id: 'g4', time: '11:30', title: 'Networking Break', type: 'break' },
+    { id: 'g5', time: '12:00', title: 'Hands-On Workshop', type: 'workshop' },
+    { id: 'g6', time: '13:00', title: 'Lunch & Exhibition', type: 'break' },
+    { id: 'g7', time: '14:00', title: 'Panel Discussion: Future Trends', type: 'talk' },
+    { id: 'g8', time: '15:30', title: 'Live Demonstration', speaker: event.speakers[0]?.name, type: 'workshop' },
+    { id: 'g9', time: '17:00', title: 'Closing Remarks & Networking', type: 'break' },
   ];
-  return base;
+  return [{ dayLabel: 'Day 1', items: defaultItems }];
 }
 
 const TYPE_ICONS: Record<string, string> = {
@@ -126,50 +119,77 @@ function SpeakerCarousel({ event }: { event: DentalEvent }) {
 
 /* ─── Agenda Timeline ─── */
 function AgendaTimeline({ event }: { event: DentalEvent }) {
-  const agenda = generateAgenda(event);
+  const agendaDays = event.agenda && event.agenda.length > 0
+    ? event.agenda
+    : generateDefaultAgenda(event);
+  const [activeDay, setActiveDay] = useState(0);
   const color = CATEGORY_COLORS[event.category];
+  const currentDay = agendaDays[activeDay];
 
   return (
     <div>
-      <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-4">Day 1 Agenda</h4>
-      <div className="relative">
-        {/* Vertical line */}
-        <div className="absolute left-[18px] top-2 bottom-2 w-px" style={{ background: `${color}30` }} />
+      <h4 className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-4">Agenda</h4>
 
-        <div className="space-y-1">
-          {agenda.map((item, i) => (
-            <motion.div
+      {/* Day tabs */}
+      {agendaDays.length > 1 && (
+        <div className="flex gap-2 mb-4">
+          {agendaDays.map((day, i) => (
+            <button
               key={i}
-              className="flex items-start gap-3 py-2.5 px-2 rounded-lg hover:bg-muted/20 transition-colors group"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 + i * 0.06 }}
+              onClick={() => setActiveDay(i)}
+              className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
+              style={{
+                background: i === activeDay ? `${color}25` : 'hsl(var(--muted) / 0.3)',
+                color: i === activeDay ? color : 'hsl(var(--muted-foreground))',
+                border: `1px solid ${i === activeDay ? `${color}40` : 'transparent'}`,
+              }}
             >
-              {/* Timeline dot */}
-              <div className="relative mt-0.5 flex-shrink-0">
-                <div
-                  className="w-[10px] h-[10px] rounded-full border-2 group-hover:scale-125 transition-transform"
-                  style={{
-                    borderColor: item.type === 'keynote' ? color : `${color}60`,
-                    background: item.type === 'keynote' ? color : 'transparent',
-                  }}
-                />
-              </div>
-              {/* Content */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-muted-foreground">{item.time}</span>
-                  <span className="text-sm">{TYPE_ICONS[item.type]}</span>
-                </div>
-                <p className="text-sm font-medium text-foreground leading-snug">{item.title}</p>
-                {item.speaker && (
-                  <p className="text-xs text-muted-foreground mt-0.5">{item.speaker}</p>
-                )}
-              </div>
-            </motion.div>
+              {day.dayLabel}
+            </button>
           ))}
         </div>
-      </div>
+      )}
+
+      {currentDay && (
+        <div className="relative">
+          {/* Vertical line */}
+          <div className="absolute left-[18px] top-2 bottom-2 w-px" style={{ background: `${color}30` }} />
+
+          <div className="space-y-1">
+            {currentDay.items.map((item, i) => (
+              <motion.div
+                key={item.id}
+                className="flex items-start gap-3 py-2.5 px-2 rounded-lg hover:bg-muted/20 transition-colors group"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 + i * 0.06 }}
+              >
+                {/* Timeline dot */}
+                <div className="relative mt-0.5 flex-shrink-0">
+                  <div
+                    className="w-[10px] h-[10px] rounded-full border-2 group-hover:scale-125 transition-transform"
+                    style={{
+                      borderColor: item.type === 'keynote' ? color : `${color}60`,
+                      background: item.type === 'keynote' ? color : 'transparent',
+                    }}
+                  />
+                </div>
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-mono text-muted-foreground">{item.time}</span>
+                    <span className="text-sm">{TYPE_ICONS[item.type]}</span>
+                  </div>
+                  <p className="text-sm font-medium text-foreground leading-snug">{item.title}</p>
+                  {item.speaker && (
+                    <p className="text-xs text-muted-foreground mt-0.5">{item.speaker}</p>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
