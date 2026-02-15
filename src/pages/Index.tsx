@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
-import SEO, { eventJsonLd } from '@/components/SEO';
+import SEO, { eventJsonLd, eventListJsonLd } from '@/components/SEO';
+import TrackingPixels from '@/components/TrackingPixels';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 
@@ -103,10 +104,11 @@ const Index = () => {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5 }}
         >
+          <TrackingPixels />
           <SEO
             title={detailEvent ? detailEvent.title : undefined}
             description={detailEvent ? detailEvent.description : undefined}
-            jsonLd={detailEvent ? eventJsonLd(detailEvent) : undefined}
+            jsonLd={detailEvent ? eventJsonLd(detailEvent) : eventListJsonLd(MOCK_EVENTS)}
           />
           <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} />
 

@@ -21,6 +21,7 @@ import SponsoredContentManager from '@/components/admin/SponsoredContentManager'
 import BlogManager from '@/components/admin/BlogManager';
 import SubscriberManager from '@/components/admin/SubscriberManager';
 import PartnersManager from '@/components/admin/PartnersManager';
+import TrackingPixelsManager from '@/components/admin/TrackingPixelsManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { toast } from '@/hooks/use-toast';
@@ -289,6 +290,14 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.6 }}
         >
           <PartnersManager partners={partners} onUpdate={setPartners} />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.7 }}
+        >
+          <TrackingPixelsManager />
         </motion.div>
       </main>
 
