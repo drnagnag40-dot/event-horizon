@@ -27,6 +27,7 @@ const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 const ArticleSlider = lazy(() => import('@/components/ArticleSlider'));
 const NewsletterModal = lazy(() => import('@/components/NewsletterModal'));
 const NewsletterCTA = lazy(() => import('@/components/NewsletterCTA'));
+const TrustedPartners = lazy(() => import('@/components/TrustedPartners'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -146,6 +147,10 @@ const Index = () => {
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <TimelineCalendar onEventClick={setDetailEvent} />
+            </motion.div>
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <TrustedPartners />
             </motion.div>
 
             {/* Ad slot 3 — showcase after timeline */}
