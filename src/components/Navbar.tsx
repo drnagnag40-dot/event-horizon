@@ -53,7 +53,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
             <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">⌘K</kbd>
           </button>
           <motion.button
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme(e)}
             className="p-2 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
             transition={{ duration: 0.3 }}
@@ -80,7 +80,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
         {/* Mobile buttons */}
         <div className="flex md:hidden items-center gap-2">
           <motion.button
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme(e)}
             className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
             transition={{ duration: 0.3 }}
