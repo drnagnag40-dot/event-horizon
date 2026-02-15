@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon } from 'lucide-react';
-import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker } from '@/data/events';
+import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical } from 'lucide-react';
+import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker, AgendaItem, DayAgenda } from '@/data/events';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,6 +29,196 @@ interface EventModalProps {
   editEvent?: DentalEvent | null;
 }
 
+const AGENDA_ITEM_TYPES: Array<AgendaItem['type']> = ['keynote', 'talk', 'workshop', 'break'];
+const TYPE_LABELS: Record<AgendaItem['type'], string> = {
+  keynote: '⭐ Keynote',
+  talk: '🎤 Talk',
+  workshop: '🔬 Workshop',
+  break: '☕ Break',
+};
+
+/* ─── Agenda Editor ─── */
+function AgendaEditor({ agenda, onChange, categoryColor }: {
+  agenda: DayAgenda[];
+  onChange: (a: DayAgenda[]) => void;
+  categoryColor: string;
+}) {
+  const addDay = () => {
+    onChange([...agenda, { dayLabel: `Day ${agenda.length + 1}`, items: [] }]);
+  };
+
+  const removeDay = (dayIndex: number) => {
+    onChange(agenda.filter((_, i) => i !== dayIndex));
+  };
+
+  const updateDayLabel = (dayIndex: number, label: string) => {
+    const updated = [...agenda];
+    updated[dayIndex] = { ...updated[dayIndex], dayLabel: label };
+    onChange(updated);
+  };
+
+  const addItem = (dayIndex: number) => {
+    const updated = [...agenda];
+    const newItem: AgendaItem = {
+      id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      time: '09:00',
+      title: '',
+      type: 'talk',
+    };
+    updated[dayIndex] = { ...updated[dayIndex], items: [...updated[dayIndex].items, newItem] };
+    onChange(updated);
+  };
+
+  const updateItem = (dayIndex: number, itemIndex: number, patch: Partial<AgendaItem>) => {
+    const updated = [...agenda];
+    const items = [...updated[dayIndex].items];
+    items[itemIndex] = { ...items[itemIndex], ...patch };
+    updated[dayIndex] = { ...updated[dayIndex], items };
+    onChange(updated);
+  };
+
+  const removeItem = (dayIndex: number, itemIndex: number) => {
+    const updated = [...agenda];
+    updated[dayIndex] = {
+      ...updated[dayIndex],
+      items: updated[dayIndex].items.filter((_, i) => i !== itemIndex),
+    };
+    onChange(updated);
+  };
+
+  const duplicateDay = (dayIndex: number) => {
+    const source = agenda[dayIndex];
+    const newDay: DayAgenda = {
+      dayLabel: `${source.dayLabel} (copy)`,
+      items: source.items.map((item) => ({
+        ...item,
+        id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      })),
+    };
+    onChange([...agenda, newDay]);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs tracking-[0.2em] uppercase text-muted-foreground flex items-center gap-2">
+          <Clock className="w-3.5 h-3.5" /> Day-by-Day Agenda
+        </h3>
+        <button
+          type="button"
+          onClick={addDay}
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+        >
+          <Plus className="w-3 h-3" /> Add Day
+        </button>
+      </div>
+
+      {agenda.length === 0 && (
+        <div className="text-center py-6 rounded-xl border border-dashed border-border/50">
+          <Clock className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
+          <p className="text-xs text-muted-foreground">No agenda configured yet</p>
+          <p className="text-[10px] text-muted-foreground/60 mt-0.5">A default agenda will be shown in the event detail view</p>
+          <button
+            type="button"
+            onClick={addDay}
+            className="mt-3 px-3 py-1.5 text-xs font-medium rounded-full transition-colors"
+            style={{ background: `${categoryColor}20`, color: categoryColor }}
+          >
+            + Add First Day
+          </button>
+        </div>
+      )}
+
+      {agenda.map((day, dayIdx) => (
+        <div key={dayIdx} className="rounded-xl border border-border/50 overflow-hidden">
+          {/* Day header */}
+          <div className="flex items-center gap-2 px-3 py-2.5 bg-muted/20 border-b border-border/30">
+            <input
+              value={day.dayLabel}
+              onChange={(e) => updateDayLabel(dayIdx, e.target.value)}
+              className="flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+              placeholder="Day label..."
+              maxLength={30}
+            />
+            <button
+              type="button"
+              onClick={() => duplicateDay(dayIdx)}
+              className="p-1 rounded hover:bg-muted/50 transition-colors"
+              title="Duplicate day"
+            >
+              <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={() => removeDay(dayIdx)}
+              className="p-1 rounded hover:bg-destructive/20 transition-colors"
+              title="Remove day"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-destructive/70" />
+            </button>
+          </div>
+
+          {/* Items */}
+          <div className="p-3 space-y-2">
+            {day.items.map((item, itemIdx) => (
+              <div key={item.id} className="flex items-start gap-2 p-2 rounded-lg bg-muted/15 border border-border/30">
+                <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+                  <div className="flex gap-2">
+                    <input
+                      type="time"
+                      value={item.time}
+                      onChange={(e) => updateItem(dayIdx, itemIdx, { time: e.target.value })}
+                      className="w-[90px] bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground"
+                    />
+                    <select
+                      value={item.type}
+                      onChange={(e) => updateItem(dayIdx, itemIdx, { type: e.target.value as AgendaItem['type'] })}
+                      className="bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground"
+                    >
+                      {AGENDA_ITEM_TYPES.map((t) => (
+                        <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <input
+                    value={item.title}
+                    onChange={(e) => updateItem(dayIdx, itemIdx, { title: e.target.value })}
+                    placeholder="Session title..."
+                    className="w-full bg-transparent text-xs font-medium text-foreground outline-none placeholder:text-muted-foreground/60"
+                    maxLength={100}
+                  />
+                  <input
+                    value={item.speaker || ''}
+                    onChange={(e) => updateItem(dayIdx, itemIdx, { speaker: e.target.value || undefined })}
+                    placeholder="Speaker (optional)"
+                    className="w-full bg-transparent text-[11px] text-muted-foreground outline-none placeholder:text-muted-foreground/40"
+                    maxLength={80}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeItem(dayIdx, itemIdx)}
+                  className="p-1 rounded hover:bg-destructive/20 transition-colors mt-0.5 shrink-0"
+                >
+                  <X className="w-3 h-3 text-muted-foreground" />
+                </button>
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => addItem(dayIdx)}
+              className="w-full py-2 rounded-lg border border-dashed border-border/50 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <Plus className="w-3 h-3" /> Add Session
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps) => {
   const isEditMode = !!editEvent;
   const [title, setTitle] = useState(editEvent?.title ?? '');
@@ -54,6 +244,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
   const [speakerName, setSpeakerName] = useState('');
   const [speakerTitle, setSpeakerTitle] = useState('');
   const [speakers, setSpeakers] = useState<Speaker[]>(editEvent?.speakers ?? []);
+  const [agenda, setAgenda] = useState<DayAgenda[]>(editEvent?.agenda ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validate = (): boolean => {
@@ -106,6 +297,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
       image: '',
       thumbnail,
       gallery: gallery.length > 0 ? gallery : undefined,
+      agenda: agenda.length > 0 ? agenda : undefined,
       speakers,
       attendees: parseInt(attendees) || 0,
       maxAttendees: parseInt(maxAttendees) || 100,
@@ -128,6 +320,7 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
     setRegistrationUrl(''); setIsFeatured(false); setCardType('holographic');
     setThumbnail(undefined); setGallery([]);
     setSpeakers([]); setSpeakerName(''); setSpeakerTitle('');
+    setAgenda([]);
     setErrors({});
   };
 
@@ -494,7 +687,10 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
                   >
                     <Plus className="w-4 h-4" />
                   </button>
-                </div>
+              </div>
+
+              {/* Agenda Editor */}
+              <AgendaEditor agenda={agenda} onChange={setAgenda} categoryColor={categoryColor} />
               </div>
             </div>
 

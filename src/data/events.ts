@@ -1,3 +1,16 @@
+export interface AgendaItem {
+  id: string;
+  time: string;
+  title: string;
+  speaker?: string;
+  type: 'talk' | 'workshop' | 'break' | 'keynote';
+}
+
+export interface DayAgenda {
+  dayLabel: string; // e.g. "Day 1", "Day 2" or a date string
+  items: AgendaItem[];
+}
+
 export interface DentalEvent {
   id: string;
   title: string;
@@ -22,6 +35,7 @@ export interface DentalEvent {
   registrationDeadline: string;
   registrationUrl?: string;
   cardType: 'holographic' | 'liquid' | 'portal';
+  agenda?: DayAgenda[];
 }
 
 export interface Speaker {
