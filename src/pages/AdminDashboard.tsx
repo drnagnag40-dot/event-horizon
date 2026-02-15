@@ -132,14 +132,16 @@ const AdminDashboard = () => {
   };
 
   const exportAsCSV = () => {
-    const headers = ['Title', 'Category', 'Date', 'End Date', 'City', 'Country', 'Location', 'Price', 'Attendees', 'Max Attendees', 'Featured', 'Registration Deadline', 'Tags', 'Speakers'];
-    const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+    const headers = ['ID', 'Title', 'Description', 'Category', 'Date', 'End Date', 'City', 'Country', 'Location', 'Lat', 'Lng', 'Price', 'Attendees', 'Max Attendees', 'Featured', 'Registration Deadline', 'Registration URL', 'Card Type', 'Tags', 'Speakers', 'Gallery'];
+    const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = events.map((e) => [
-      escape(e.title), escape(e.category), e.date, e.endDate || '',
-      escape(e.city), escape(e.country), escape(e.location), escape(e.price),
-      e.attendees, e.maxAttendees, e.isFeatured ? 'Yes' : 'No',
-      e.registrationDeadline, escape(e.tags.join('; ')),
+      escape(e.id), escape(e.title), escape(e.description), escape(e.category),
+      e.date, e.endDate || '', escape(e.city), escape(e.country), escape(e.location),
+      e.lat, e.lng, escape(e.price), e.attendees, e.maxAttendees,
+      e.isFeatured ? 'Yes' : 'No', e.registrationDeadline, escape(e.registrationUrl || ''),
+      escape(e.cardType), escape(e.tags.join('; ')),
       escape(e.speakers.map((s) => `${s.name} (${s.title})`).join('; ')),
+      escape((e.gallery || []).join('; ')),
     ].join(','));
     downloadFile([headers.join(','), ...rows].join('\n'), 'dental-events.csv', 'text/csv');
     toast({ title: 'Exported', description: `${events.length} events exported as CSV.` });
