@@ -34,10 +34,10 @@ export default function EventMarquee({ onEventClick }: { onEventClick?: (event: 
 function MarqueeChip({ event, color, onClick }: { event: DentalEvent; color: string; onClick: () => void }) {
   return (
     <div
-      className="flex-shrink-0 flex items-center gap-2.5 px-5 py-2.5 rounded-full border backdrop-blur-sm transition-all duration-300 hover:scale-105 group cursor-pointer"
+      className="flex-shrink-0 flex items-center gap-2.5 px-5 py-2.5 rounded-full border backdrop-blur-xl bg-card/30 shadow-lg shadow-black/5 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-primary/10 group cursor-pointer"
       style={{
-        borderColor: `${color}25`,
-        background: `linear-gradient(135deg, ${color}08, ${color}04)`,
+        borderColor: `${color}30`,
+        background: `linear-gradient(135deg, hsl(var(--card) / 0.25), ${color}10)`,
       }}
       onClick={onClick}
     >
