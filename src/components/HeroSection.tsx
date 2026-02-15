@@ -1,14 +1,12 @@
 import { useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ArrowDown, Map, Mail, X } from 'lucide-react';
-import { useIsMobile } from '@/hooks/use-mobile';
 import NewsletterSubscription from './NewsletterSubscription';
 
 const GlobeScene = lazy(() => import('./GlobeScene'));
 
 export default function HeroSection({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   const [showNewsletter, setShowNewsletter] = useState(false);
-  const isMobile = useIsMobile();
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -21,19 +19,10 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         }}
       />
 
-      {/* 3D Globe — skip on mobile for performance, show animated gradient instead */}
-      {isMobile ? (
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-accent/10 animate-pulse" />
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-primary/5 blur-[80px]" />
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full border border-primary/10" />
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full border border-primary/5" />
-        </div>
-      ) : (
-        <Suspense fallback={null}>
-          <GlobeScene />
-        </Suspense>
-      )}
+      {/* 3D Globe — lazy loaded */}
+      <Suspense fallback={null}>
+        <GlobeScene />
+      </Suspense>
 
       {/* Content overlay */}
       <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
