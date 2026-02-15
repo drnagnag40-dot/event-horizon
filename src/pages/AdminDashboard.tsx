@@ -19,6 +19,7 @@ import DeleteConfirmDialog from '@/components/admin/DeleteConfirmDialog';
 import ImportEventsModal from '@/components/admin/ImportEventsModal';
 import SponsoredContentManager from '@/components/admin/SponsoredContentManager';
 import BlogManager from '@/components/admin/BlogManager';
+import SubscriberManager from '@/components/admin/SubscriberManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { toast } from '@/hooks/use-toast';
 
@@ -258,6 +259,14 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.4 }}
         >
           <BlogManager articles={blogArticles} onUpdate={setBlogArticles} />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+        >
+          <SubscriberManager />
         </motion.div>
       </main>
 

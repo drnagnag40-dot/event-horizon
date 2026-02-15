@@ -1,5 +1,6 @@
-import { Calendar, Users, Globe, TrendingUp, Eye, MousePointerClick } from 'lucide-react';
+import { Calendar, Users, Globe, TrendingUp, Eye, MousePointerClick, Mail } from 'lucide-react';
 import { DentalEvent } from '@/data/events';
+import { getSubscribers } from '@/data/subscribers';
 
 interface AdminStatsCardsProps {
   events: DentalEvent[];
@@ -10,6 +11,7 @@ const AdminStatsCards = ({ events }: AdminStatsCardsProps) => {
   const totalCapacity = events.reduce((sum, e) => sum + e.maxAttendees, 0);
   const uniqueCountries = new Set(events.map((e) => e.country)).size;
   const featuredCount = events.filter((e) => e.isFeatured).length;
+  const subscriberCount = getSubscribers().length;
 
   const stats = [
     {
@@ -59,6 +61,14 @@ const AdminStatsCards = ({ events }: AdminStatsCardsProps) => {
       change: '+23% vs last month',
       color: 'text-glow-primary',
       bg: 'bg-glow-primary/10',
+    },
+    {
+      label: 'Subscribers',
+      value: subscriberCount,
+      icon: Mail,
+      change: 'Newsletter signups',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
   ];
 

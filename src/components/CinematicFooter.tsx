@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Instagram, Twitter, Linkedin, Youtube, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Send, Instagram, Twitter, Linkedin, Youtube, ArrowUpRight, Sparkles, Loader2 } from 'lucide-react';
 import footerMap from '@/assets/footer-worldmap.jpg';
+import { addSubscriber } from '@/data/subscribers';
+import { toast } from '@/hooks/use-toast';
 
 const SOCIAL_LINKS = [
   { icon: Instagram, label: 'Instagram', href: '#' },
@@ -18,14 +20,28 @@ const FOOTER_LINKS = {
 
 export default function CinematicFooter() {
   const [email, setEmail] = useState('');
+  const [firstName, setFirstName] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
+    if (!email || !firstName) return;
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 500));
+    const result = addSubscriber({
+      email, firstName, lastName: '', professionalRole: 'Other',
+      eventInterests: ['Conferences & Summits'], geographicInterest: 'Global Events',
+      notificationFrequency: 'weekly',
+    });
+    setLoading(false);
+    if (result.success) {
       setSubscribed(true);
-      setEmail('');
+      toast({ title: '🎉 Subscribed!', description: 'You\'ll receive curated dental event updates.' });
+      setEmail(''); setFirstName('');
       setTimeout(() => setSubscribed(false), 4000);
+    } else {
+      toast({ title: 'Already subscribed', description: result.message, variant: 'destructive' });
     }
   };
 
@@ -66,29 +82,19 @@ export default function CinematicFooter() {
             Get curated event recommendations, early-bird access, and exclusive speaker announcements delivered weekly.
           </p>
 
-          <form onSubmit={handleSubmit} className="flex items-center max-w-md mx-auto">
-            <div className="relative flex-1 group">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                className="w-full px-5 py-3.5 rounded-l-full bg-card border border-border border-r-0 text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors"
-                required
-              />
-              <div className="absolute inset-0 rounded-l-full opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none"
-                style={{ boxShadow: '0 0 30px hsl(var(--primary) / 0.15)' }}
-              />
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto">
+            <div className="relative flex-1 w-full group">
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your@email.com"
+                className="w-full px-5 py-3.5 rounded-full bg-card border border-border text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors" required />
             </div>
-            <motion.button
-              type="submit"
-              className="btn-magnetic px-6 py-3.5 rounded-r-full text-primary-foreground text-sm font-medium flex items-center gap-2 shrink-0"
+            <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name"
+              className="w-full sm:w-36 px-5 py-3.5 rounded-full bg-card border border-border text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors" required />
+            <motion.button type="submit" disabled={loading}
+              className="btn-magnetic px-6 py-3.5 rounded-full text-primary-foreground text-sm font-medium flex items-center gap-2 shrink-0 disabled:opacity-50 w-full sm:w-auto justify-center"
               whileTap={{ scale: 0.95 }}
             >
               <span className="relative z-10 flex items-center gap-2">
-                {subscribed ? 'Subscribed ✓' : (
-                  <>Subscribe <Send className="w-3.5 h-3.5" /></>
-                )}
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : subscribed ? 'Subscribed ✓' : (<>Subscribe <Send className="w-3.5 h-3.5" /></>)}
               </span>
             </motion.button>
           </form>
