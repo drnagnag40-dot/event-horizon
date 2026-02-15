@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Handshake, Plus, Trash2, ExternalLink, Image as ImageIcon, X } from 'lucide-react';
+import { Handshake, Plus, Trash2, ExternalLink, Image as ImageIcon, X, Pencil } from 'lucide-react';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { toast } from '@/hooks/use-toast';
 
@@ -10,11 +10,33 @@ interface Props {
 }
 
 export default function PartnersManager({ partners, onUpdate }: Props) {
-  const [showAdd, setShowAdd] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [logo, setLogo] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const resetForm = () => {
+    setName('');
+    setUrl('');
+    setLogo('');
+    setEditingPartner(null);
+    setShowForm(false);
+  };
+
+  const openAdd = () => {
+    resetForm();
+    setShowForm(true);
+  };
+
+  const openEdit = (p: Partner) => {
+    setEditingPartner(p);
+    setName(p.name);
+    setUrl(p.url || '');
+    setLogo(p.logo);
+    setShowForm(true);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -28,20 +50,28 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
     reader.readAsDataURL(file);
   };
 
-  const handleAdd = () => {
+  const handleSubmit = () => {
     if (!name.trim()) return;
-    const newPartner: Partner = {
-      id: `p-${Date.now()}`,
-      name: name.trim(),
-      logo,
-      url: url.trim() || undefined,
-    };
-    onUpdate([...partners, newPartner]);
-    toast({ title: 'Partner added', description: `"${newPartner.name}" has been added.` });
-    setName('');
-    setUrl('');
-    setLogo('');
-    setShowAdd(false);
+
+    if (editingPartner) {
+      const updated = partners.map((p) =>
+        p.id === editingPartner.id
+          ? { ...p, name: name.trim(), logo, url: url.trim() || undefined }
+          : p
+      );
+      onUpdate(updated);
+      toast({ title: 'Partner updated', description: `"${name.trim()}" has been updated.` });
+    } else {
+      const newPartner: Partner = {
+        id: `p-${Date.now()}`,
+        name: name.trim(),
+        logo,
+        url: url.trim() || undefined,
+      };
+      onUpdate([...partners, newPartner]);
+      toast({ title: 'Partner added', description: `"${newPartner.name}" has been added.` });
+    }
+    resetForm();
   };
 
   const handleDelete = (id: string) => {
@@ -59,7 +89,7 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
           <span className="text-xs text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-full">{partners.length}</span>
         </div>
         <motion.button
-          onClick={() => setShowAdd(true)}
+          onClick={openAdd}
           className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
@@ -89,9 +119,14 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
                 </a>
               )}
             </div>
-            <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors flex-shrink-0">
-              <Trash2 className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <button onClick={() => openEdit(p)} className="p-1.5 rounded-full hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" aria-label="Edit partner">
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete partner">
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -100,16 +135,16 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
         <p className="text-center text-muted-foreground text-sm py-8">No partners yet. Click "Add Partner" to get started.</p>
       )}
 
-      {/* Add Partner Modal */}
+      {/* Add / Edit Partner Modal */}
       <AnimatePresence>
-        {showAdd && (
+        {showForm && (
           <motion.div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setShowAdd(false)} />
+            <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={resetForm} />
             <motion.div className="relative w-full max-w-md glass-heavy rounded-2xl border border-border/50 p-6 shadow-2xl" initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}>
-              <button onClick={() => setShowAdd(false)} className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-muted/50 text-muted-foreground" aria-label="Close">
+              <button onClick={resetForm} className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-muted/50 text-muted-foreground" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
-              <h3 className="font-display text-lg font-bold mb-4">Add Partner</h3>
+              <h3 className="font-display text-lg font-bold mb-4">{editingPartner ? 'Edit Partner' : 'Add Partner'}</h3>
 
               <div className="space-y-4">
                 <div>
@@ -138,13 +173,13 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
                   )}
                 </div>
                 <motion.button
-                  onClick={handleAdd}
+                  onClick={handleSubmit}
                   disabled={!name.trim()}
                   className="w-full py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  Add Partner
+                  {editingPartner ? 'Save Changes' : 'Add Partner'}
                 </motion.button>
               </div>
             </motion.div>
