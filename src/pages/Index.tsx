@@ -29,6 +29,7 @@ const ArticleSlider = lazy(() => import('@/components/ArticleSlider'));
 const NewsletterModal = lazy(() => import('@/components/NewsletterModal'));
 const NewsletterCTA = lazy(() => import('@/components/NewsletterCTA'));
 const TrustedPartners = lazy(() => import('@/components/TrustedPartners'));
+const InstallPromptBanner = lazy(() => import('@/components/InstallPromptBanner'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -180,6 +181,7 @@ const Index = () => {
               {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} onBackToGlobe={() => { setDetailEvent(null); setMapOpen(true); }} />}
             </AnimatePresence>
             <NewsletterModal />
+            <InstallPromptBanner />
           </Suspense>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
