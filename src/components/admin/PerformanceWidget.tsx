@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Gauge, Zap, Image, Layout, MousePointerClick, Clock, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Gauge, Zap, Image, Layout, MousePointerClick, Clock, RefreshCw, AlertTriangle, CheckCircle, Lightbulb, ChevronDown, ChevronUp, ExternalLink, ArrowRight, FileCode, ImageIcon, Server, Code2, Layers } from 'lucide-react';
 
 interface WebVital {
   name: string;
@@ -233,7 +233,331 @@ const PerformanceWidget = () => {
             </div>
           </div>
         </div>
-      )}
+        )}
+
+        {/* Recommendations Section */}
+        {!loading && vitals.length > 0 && (
+          <RecommendationsSection vitals={vitals} />
+        )}
+      </div>
+    );
+  };
+
+/* ─── Recommendations ─── */
+
+interface Recommendation {
+  id: string;
+  title: string;
+  metric: string;
+  impact: 'high' | 'medium' | 'low';
+  category: 'performance' | 'images' | 'code' | 'server' | 'layout';
+  description: string;
+  steps: string[];
+  learnMoreUrl: string;
+  icon: typeof Zap;
+  estimatedSaving: string;
+}
+
+const impactColors = {
+  high: { text: 'text-red-400', bg: 'bg-red-500/10', label: 'High Impact' },
+  medium: { text: 'text-amber-400', bg: 'bg-amber-500/10', label: 'Medium Impact' },
+  low: { text: 'text-blue-400', bg: 'bg-blue-500/10', label: 'Low Impact' },
+};
+
+const categoryIcons: Record<string, typeof Zap> = {
+  performance: Zap,
+  images: ImageIcon,
+  code: Code2,
+  server: Server,
+  layout: Layers,
+};
+
+const allRecommendations: Recommendation[] = [
+  {
+    id: 'lcp-images',
+    title: 'Preload Largest Contentful Paint image',
+    metric: 'LCP',
+    impact: 'high',
+    category: 'images',
+    description: 'The LCP element is often a hero image. Preloading it ensures the browser fetches it as early as possible, reducing render time significantly.',
+    steps: [
+      'Identify the LCP element using Chrome DevTools → Performance tab',
+      'Add <link rel="preload" as="image" href="..."> in your HTML <head>',
+      'Use fetchpriority="high" on the LCP <img> element',
+      'Serve images in modern formats (WebP/AVIF) with proper srcset',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/optimize-lcp',
+    icon: ImageIcon,
+    estimatedSaving: '200–800ms',
+  },
+  {
+    id: 'lcp-render-blocking',
+    title: 'Eliminate render-blocking resources',
+    metric: 'LCP',
+    impact: 'high',
+    category: 'code',
+    description: 'CSS and synchronous JS in the <head> block rendering. Inlining critical CSS and deferring non-essential scripts reduces time to first render.',
+    steps: [
+      'Inline critical above-the-fold CSS directly in <head>',
+      'Async-load remaining stylesheets with media="print" onload trick',
+      'Add defer or async to non-critical <script> tags',
+      'Use dynamic import() for below-the-fold components',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/render-blocking-resources',
+    icon: FileCode,
+    estimatedSaving: '300–1200ms',
+  },
+  {
+    id: 'fid-long-tasks',
+    title: 'Break up long tasks on the main thread',
+    metric: 'FID',
+    impact: 'medium',
+    category: 'code',
+    description: 'JavaScript tasks longer than 50ms block the main thread, delaying user interaction response. Breaking them into smaller chunks improves responsiveness.',
+    steps: [
+      'Profile your page with Chrome DevTools → Performance panel',
+      'Identify tasks > 50ms (marked with red corners)',
+      'Use requestIdleCallback() or scheduler.yield() to break up work',
+      'Move heavy computations to Web Workers',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/optimize-long-tasks',
+    icon: Code2,
+    estimatedSaving: '50–200ms',
+  },
+  {
+    id: 'cls-dimensions',
+    title: 'Set explicit dimensions on images & embeds',
+    metric: 'CLS',
+    impact: 'high',
+    category: 'layout',
+    description: 'Content that loads without reserved space causes layout shifts. Setting width/height or aspect-ratio prevents unexpected jumps.',
+    steps: [
+      'Add width and height attributes to all <img> tags',
+      'Use CSS aspect-ratio for responsive containers',
+      'Reserve space for ads/embeds with min-height placeholders',
+      'Avoid inserting content above existing visible content',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/optimize-cls',
+    icon: Layers,
+    estimatedSaving: '0.05–0.15 CLS',
+  },
+  {
+    id: 'cls-fonts',
+    title: 'Prevent font-swap layout shifts',
+    metric: 'CLS',
+    impact: 'medium',
+    category: 'layout',
+    description: 'Web fonts loading after initial render cause text to reflow. Using font-display: swap with size-adjusted fallbacks minimizes visual shifts.',
+    steps: [
+      'Preload critical fonts: <link rel="preload" as="font" crossorigin>',
+      'Use font-display: swap in @font-face declarations',
+      'Set size-adjust, ascent-override on fallback fonts to match metrics',
+      'Consider self-hosting fonts for faster loading',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/optimize-cls#web-fonts',
+    icon: FileCode,
+    estimatedSaving: '0.02–0.08 CLS',
+  },
+  {
+    id: 'fcp-server',
+    title: 'Reduce server response time (TTFB)',
+    metric: 'FCP',
+    impact: 'medium',
+    category: 'server',
+    description: 'A fast server response is the foundation of all loading metrics. CDN caching, edge computing, and optimized backends make everything faster.',
+    steps: [
+      'Deploy static assets on a global CDN (Cloudflare, Vercel Edge)',
+      'Enable server-side caching with proper Cache-Control headers',
+      'Use HTTP/2 or HTTP/3 for multiplexed connections',
+      'Compress responses with Brotli (preferred) or Gzip',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/optimize-ttfb',
+    icon: Server,
+    estimatedSaving: '100–500ms',
+  },
+  {
+    id: 'inp-handlers',
+    title: 'Optimize event handlers for responsiveness',
+    metric: 'INP',
+    impact: 'medium',
+    category: 'code',
+    description: 'Slow event handlers delay visual feedback after user interaction. Keeping handler logic fast and deferring non-visual work improves perceived responsiveness.',
+    steps: [
+      'Separate urgent visual updates from non-urgent data processing',
+      'Use startTransition() for non-urgent React state updates',
+      'Debounce rapid-fire events (scroll, resize, input)',
+      'Avoid forced synchronous layouts (read then write DOM in sequence)',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/optimize-inp',
+    icon: MousePointerClick,
+    estimatedSaving: '30–150ms',
+  },
+  {
+    id: 'images-optimize',
+    title: 'Optimize and lazy-load offscreen images',
+    metric: 'LCP',
+    impact: 'medium',
+    category: 'images',
+    description: 'Unoptimized images are the #1 cause of slow pages. Modern formats, responsive sizing, and lazy loading dramatically reduce bandwidth and load times.',
+    steps: [
+      'Convert images to WebP or AVIF format (50–80% smaller)',
+      'Use srcset and sizes for responsive image delivery',
+      'Add loading="lazy" to all below-the-fold images',
+      'Resize images to match their display dimensions (no oversized files)',
+    ],
+    learnMoreUrl: 'https://web.dev/articles/fast#optimize_your_images',
+    icon: ImageIcon,
+    estimatedSaving: '500ms–2s',
+  },
+];
+
+const getRelevantRecommendations = (vitals: WebVital[]): Recommendation[] => {
+  const nonGoodMetrics = vitals.filter(v => v.rating !== 'good').map(v => v.name);
+  const relevant = allRecommendations.filter(r => nonGoodMetrics.includes(r.metric));
+
+  // Always include some general tips if everything is good
+  if (relevant.length === 0) {
+    return allRecommendations.slice(0, 3);
+  }
+
+  // Sort: high impact first
+  return relevant.sort((a, b) => {
+    const order = { high: 0, medium: 1, low: 2 };
+    return order[a.impact] - order[b.impact];
+  });
+};
+
+const RecommendationCard = ({ rec, index }: { rec: Recommendation; index: number }) => {
+  const [expanded, setExpanded] = useState(false);
+  const colors = impactColors[rec.impact];
+  const CatIcon = categoryIcons[rec.category] || Zap;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.05 }}
+      className="border border-border/40 rounded-lg overflow-hidden hover:border-border/70 transition-colors"
+    >
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="w-full text-left p-4 flex items-start gap-3"
+      >
+        <div className={`p-1.5 rounded-lg ${colors.bg} mt-0.5 shrink-0`}>
+          <CatIcon className={`w-4 h-4 ${colors.text}`} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap mb-1">
+            <span className="text-sm font-medium text-foreground">{rec.title}</span>
+            <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>
+              {colors.label}
+            </span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted/50 text-muted-foreground font-mono">
+              {rec.metric}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground line-clamp-1">{rec.description}</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 mt-1">
+          <span className="text-[10px] text-muted-foreground hidden sm:block">~{rec.estimatedSaving}</span>
+          {expanded ? (
+            <ChevronUp className="w-4 h-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+          )}
+        </div>
+      </button>
+
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden"
+          >
+            <div className="px-4 pb-4 pt-0 space-y-3 border-t border-border/30">
+              <p className="text-xs text-muted-foreground pt-3">{rec.description}</p>
+              <div className="space-y-2">
+                <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider">How to fix</span>
+                <ol className="space-y-1.5">
+                  {rec.steps.map((step, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="flex items-center justify-center w-4 h-4 rounded-full bg-primary/10 text-primary text-[10px] font-bold shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[10px] text-muted-foreground">
+                  Estimated saving: <span className="font-semibold text-foreground">{rec.estimatedSaving}</span>
+                </span>
+                <a
+                  href={rec.learnMoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/80 transition-colors"
+                >
+                  Learn more <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
+const RecommendationsSection = ({ vitals }: { vitals: WebVital[] }) => {
+  const [showAll, setShowAll] = useState(false);
+  const recommendations = getRelevantRecommendations(vitals);
+  const displayed = showAll ? recommendations : recommendations.slice(0, 4);
+  const hasMore = recommendations.length > 4;
+
+  const highCount = recommendations.filter(r => r.impact === 'high').length;
+  const medCount = recommendations.filter(r => r.impact === 'medium').length;
+
+  return (
+    <div className="border-t border-border/50">
+      <div className="p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-amber-500/10">
+              <Lightbulb className="w-5 h-5 text-amber-400" />
+            </div>
+            <div>
+              <h3 className="text-sm font-display font-bold text-foreground">Optimization Recommendations</h3>
+              <p className="text-[11px] text-muted-foreground">
+                {recommendations.length} suggestion{recommendations.length !== 1 ? 's' : ''} •
+                {highCount > 0 && ` ${highCount} high impact`}
+                {highCount > 0 && medCount > 0 && ' •'}
+                {medCount > 0 && ` ${medCount} medium impact`}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {displayed.map((rec, i) => (
+            <RecommendationCard key={rec.id} rec={rec} index={i} />
+          ))}
+        </div>
+
+        {hasMore && (
+          <button
+            onClick={() => setShowAll(!showAll)}
+            className="flex items-center gap-1.5 mx-auto text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          >
+            {showAll ? 'Show fewer' : `Show ${recommendations.length - 4} more`}
+            <ArrowRight className={`w-3.5 h-3.5 transition-transform ${showAll ? 'rotate-90' : ''}`} />
+          </button>
+        )}
+      </div>
     </div>
   );
 };
