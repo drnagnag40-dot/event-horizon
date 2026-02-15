@@ -54,7 +54,7 @@ function PartnerCard({ partner }: { partner: Partner }) {
   return (
     <Wrapper
       {...linkProps}
-      className="flex-shrink-0 flex items-center justify-center w-40 h-20 sm:w-48 sm:h-24 rounded-xl border border-border/30 bg-card/40 backdrop-blur-sm px-6 transition-all duration-300 hover:scale-105 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 cursor-pointer"
+      className="flex-shrink-0 flex items-center justify-center w-40 h-20 sm:w-48 sm:h-24 rounded-xl border border-border/30 bg-card/25 backdrop-blur-xl shadow-lg shadow-black/5 px-6 transition-all duration-300 hover:scale-105 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 cursor-pointer"
     >
       {partner.logo ? (
         <img
