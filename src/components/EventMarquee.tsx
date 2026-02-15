@@ -6,6 +6,10 @@ const items = [...MOCK_EVENTS, ...MOCK_EVENTS]; // duplicate for seamless loop
 export default function EventMarquee({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   return (
     <section className="py-6 overflow-hidden relative group/marquee">
+      {/* Animated gradient border — top & bottom */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent animate-[shimmer-x_4s_linear_infinite] bg-[length:200%_100%]" />
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent animate-[shimmer-x_5s_linear_infinite_reverse] bg-[length:200%_100%]" />
+
       {/* Edge fades */}
       <div className="absolute inset-y-0 left-0 w-24 z-10 bg-gradient-to-r from-background to-transparent pointer-events-none" />
       <div className="absolute inset-y-0 right-0 w-24 z-10 bg-gradient-to-l from-background to-transparent pointer-events-none" />
