@@ -8,6 +8,24 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { SingleImageUpload, GalleryUpload } from './ImageUpload';
 import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+  arrayMove,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -37,12 +55,99 @@ const TYPE_LABELS: Record<AgendaItem['type'], string> = {
   break: '☕ Break',
 };
 
+/* ─── Sortable Agenda Item ─── */
+function SortableAgendaItem({ item, dayIdx, itemIdx, onUpdate, onRemove }: {
+  item: AgendaItem;
+  dayIdx: number;
+  itemIdx: number;
+  onUpdate: (dayIndex: number, itemIndex: number, patch: Partial<AgendaItem>) => void;
+  onRemove: (dayIndex: number, itemIndex: number) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-start gap-2 p-2 rounded-lg bg-muted/15 border border-border/30 ${isDragging ? 'shadow-lg ring-1 ring-primary/30' : ''}`}
+    >
+      <button
+        type="button"
+        className="p-1 rounded hover:bg-muted/50 transition-colors mt-1 shrink-0 cursor-grab active:cursor-grabbing touch-none"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="w-3.5 h-3.5 text-muted-foreground/60" />
+      </button>
+      <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+        <div className="flex gap-2">
+          <input
+            type="time"
+            value={item.time}
+            onChange={(e) => onUpdate(dayIdx, itemIdx, { time: e.target.value })}
+            className="w-[90px] bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground"
+          />
+          <select
+            value={item.type}
+            onChange={(e) => onUpdate(dayIdx, itemIdx, { type: e.target.value as AgendaItem['type'] })}
+            className="bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground"
+          >
+            {AGENDA_ITEM_TYPES.map((t) => (
+              <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+            ))}
+          </select>
+        </div>
+        <input
+          value={item.title}
+          onChange={(e) => onUpdate(dayIdx, itemIdx, { title: e.target.value })}
+          placeholder="Session title..."
+          className="w-full bg-transparent text-xs font-medium text-foreground outline-none placeholder:text-muted-foreground/60"
+          maxLength={100}
+        />
+        <input
+          value={item.speaker || ''}
+          onChange={(e) => onUpdate(dayIdx, itemIdx, { speaker: e.target.value || undefined })}
+          placeholder="Speaker (optional)"
+          className="w-full bg-transparent text-[11px] text-muted-foreground outline-none placeholder:text-muted-foreground/40"
+          maxLength={80}
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => onRemove(dayIdx, itemIdx)}
+        className="p-1 rounded hover:bg-destructive/20 transition-colors mt-0.5 shrink-0"
+      >
+        <X className="w-3 h-3 text-muted-foreground" />
+      </button>
+    </div>
+  );
+}
+
 /* ─── Agenda Editor ─── */
 function AgendaEditor({ agenda, onChange, categoryColor }: {
   agenda: DayAgenda[];
   onChange: (a: DayAgenda[]) => void;
   categoryColor: string;
 }) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
   const addDay = () => {
     onChange([...agenda, { dayLabel: `Day ${agenda.length + 1}`, items: [] }]);
   };
@@ -96,6 +201,18 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
       })),
     };
     onChange([...agenda, newDay]);
+  };
+
+  const handleDragEnd = (dayIdx: number) => (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const updated = [...agenda];
+    const items = [...updated[dayIdx].items];
+    const oldIndex = items.findIndex((i) => i.id === active.id);
+    const newIndex = items.findIndex((i) => i.id === over.id);
+    updated[dayIdx] = { ...updated[dayIdx], items: arrayMove(items, oldIndex, newIndex) };
+    onChange(updated);
   };
 
   return (
@@ -158,52 +275,27 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
             </button>
           </div>
 
-          {/* Items */}
+          {/* Items with drag-and-drop */}
           <div className="p-3 space-y-2">
-            {day.items.map((item, itemIdx) => (
-              <div key={item.id} className="flex items-start gap-2 p-2 rounded-lg bg-muted/15 border border-border/30">
-                <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                  <div className="flex gap-2">
-                    <input
-                      type="time"
-                      value={item.time}
-                      onChange={(e) => updateItem(dayIdx, itemIdx, { time: e.target.value })}
-                      className="w-[90px] bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground"
-                    />
-                    <select
-                      value={item.type}
-                      onChange={(e) => updateItem(dayIdx, itemIdx, { type: e.target.value as AgendaItem['type'] })}
-                      className="bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground"
-                    >
-                      {AGENDA_ITEM_TYPES.map((t) => (
-                        <option key={t} value={t}>{TYPE_LABELS[t]}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <input
-                    value={item.title}
-                    onChange={(e) => updateItem(dayIdx, itemIdx, { title: e.target.value })}
-                    placeholder="Session title..."
-                    className="w-full bg-transparent text-xs font-medium text-foreground outline-none placeholder:text-muted-foreground/60"
-                    maxLength={100}
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd(dayIdx)}
+              modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+            >
+              <SortableContext items={day.items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+                {day.items.map((item, itemIdx) => (
+                  <SortableAgendaItem
+                    key={item.id}
+                    item={item}
+                    dayIdx={dayIdx}
+                    itemIdx={itemIdx}
+                    onUpdate={updateItem}
+                    onRemove={removeItem}
                   />
-                  <input
-                    value={item.speaker || ''}
-                    onChange={(e) => updateItem(dayIdx, itemIdx, { speaker: e.target.value || undefined })}
-                    placeholder="Speaker (optional)"
-                    className="w-full bg-transparent text-[11px] text-muted-foreground outline-none placeholder:text-muted-foreground/40"
-                    maxLength={80}
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeItem(dayIdx, itemIdx)}
-                  className="p-1 rounded hover:bg-destructive/20 transition-colors mt-0.5 shrink-0"
-                >
-                  <X className="w-3 h-3 text-muted-foreground" />
-                </button>
-              </div>
-            ))}
+                ))}
+              </SortableContext>
+            </DndContext>
 
             <button
               type="button"
@@ -218,7 +310,6 @@ function AgendaEditor({ agenda, onChange, categoryColor }: {
     </div>
   );
 }
-
 const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps) => {
   const isEditMode = !!editEvent;
   const [title, setTitle] = useState(editEvent?.title ?? '');
