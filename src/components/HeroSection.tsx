@@ -1,8 +1,11 @@
-import { motion } from 'framer-motion';
-import { Search, ArrowDown, Map } from 'lucide-react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, ArrowDown, Map, Mail, X } from 'lucide-react';
 import GlobeScene from './GlobeScene';
+import NewsletterSubscription from './NewsletterSubscription';
 
 export default function HeroSection({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
+  const [showNewsletter, setShowNewsletter] = useState(false);
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background gradient layers */}
@@ -57,11 +60,11 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             transition={{ delay: 0.8, duration: 0.8 }}
           >
             <button
-              onClick={onSearchClick}
+              onClick={() => setShowNewsletter(true)}
               className="btn-magnetic text-primary-foreground px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 sm:gap-3 relative overflow-hidden group w-full sm:w-auto justify-center"
             >
-              <Search className="w-5 h-5 relative z-10" />
-              <span className="relative z-10">Explore Events</span>
+              <Mail className="w-5 h-5 relative z-10" />
+              <span className="relative z-10">Event Updates</span>
             </button>
 
             <button
@@ -100,6 +103,25 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           ))}
         </motion.div>
       </div>
+
+      {/* Newsletter overlay */}
+      <AnimatePresence>
+        {showNewsletter && (
+          <motion.div className="fixed inset-0 z-[9998] flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setShowNewsletter(false)} />
+            <motion.div className="relative w-full max-w-md glass-heavy rounded-2xl border border-border/50 p-6 sm:p-8 shadow-2xl" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 30 }}>
+              <button onClick={() => setShowNewsletter(false)} className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+              <div className="text-center mb-6">
+                <h3 className="font-display text-xl font-bold text-foreground">Get Event Updates</h3>
+                <p className="text-sm text-muted-foreground mt-1">Curated dental event notifications delivered to your inbox.</p>
+              </div>
+              <NewsletterSubscription onSuccess={() => setShowNewsletter(false)} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Scroll indicator */}
       <motion.div
