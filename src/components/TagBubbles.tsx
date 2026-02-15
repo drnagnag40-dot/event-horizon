@@ -248,7 +248,7 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
           {bubbles.map((b) => (
             <motion.button
               key={b.id}
-              className="absolute flex items-center justify-center rounded-full font-display text-xs font-semibold whitespace-nowrap select-none transition-shadow duration-200 backdrop-blur-md"
+              className="absolute flex items-center justify-center rounded-full font-display text-xs font-semibold whitespace-nowrap select-none backdrop-blur-md"
               style={{
                 left: b.x - b.radius,
                 top: b.y - b.radius,
@@ -262,9 +262,15 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
                 boxShadow: b.selected
                   ? `0 0 24px ${b.color}60, 0 0 48px ${b.color}20, inset 0 1px 0 hsl(0 0% 100% / 0.15)`
                   : `inset 0 1px 0 hsl(0 0% 100% / 0.06)`,
+                transition: 'box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease',
               }}
               onClick={() => handleBubbleClick(b)}
-              whileHover={{ scale: 1.15, boxShadow: `0 0 20px ${b.color}40` }}
+              whileHover={{
+                scale: 1.15,
+                boxShadow: b.selected
+                  ? `0 0 32px ${b.color}80, 0 0 64px ${b.color}30, 0 4px 20px ${b.color}25`
+                  : `0 0 24px ${b.color}50, 0 0 48px ${b.color}15, 0 4px 16px ${b.color}20, inset 0 1px 0 hsl(0 0% 100% / 0.1)`,
+              }}
               whileTap={{ scale: 0.95 }}
             >
               <span className="relative z-10">{b.label}</span>
