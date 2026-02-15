@@ -26,6 +26,7 @@ const RotatingAdSlot = lazy(() => import('@/components/RotatingAdSlot'));
 const CinematicFooter = lazy(() => import('@/components/CinematicFooter'));
 const ArticleSlider = lazy(() => import('@/components/ArticleSlider'));
 const NewsletterModal = lazy(() => import('@/components/NewsletterModal'));
+const NewsletterCTA = lazy(() => import('@/components/NewsletterCTA'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -134,6 +135,10 @@ const Index = () => {
             {(() => { const slotAds = getAdsForSlot('pre-timeline'); return slotAds.length > 0 ? (
               <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['pre-timeline']} />
             ) : null; })()}
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <NewsletterCTA />
+            </motion.div>
 
             <motion.div id="calendar-section" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <CalendarView onEventClick={setDetailEvent} />
