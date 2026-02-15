@@ -5,7 +5,7 @@ import NewsletterSubscription from './NewsletterSubscription';
 
 const SHOWN_KEY = 'newsletter-modal-shown-session';
 
-export default function NewsletterModal() {
+export default function NewsletterModal({ externalOpen, onExternalClose }: { externalOpen?: boolean; onExternalClose?: () => void } = {}) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -44,8 +44,14 @@ export default function NewsletterModal() {
     return cleanup;
   }, []);
 
+  // Handle external open trigger
+  useEffect(() => {
+    if (externalOpen) setShow(true);
+  }, [externalOpen]);
+
   const dismiss = () => {
     setShow(false);
+    onExternalClose?.();
   };
 
   return (

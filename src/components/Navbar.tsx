@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 
-export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onSearchClick: () => void; onMapClick: () => void; onLogoClick?: () => void }) {
+export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetStartedClick }: { onSearchClick: () => void; onMapClick: () => void; onLogoClick?: () => void; onGetStartedClick?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
@@ -70,11 +70,11 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
               </motion.div>
             </AnimatePresence>
           </motion.button>
-          <a href="#events" className="btn-magnetic text-primary-foreground px-5 py-2 rounded-full text-sm font-medium relative overflow-hidden flex items-center gap-1.5 no-underline">
+          <button onClick={onGetStartedClick} className="btn-magnetic text-primary-foreground px-5 py-2 rounded-full text-sm font-medium relative overflow-hidden flex items-center gap-1.5 no-underline">
             <span className="relative z-10 flex items-center gap-1.5">
               Get Started <ArrowRight className="w-3.5 h-3.5" />
             </span>
-          </a>
+          </button>
         </div>
 
         {/* Mobile buttons */}
@@ -134,11 +134,11 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick }: { onS
                 <FileText className="w-4 h-4" /> Blog
               </Link>
               <div className="pt-2">
-                <a href="#events" onClick={() => setMenuOpen(false)} className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5 no-underline">
+                <button onClick={() => { onGetStartedClick?.(); setMenuOpen(false); }} className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5 no-underline">
                   <span className="relative z-10 flex items-center gap-1.5">
                     Get Started <ArrowRight className="w-3.5 h-3.5" />
                   </span>
-                </a>
+                </button>
               </div>
             </div>
           </motion.div>

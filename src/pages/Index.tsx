@@ -43,6 +43,7 @@ const Index = () => {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
   const [detailEvent, setDetailEvent] = useState<DentalEvent | null>(null);
+  const [newsletterOpen, setNewsletterOpen] = useState(false);
 
   // Load dynamic ads from localStorage (managed by admin dashboard)
   const FALLBACK_IMAGES: Record<string, string> = {
@@ -112,7 +113,7 @@ const Index = () => {
             description={detailEvent ? detailEvent.description : undefined}
             jsonLd={detailEvent ? eventJsonLd(detailEvent) : eventListJsonLd(MOCK_EVENTS)}
           />
-          <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} />
+          <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} onGetStartedClick={() => setNewsletterOpen(true)} />
 
           <Suspense fallback={null}>
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -180,7 +181,7 @@ const Index = () => {
             <AnimatePresence>
               {detailEvent && <EventDetailModal event={detailEvent} onClose={() => setDetailEvent(null)} onBackToGlobe={() => { setDetailEvent(null); setMapOpen(true); }} />}
             </AnimatePresence>
-            <NewsletterModal />
+            <NewsletterModal externalOpen={newsletterOpen} onExternalClose={() => setNewsletterOpen(false)} />
             <InstallPromptBanner />
           </Suspense>
 
