@@ -74,10 +74,13 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
     resetForm();
   };
 
-  const handleDelete = (id: string) => {
-    const p = partners.find((x) => x.id === id);
-    onUpdate(partners.filter((x) => x.id !== id));
-    toast({ title: 'Partner removed', description: `"${p?.name}" has been removed.`, variant: 'destructive' });
+  const [deleteTarget, setDeleteTarget] = useState<Partner | null>(null);
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    onUpdate(partners.filter((x) => x.id !== deleteTarget.id));
+    toast({ title: 'Partner removed', description: `"${deleteTarget.name}" has been removed.`, variant: 'destructive' });
+    setDeleteTarget(null);
   };
 
   return (
@@ -123,7 +126,7 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
               <button onClick={() => openEdit(p)} className="p-1.5 rounded-full hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" aria-label="Edit partner">
                 <Pencil className="w-4 h-4" />
               </button>
-              <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete partner">
+              <button onClick={() => setDeleteTarget(p)} className="p-1.5 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete partner">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
@@ -180,6 +183,39 @@ export default function PartnersManager({ partners, onUpdate }: Props) {
                   whileTap={{ scale: 0.98 }}
                 >
                   {editingPartner ? 'Save Changes' : 'Add Partner'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Delete Confirmation Dialog */}
+      <AnimatePresence>
+        {deleteTarget && (
+          <motion.div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setDeleteTarget(null)} />
+            <motion.div className="relative w-full max-w-sm glass-heavy rounded-2xl border border-border/50 p-6 shadow-2xl" initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}>
+              <h3 className="font-display text-lg font-bold text-foreground mb-2">Delete Partner</h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Are you sure you want to remove <span className="font-semibold text-foreground">"{deleteTarget.name}"</span>? This action cannot be undone.
+              </p>
+              <div className="flex gap-3">
+                <motion.button
+                  onClick={() => setDeleteTarget(null)}
+                  className="flex-1 py-2.5 rounded-full border border-border/50 text-sm font-medium text-foreground"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  Cancel
+                </motion.button>
+                <motion.button
+                  onClick={confirmDelete}
+                  className="flex-1 py-2.5 rounded-full bg-destructive text-destructive-foreground text-sm font-medium"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  Delete
                 </motion.button>
               </div>
             </motion.div>
