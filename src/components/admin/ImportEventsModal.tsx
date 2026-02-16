@@ -49,8 +49,11 @@ function parseCSV(text: string): DentalEvent[] {
       return idx >= 0 ? values[idx] ?? '' : '';
     };
 
+    const rawCardType = get('Card Type')?.toLowerCase();
+    const cardType = CARD_TYPES.includes(rawCardType as any) ? rawCardType as typeof CARD_TYPES[number] : CARD_TYPES[Math.floor(Math.random() * CARD_TYPES.length)];
+
     return {
-      id: generateId(),
+      id: get('ID') || generateId(),
       title: get('Title') || 'Untitled Event',
       description: get('Description') || '',
       date: get('Date') || new Date().toISOString().split('T')[0],
@@ -75,7 +78,8 @@ function parseCSV(text: string): DentalEvent[] {
       isFeatured: get('Featured')?.toLowerCase() === 'yes',
       registrationDeadline: get('Registration Deadline') || '',
       registrationUrl: get('Registration URL') || undefined,
-      cardType: CARD_TYPES[Math.floor(Math.random() * CARD_TYPES.length)],
+      gallery: get('Gallery') ? get('Gallery').split(';').map((g) => g.trim()).filter(Boolean) : [],
+      cardType,
     };
   });
 }
