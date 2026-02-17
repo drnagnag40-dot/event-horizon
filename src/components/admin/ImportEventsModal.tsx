@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, FileJson, FileSpreadsheet, X, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Upload, FileJson, FileSpreadsheet, X, AlertCircle, CheckCircle2, ChevronDown } from 'lucide-react';
 import { DentalEvent, EventCategory } from '@/data/events';
 
 interface ImportEventsModalProps {
@@ -257,6 +257,24 @@ const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }:
                     <strong>{duplicateIds.length}</strong> duplicate event{duplicateIds.length !== 1 ? 's' : ''} found (IDs already exist).
                   </span>
                 </div>
+
+                {/* Collapsible duplicate list */}
+                <details className="mt-2 ml-6">
+                  <summary className="flex items-center gap-1 text-xs text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none [&>svg]:open:rotate-180">
+                    <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200" />
+                    Show duplicate events
+                  </summary>
+                  <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground max-h-32 overflow-y-auto">
+                    {parsed.filter((e) => duplicateIds.includes(e.id)).map((e) => (
+                      <li key={e.id} className="flex items-center gap-1.5 py-0.5">
+                        <span className="w-1 h-1 rounded-full bg-yellow-500 shrink-0" />
+                        <span className="truncate">{e.title}</span>
+                        <span className="font-mono text-[10px] text-muted-foreground/60 shrink-0">({e.id})</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+
                 <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer ml-6">
                   <input
                     type="checkbox"
