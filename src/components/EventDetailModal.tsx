@@ -547,10 +547,9 @@ export default function EventDetailModal({
                 href={event.registrationUrl || `https://eventadent.com/register/${event.id}/${event.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold text-primary-foreground no-underline transition-shadow"
+                className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold text-secondary-foreground no-underline transition-shadow bg-secondary hover:bg-secondary/90"
                 style={{
-                  background: `linear-gradient(135deg, ${color}, ${color}cc)`,
-                  boxShadow: `0 8px 30px ${color}40`,
+                  boxShadow: `0 8px 30px hsl(var(--secondary) / 0.4)`,
                 }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
