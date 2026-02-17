@@ -7,6 +7,7 @@ interface ImportEventsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onImport: (events: DentalEvent[]) => void;
+  existingEventIds?: string[];
 }
 
 const VALID_CATEGORIES: EventCategory[] = [
@@ -120,16 +121,20 @@ function parseJSON(text: string): DentalEvent[] {
   }));
 }
 
-const ImportEventsModal = ({ isOpen, onClose, onImport }: ImportEventsModalProps) => {
+const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }: ImportEventsModalProps) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<DentalEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
+  const [duplicateIds, setDuplicateIds] = useState<string[]>([]);
+  const [skipDuplicates, setSkipDuplicates] = useState(true);
 
   const reset = () => {
     setParsed(null);
     setError(null);
     setFileName('');
+    setDuplicateIds([]);
+    setSkipDuplicates(true);
     if (fileRef.current) fileRef.current.value = '';
   };
 
@@ -141,6 +146,11 @@ const ImportEventsModal = ({ isOpen, onClose, onImport }: ImportEventsModalProps
     try {
       const events = file.name.endsWith('.json') ? parseJSON(text) : parseCSV(text);
       if (events.length === 0) throw new Error('No valid events found in the file.');
+      
+      // Detect duplicates against existing events
+      const dupes = events.filter((e) => existingEventIds.includes(e.id)).map((e) => e.id);
+      setDuplicateIds(dupes);
+      
       setParsed(events);
     } catch (e: any) {
       setError(e.message || 'Failed to parse file.');
@@ -155,7 +165,14 @@ const ImportEventsModal = ({ isOpen, onClose, onImport }: ImportEventsModalProps
 
   const handleConfirm = () => {
     if (parsed) {
-      onImport(parsed);
+      const toImport = skipDuplicates
+        ? parsed.filter((e) => !duplicateIds.includes(e.id))
+        : parsed;
+      if (toImport.length === 0) {
+        setError('All events are duplicates. Nothing to import.');
+        return;
+      }
+      onImport(toImport);
       reset();
       onClose();
     }
@@ -231,6 +248,27 @@ const ImportEventsModal = ({ isOpen, onClose, onImport }: ImportEventsModalProps
               </div>
             )}
 
+            {/* Duplicate warning */}
+            {parsed && duplicateIds.length > 0 && (
+              <div className="mt-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 p-3 text-sm">
+                <div className="flex items-start gap-2 text-yellow-600 dark:text-yellow-400">
+                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <span>
+                    <strong>{duplicateIds.length}</strong> duplicate event{duplicateIds.length !== 1 ? 's' : ''} found (IDs already exist).
+                  </span>
+                </div>
+                <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer ml-6">
+                  <input
+                    type="checkbox"
+                    checked={skipDuplicates}
+                    onChange={(e) => setSkipDuplicates(e.target.checked)}
+                    className="rounded border-border accent-primary"
+                  />
+                  Skip duplicates and import only new events
+                </label>
+              </div>
+            )}
+
             {/* Actions */}
             <div className="mt-6 flex justify-end gap-3">
               <button onClick={handleClose} className="px-4 py-2 rounded-full text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -243,7 +281,10 @@ const ImportEventsModal = ({ isOpen, onClose, onImport }: ImportEventsModalProps
                 whileHover={parsed ? { scale: 1.03 } : {}}
                 whileTap={parsed ? { scale: 0.97 } : {}}
               >
-                Import {parsed ? `${parsed.length} Event${parsed.length !== 1 ? 's' : ''}` : ''}
+                Import {parsed
+                  ? `${skipDuplicates ? parsed.length - duplicateIds.length : parsed.length} Event${(skipDuplicates ? parsed.length - duplicateIds.length : parsed.length) !== 1 ? 's' : ''}`
+                  : ''
+                }
               </motion.button>
             </div>
           </motion.div>
