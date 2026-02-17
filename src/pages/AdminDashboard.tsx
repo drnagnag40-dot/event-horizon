@@ -334,6 +334,7 @@ const AdminDashboard = () => {
         isOpen={showImportModal}
         onClose={() => setShowImportModal(false)}
         onImport={handleImport}
+        existingEventIds={events.map((e) => e.id)}
       />
     </div>
     </AdminLoginGate>
