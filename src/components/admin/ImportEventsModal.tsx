@@ -127,14 +127,14 @@ const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }:
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
   const [duplicateIds, setDuplicateIds] = useState<string[]>([]);
-  const [skipDuplicates, setSkipDuplicates] = useState(true);
+  const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
 
   const reset = () => {
     setParsed(null);
     setError(null);
     setFileName('');
     setDuplicateIds([]);
-    setSkipDuplicates(true);
+    setSkippedIds(new Set());
     if (fileRef.current) fileRef.current.value = '';
   };
 
@@ -150,6 +150,7 @@ const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }:
       // Detect duplicates against existing events
       const dupes = events.filter((e) => existingEventIds.includes(e.id)).map((e) => e.id);
       setDuplicateIds(dupes);
+      setSkippedIds(new Set(dupes)); // skip all duplicates by default
       
       setParsed(events);
     } catch (e: any) {
@@ -165,9 +166,7 @@ const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }:
 
   const handleConfirm = () => {
     if (parsed) {
-      const toImport = skipDuplicates
-        ? parsed.filter((e) => !duplicateIds.includes(e.id))
-        : parsed;
+      const toImport = parsed.filter((e) => !skippedIds.has(e.id));
       if (toImport.length === 0) {
         setError('All events are duplicates. Nothing to import.');
         return;
@@ -258,32 +257,57 @@ const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }:
                   </span>
                 </div>
 
-                {/* Collapsible duplicate list */}
-                <details className="mt-2 ml-6">
+                {/* Collapsible duplicate list with per-event controls */}
+                <details className="mt-2 ml-6" open>
                   <summary className="flex items-center gap-1 text-xs text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none [&>svg]:open:rotate-180">
                     <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200" />
-                    Show duplicate events
+                    Manage duplicates
                   </summary>
-                  <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground max-h-32 overflow-y-auto">
-                    {parsed.filter((e) => duplicateIds.includes(e.id)).map((e) => (
-                      <li key={e.id} className="flex items-center gap-1.5 py-0.5">
-                        <span className="w-1 h-1 rounded-full bg-yellow-500 shrink-0" />
-                        <span className="truncate">{e.title}</span>
-                        <span className="font-mono text-[10px] text-muted-foreground/60 shrink-0">({e.id})</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="mt-1.5">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSkippedIds(new Set(duplicateIds))}
+                        className="text-[10px] font-medium text-primary hover:underline"
+                      >
+                        Skip All
+                      </button>
+                      <span className="text-muted-foreground/40 text-[10px]">|</span>
+                      <button
+                        type="button"
+                        onClick={() => setSkippedIds(new Set())}
+                        className="text-[10px] font-medium text-primary hover:underline"
+                      >
+                        Overwrite All
+                      </button>
+                      <span className="ml-auto text-[10px] text-muted-foreground/60">
+                        {skippedIds.size} skipped · {duplicateIds.length - skippedIds.size} overwriting
+                      </span>
+                    </div>
+                    <ul className="space-y-0.5 text-xs text-muted-foreground max-h-32 overflow-y-auto">
+                      {parsed.filter((e) => duplicateIds.includes(e.id)).map((e) => (
+                        <li key={e.id} className="flex items-center gap-1.5 py-0.5">
+                          <input
+                            type="checkbox"
+                            checked={skippedIds.has(e.id)}
+                            onChange={() => {
+                              setSkippedIds((prev) => {
+                                const next = new Set(prev);
+                                next.has(e.id) ? next.delete(e.id) : next.add(e.id);
+                                return next;
+                              });
+                            }}
+                            className="rounded border-border accent-primary w-3 h-3 shrink-0"
+                          />
+                          <span className="truncate">{e.title}</span>
+                          <span className="font-mono text-[10px] text-muted-foreground/60 shrink-0">
+                            {skippedIds.has(e.id) ? 'skip' : 'overwrite'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </details>
-
-                <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer ml-6">
-                  <input
-                    type="checkbox"
-                    checked={skipDuplicates}
-                    onChange={(e) => setSkipDuplicates(e.target.checked)}
-                    className="rounded border-border accent-primary"
-                  />
-                  Skip duplicates and import only new events
-                </label>
               </div>
             )}
 
@@ -300,7 +324,7 @@ const ImportEventsModal = ({ isOpen, onClose, onImport, existingEventIds = [] }:
                 whileTap={parsed ? { scale: 0.97 } : {}}
               >
                 Import {parsed
-                  ? `${skipDuplicates ? parsed.length - duplicateIds.length : parsed.length} Event${(skipDuplicates ? parsed.length - duplicateIds.length : parsed.length) !== 1 ? 's' : ''}`
+                  ? `${parsed.length - skippedIds.size} Event${(parsed.length - skippedIds.size) !== 1 ? 's' : ''}`
                   : ''
                 }
               </motion.button>
