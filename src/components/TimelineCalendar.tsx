@@ -152,6 +152,8 @@ function TimelineCard({
 }
 
 const MONTH_WIDTH = 280;
+const EXPANDED_CARD_WIDTH = 240;
+const COMPACT_OVERLAP = 40; // visible pixels per stacked card
 
 export default function TimelineCalendar({ onEventClick }: { onEventClick?: (event: DentalEvent) => void }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -163,6 +165,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const lastX = useRef(0);
   const lastTime = useRef(0);
   const animFrame = useRef<number>(0);
+  const [expandedMonth, setExpandedMonth] = useState<number | null>(null);
 
   const DRAG_THRESHOLD = 5;
 
@@ -268,6 +271,54 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     return map;
   }, [events]);
 
+  // Click-outside handler to collapse expanded month
+  useEffect(() => {
+    if (expandedMonth === null) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      // If click is inside an expanded month group, ignore
+      if (target.closest('[data-month-group]')) return;
+      setExpandedMonth(null);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [expandedMonth]);
+
+  // Calculate total width dynamically based on expanded state
+  const totalWidth = useMemo(() => {
+    let w = 0;
+    for (let i = 0; i < 12; i++) {
+      const monthEvents = eventsByMonth.get(i);
+      if (expandedMonth === i && monthEvents && monthEvents.length > 1) {
+        w += Math.max(MONTH_WIDTH, monthEvents.length * EXPANDED_CARD_WIDTH + 60);
+      } else {
+        w += MONTH_WIDTH;
+      }
+    }
+    return w;
+  }, [expandedMonth, eventsByMonth]);
+
+  // Calculate x offset for each month
+  const monthOffsets = useMemo(() => {
+    const offsets: number[] = [];
+    let x = 0;
+    for (let i = 0; i < 12; i++) {
+      offsets.push(x);
+      const monthEvents = eventsByMonth.get(i);
+      if (expandedMonth === i && monthEvents && monthEvents.length > 1) {
+        x += Math.max(MONTH_WIDTH, monthEvents.length * EXPANDED_CARD_WIDTH + 60);
+      } else {
+        x += MONTH_WIDTH;
+      }
+    }
+    return offsets;
+  }, [expandedMonth, eventsByMonth]);
+
+  const handleMonthCardClick = (monthIndex: number) => {
+    if (wasDragged.current) return;
+    setExpandedMonth((prev) => (prev === monthIndex ? null : monthIndex));
+  };
+
   return (
     <section id="timeline-section" className="py-20 px-6 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
@@ -310,7 +361,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
         >
-          <div className="relative" style={{ minWidth: 12 * 280 }}>
+          <div className="relative" style={{ minWidth: totalWidth }}>
             {/* Central timeline track */}
             <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px]">
               <div
@@ -319,7 +370,6 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                   background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.3) 5%, hsl(var(--primary) / 0.3) 95%, transparent)',
                 }}
               />
-              {/* Animated pulse along the track */}
               <motion.div
                 className="absolute top-0 h-full w-32"
                 style={{
@@ -337,9 +387,8 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                 <div
                   key={m}
                   className="absolute top-1/2 -translate-y-1/2 flex flex-col items-center"
-                  style={{ left: i * MONTH_WIDTH }}
+                  style={{ left: monthOffsets[i] }}
                 >
-                  {/* Current month glow backdrop */}
                   {isCurrent && (
                     <motion.div
                       className="absolute rounded-full"
@@ -377,33 +426,61 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
               );
             })}
 
-            {/* Event cards — alternating above and below the track */}
-            <div className="flex gap-6 px-10" style={{ paddingTop: 20, paddingBottom: 20 }}>
-              {events.map((ev, i) => {
-                const isAbove = i % 2 === 0;
-                const xPos = ev.monthIndex * 280 + 40;
+            {/* Event cards — grouped by month */}
+            {MONTHS.map((_, monthIdx) => {
+              const monthEvents = eventsByMonth.get(monthIdx);
+              if (!monthEvents || monthEvents.length === 0) return null;
+              const isExpanded = expandedMonth === monthIdx;
 
-                return (
-                  <div
-                    key={ev.id}
-                    className="flex-shrink-0"
-                    style={{
-                      position: 'absolute',
-                      left: xPos + (eventsByMonth.get(ev.monthIndex)?.indexOf(ev) || 0) * 240,
-                      [isAbove ? 'bottom' : 'top']: '50%',
-                      [isAbove ? 'marginBottom' : 'marginTop']: 20,
-                    }}
-                  >
-                    <TimelineCard
-                      event={ev}
-                      index={i}
-                      isAbove={isAbove}
-                      onClick={() => { if (!wasDragged.current) onEventClick?.(ev); }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+              return (
+                <div
+                  key={monthIdx}
+                  data-month-group
+                  className="absolute"
+                  style={{
+                    left: monthOffsets[monthIdx] + 30,
+                    top: 0,
+                    bottom: 0,
+                  }}
+                >
+                  {monthEvents.map((ev, cardIdx) => {
+                    const globalIdx = events.indexOf(ev);
+                    const isAbove = globalIdx % 2 === 0;
+
+                    // Compact: stack with small offset; Expanded: side by side
+                    const xOffset = isExpanded
+                      ? cardIdx * EXPANDED_CARD_WIDTH
+                      : cardIdx * COMPACT_OVERLAP;
+
+                    return (
+                      <motion.div
+                        key={ev.id}
+                        className="flex-shrink-0"
+                        style={{
+                          position: 'absolute',
+                          [isAbove ? 'bottom' : 'top']: '50%',
+                          [isAbove ? 'marginBottom' : 'marginTop']: 20,
+                          zIndex: isExpanded ? 10 : monthEvents.length - cardIdx,
+                        }}
+                        animate={{
+                          x: xOffset,
+                          scale: isExpanded ? 1 : (cardIdx > 0 ? 0.97 : 1),
+                        }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                        onClick={() => handleMonthCardClick(monthIdx)}
+                      >
+                        <TimelineCard
+                          event={ev}
+                          index={globalIdx}
+                          isAbove={isAbove}
+                          onClick={() => { if (!wasDragged.current) onEventClick?.(ev); }}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              );
+            })}
 
             {/* Spacer for height */}
             <div style={{ height: 520 }} />
@@ -426,7 +503,6 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
           ))}
         </motion.div>
       </div>
-
     </section>
   );
 }
