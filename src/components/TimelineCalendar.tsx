@@ -316,7 +316,29 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
 
   const handleMonthCardClick = (monthIndex: number) => {
     if (wasDragged.current) return;
-    setExpandedMonth((prev) => (prev === monthIndex ? null : monthIndex));
+    const next = expandedMonth === monthIndex ? null : monthIndex;
+    setExpandedMonth(next);
+
+    if (next !== null) {
+      // Wait for layout to update, then center the expanded month
+      requestAnimationFrame(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        // Recalculate offset for the target month after expansion
+        let targetX = 0;
+        let targetW = MONTH_WIDTH;
+        for (let i = 0; i < 12; i++) {
+          const mEvents = eventsByMonth.get(i);
+          const w = (i === next && mEvents && mEvents.length > 1)
+            ? Math.max(MONTH_WIDTH, mEvents.length * EXPANDED_CARD_WIDTH + 60)
+            : MONTH_WIDTH;
+          if (i === next) { targetW = w; break; }
+          targetX += w;
+        }
+        const center = targetX + targetW / 2 - el.clientWidth / 2;
+        el.scrollTo({ left: Math.max(0, center), behavior: 'smooth' });
+      });
+    }
   };
 
   return (
