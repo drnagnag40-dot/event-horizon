@@ -478,6 +478,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                       <motion.div
                         key={ev.id}
                         className="flex-shrink-0"
+                        layout
                         style={{
                           position: 'absolute',
                           [isAbove ? 'bottom' : 'top']: '50%',
@@ -487,8 +488,15 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                         animate={{
                           x: xOffset,
                           scale: isExpanded ? 1 : (cardIdx > 0 ? 0.97 : 1),
+                          opacity: isExpanded ? 1 : (cardIdx > 0 ? 0.85 + cardIdx * 0.05 : 1),
+                          rotate: isExpanded ? 0 : (cardIdx > 0 ? (cardIdx % 2 === 0 ? -1.5 : 1.5) : 0),
                         }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 260,
+                          damping: 26,
+                          delay: isExpanded ? cardIdx * 0.04 : (monthEvents.length - 1 - cardIdx) * 0.03,
+                        }}
                         onClick={() => handleMonthCardClick(monthIdx)}
                       >
                         <TimelineCard
