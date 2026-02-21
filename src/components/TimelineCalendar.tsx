@@ -167,13 +167,19 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const animFrame = useRef<number>(0);
   const [expandedMonth, setExpandedMonth] = useState<number | null>(null);
   const [hasExpandedOnce, setHasExpandedOnce] = useState(false);
+  const isTouchDevice = useRef(false);
 
   const DRAG_THRESHOLD = 5;
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    // Let native touch scrolling handle mobile — only custom-drag on mouse
+    if (e.pointerType === 'touch') {
+      isTouchDevice.current = true;
+      return;
+    }
+    isTouchDevice.current = false;
     const el = scrollRef.current;
     if (!el) return;
-    // Don't capture if the target is inside a card button
     if ((e.target as HTMLElement).closest('button')) return;
     isDragging.current = true;
     wasDragged.current = false;
@@ -211,11 +217,11 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     el.style.cursor = 'grab';
     el.style.scrollBehavior = 'smooth';
 
-    if (!wasDragged.current) return; // Was a click, not a drag — skip momentum
+    if (!wasDragged.current) return;
 
     // Momentum scroll then snap
-    let v = velocity.current * 15;
-    const decel = 0.95;
+    let v = velocity.current * 12;
+    const decel = 0.93;
     const tick = () => {
       if (Math.abs(v) < 0.5 || !scrollRef.current) {
         snapToMonth();
@@ -275,14 +281,17 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   // Click-outside handler to collapse expanded month
   useEffect(() => {
     if (expandedMonth === null) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      // If click is inside an expanded month group, ignore
-      if (target.closest('[data-month-group]')) return;
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      const target = (e instanceof TouchEvent ? e.touches[0]?.target : e.target) as HTMLElement;
+      if (target?.closest('[data-month-group]')) return;
       setExpandedMonth(null);
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
   }, [expandedMonth]);
 
   // Calculate total width dynamically based on expanded state
@@ -379,7 +388,13 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
         <div
           ref={scrollRef}
           className="overflow-x-auto scrollbar-hide pb-4 select-none"
-          style={{ scrollBehavior: 'smooth', cursor: 'grab' }}
+          style={{
+            scrollBehavior: 'smooth',
+            cursor: 'grab',
+            touchAction: 'pan-x',
+            WebkitOverflowScrolling: 'touch',
+            scrollSnapType: 'x proximity',
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
