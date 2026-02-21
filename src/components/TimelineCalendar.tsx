@@ -499,12 +499,26 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                         }}
                         onClick={() => handleMonthCardClick(monthIdx)}
                       >
-                        <TimelineCard
-                          event={ev}
-                          index={globalIdx}
-                          isAbove={isAbove}
-                          onClick={() => { if (!wasDragged.current) onEventClick?.(ev); }}
-                        />
+                        <div className="relative">
+                          <TimelineCard
+                            event={ev}
+                            index={globalIdx}
+                            isAbove={isAbove}
+                            onClick={() => { if (!wasDragged.current) onEventClick?.(ev); }}
+                          />
+                          {/* Count badge on front card when stacked */}
+                          {cardIdx === 0 && !isExpanded && monthEvents.length > 1 && (
+                            <motion.div
+                              initial={{ scale: 0, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              exit={{ scale: 0, opacity: 0 }}
+                              transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.15 }}
+                              className="absolute -top-2 -right-2 z-50 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[11px] font-bold shadow-lg ring-2 ring-background"
+                            >
+                              {monthEvents.length}
+                            </motion.div>
+                          )}
+                        </div>
                       </motion.div>
                     );
                   })}
