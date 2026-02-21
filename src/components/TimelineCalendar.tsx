@@ -166,6 +166,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const lastTime = useRef(0);
   const animFrame = useRef<number>(0);
   const [expandedMonth, setExpandedMonth] = useState<number | null>(null);
+  const [hasExpandedOnce, setHasExpandedOnce] = useState(false);
 
   const DRAG_THRESHOLD = 5;
 
@@ -320,6 +321,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
     setExpandedMonth(next);
 
     if (next !== null) {
+      setHasExpandedOnce(true);
       // Wait for layout to update, then center the expanded month
       requestAnimationFrame(() => {
         const el = scrollRef.current;
@@ -519,7 +521,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                             </motion.div>
                           )}
                           {/* Click-to-expand hint */}
-                          {cardIdx === 0 && !isExpanded && monthEvents.length > 1 && (
+                          {cardIdx === 0 && !isExpanded && !hasExpandedOnce && monthEvents.length > 1 && (
                             <motion.div
                               initial={{ opacity: 0, y: 4 }}
                               animate={{ opacity: 1, y: 0 }}
