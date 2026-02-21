@@ -513,7 +513,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                               animate={{ scale: 1, opacity: 1 }}
                               exit={{ scale: 0, opacity: 0 }}
                               transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.15 }}
-                              className="absolute -top-2 -right-2 z-50 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[11px] font-bold shadow-lg ring-2 ring-background"
+                              className="absolute -top-2 -right-2 z-50 flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-[11px] font-bold shadow-lg ring-2 ring-background animate-[pulse_2s_cubic-bezier(0.4,0,0.6,1)_infinite]"
                             >
                               {monthEvents.length}
                             </motion.div>
