@@ -579,6 +579,21 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                               </span>
                             </motion.div>
                           )}
+                          {/* Swipe-down collapse hint on expanded groups */}
+                          {cardIdx === 0 && isExpanded && monthEvents.length > 1 && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -6 }}
+                              animate={{ opacity: [0.5, 1, 0.5], y: [0, 4, 0] }}
+                              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                              className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
+                            >
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted/80 text-muted-foreground text-[10px] font-medium backdrop-blur-sm shadow-sm">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                <span className="hidden sm:inline">Click to collapse</span>
+                                <span className="sm:hidden">Swipe down</span>
+                              </span>
+                            </motion.div>
+                          )}
 
                         </div>
                       </motion.div>
