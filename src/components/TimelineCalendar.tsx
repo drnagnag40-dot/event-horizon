@@ -532,15 +532,15 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                         }}
                         animate={{
                           x: xOffset,
-                          scale: isExpanded ? 1 : (cardIdx > 0 ? 0.97 : 1),
-                          opacity: isExpanded ? 1 : (cardIdx > 0 ? 0.85 + cardIdx * 0.05 : 1),
-                          rotate: isExpanded ? 0 : (cardIdx > 0 ? (cardIdx % 2 === 0 ? -1.5 : 1.5) : 0),
+                          scale: isExpanded ? 1 : (cardIdx > 0 ? 0.95 : 1),
+                          opacity: isExpanded ? 1 : (cardIdx > 0 ? 0.65 + cardIdx * 0.05 : 1),
+                          rotate: isExpanded ? 0 : (cardIdx > 0 ? (cardIdx % 2 === 0 ? -3.5 : 3.5) : 0),
                         }}
                         transition={{
                           type: 'spring',
-                          stiffness: 260,
-                          damping: 26,
-                          delay: isExpanded ? cardIdx * 0.04 : (monthEvents.length - 1 - cardIdx) * 0.03,
+                          stiffness: isExpanded ? 260 : 200,
+                          damping: isExpanded ? 26 : 20,
+                          delay: isExpanded ? cardIdx * 0.04 : (monthEvents.length - 1 - cardIdx) * 0.07,
                         }}
                         onClick={() => handleMonthCardClick(monthIdx)}
                       >
