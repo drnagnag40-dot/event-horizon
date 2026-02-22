@@ -169,6 +169,11 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
   const [hasExpandedOnce, setHasExpandedOnce] = useState(false);
   const isTouchDevice = useRef(false);
 
+  // Swipe-up detection for mobile expand
+  const touchStartY = useRef<number | null>(null);
+  const touchStartMonth = useRef<number | null>(null);
+  const SWIPE_UP_THRESHOLD = 40; // px upward to trigger expand
+
   const DRAG_THRESHOLD = 5;
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -481,6 +486,28 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                     top: 0,
                     bottom: 0,
                   }}
+                  onTouchStart={(e) => {
+                    if (!isExpanded && monthEvents.length > 1) {
+                      touchStartY.current = e.touches[0].clientY;
+                      touchStartMonth.current = monthIdx;
+                    }
+                  }}
+                  onTouchEnd={(e) => {
+                    if (
+                      touchStartY.current !== null &&
+                      touchStartMonth.current === monthIdx &&
+                      !isExpanded &&
+                      monthEvents.length > 1
+                    ) {
+                      const endY = e.changedTouches[0].clientY;
+                      const deltaY = touchStartY.current - endY; // positive = swipe up
+                      if (deltaY > SWIPE_UP_THRESHOLD) {
+                        handleMonthCardClick(monthIdx);
+                      }
+                      touchStartY.current = null;
+                      touchStartMonth.current = null;
+                    }
+                  }}
                 >
                   {monthEvents.map((ev, cardIdx) => {
                     const globalIdx = events.indexOf(ev);
@@ -546,7 +573,8 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                             >
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-muted/80 text-muted-foreground text-[10px] font-medium backdrop-blur-sm shadow-sm">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                                Click to expand
+                                <span className="hidden sm:inline">Click to expand</span>
+                                <span className="sm:hidden">Swipe up to expand</span>
                               </span>
                             </motion.div>
                           )}
