@@ -532,6 +532,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                         }}
                         animate={{
                           x: xOffset,
+                          y: isExpanded ? 0 : (cardIdx > 0 ? cardIdx * 6 : 0),
                           scale: isExpanded ? 1 : (cardIdx > 0 ? 0.95 : 1),
                           opacity: isExpanded ? 1 : (cardIdx > 0 ? 0.65 + cardIdx * 0.05 : 1),
                           rotate: isExpanded ? 0 : (cardIdx > 0 ? (cardIdx % 2 === 0 ? -3.5 : 3.5) : 0),
