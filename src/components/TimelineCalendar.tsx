@@ -487,7 +487,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                     bottom: 0,
                   }}
                   onTouchStart={(e) => {
-                    if (!isExpanded && monthEvents.length > 1) {
+                    if (monthEvents.length > 1) {
                       touchStartY.current = e.touches[0].clientY;
                       touchStartMonth.current = monthIdx;
                     }
@@ -496,13 +496,14 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                     if (
                       touchStartY.current !== null &&
                       touchStartMonth.current === monthIdx &&
-                      !isExpanded &&
                       monthEvents.length > 1
                     ) {
                       const endY = e.changedTouches[0].clientY;
                       const deltaY = touchStartY.current - endY; // positive = swipe up
-                      if (deltaY > SWIPE_UP_THRESHOLD) {
+                      if (!isExpanded && deltaY > SWIPE_UP_THRESHOLD) {
                         handleMonthCardClick(monthIdx);
+                      } else if (isExpanded && deltaY < -SWIPE_UP_THRESHOLD) {
+                        setExpandedMonth(null);
                       }
                       touchStartY.current = null;
                       touchStartMonth.current = null;
