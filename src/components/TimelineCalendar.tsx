@@ -513,6 +513,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                   {monthEvents.map((ev, cardIdx) => {
                     const globalIdx = events.indexOf(ev);
                     const isAbove = globalIdx % 2 === 0;
+                    const catColor = CATEGORY_COLORS[ev.category] || 'hsl(var(--primary))';
 
                     // Compact: stack with small offset; Expanded: side by side
                     const xOffset = isExpanded
@@ -529,6 +530,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                           [isAbove ? 'bottom' : 'top']: '50%',
                           [isAbove ? 'marginBottom' : 'marginTop']: 20,
                           zIndex: isExpanded ? 10 : monthEvents.length - cardIdx,
+                          borderRadius: 12,
                         }}
                         animate={{
                           x: xOffset,
@@ -537,7 +539,7 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                           opacity: isExpanded ? 1 : (cardIdx > 0 ? 0.65 + cardIdx * 0.05 : 1),
                           rotate: isExpanded ? 0 : (cardIdx > 0 ? (cardIdx % 2 === 0 ? -3.5 : 3.5) : 0),
                           boxShadow: isExpanded
-                            ? '0 8px 32px -4px rgba(0,0,0,0.25), 0 2px 8px -2px rgba(0,0,0,0.15)'
+                            ? `0 8px 32px -4px rgba(0,0,0,0.25), 0 2px 8px -2px rgba(0,0,0,0.15), 0 0 20px -4px ${catColor}40, 0 0 40px -8px ${catColor}25`
                             : '0 2px 8px -2px rgba(0,0,0,0.12), 0 1px 3px -1px rgba(0,0,0,0.08)',
                         }}
                         transition={{
