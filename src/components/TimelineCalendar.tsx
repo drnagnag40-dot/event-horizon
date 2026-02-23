@@ -536,6 +536,9 @@ export default function TimelineCalendar({ onEventClick }: { onEventClick?: (eve
                           scale: isExpanded ? 1 : (cardIdx > 0 ? 0.95 : 1),
                           opacity: isExpanded ? 1 : (cardIdx > 0 ? 0.65 + cardIdx * 0.05 : 1),
                           rotate: isExpanded ? 0 : (cardIdx > 0 ? (cardIdx % 2 === 0 ? -3.5 : 3.5) : 0),
+                          boxShadow: isExpanded
+                            ? '0 8px 32px -4px rgba(0,0,0,0.25), 0 2px 8px -2px rgba(0,0,0,0.15)'
+                            : '0 2px 8px -2px rgba(0,0,0,0.12), 0 1px 3px -1px rgba(0,0,0,0.08)',
                         }}
                         transition={{
                           type: 'spring',
