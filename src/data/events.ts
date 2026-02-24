@@ -192,6 +192,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$650',
     isFeatured: false,
     registrationDeadline: '2026-06-15',
+    registrationUrl: 'https://www.aapd.org/education/aapd-2026/',
     cardType: 'liquid',
   },
   {
@@ -241,6 +242,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$1,800',
     isFeatured: false,
     registrationDeadline: '2026-01-30',
+    registrationUrl: 'https://congress.eoseurope.org/registration/',
     cardType: 'holographic',
   },
   {
@@ -266,6 +268,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$1,100',
     isFeatured: true,
     registrationDeadline: '2026-02-28',
+    registrationUrl: 'https://www.dentalworldconference.com/',
     cardType: 'liquid',
   },
   {
@@ -290,6 +293,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$3,200',
     isFeatured: true,
     registrationDeadline: '2026-03-15',
+    registrationUrl: 'https://www.aacdconference.com/',
     cardType: 'portal',
   },
   {
@@ -314,6 +318,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$450',
     isFeatured: false,
     registrationDeadline: '2026-04-20',
+    registrationUrl: 'https://www.bda.org/events/',
     cardType: 'holographic',
   },
   {
@@ -339,6 +344,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$2,200',
     isFeatured: false,
     registrationDeadline: '2026-05-20',
+    registrationUrl: 'https://www.eao.org/congress/',
     cardType: 'liquid',
   },
   {
@@ -363,6 +369,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$900',
     isFeatured: false,
     registrationDeadline: '2026-06-10',
+    registrationUrl: 'https://magnusconferences.com/dental/',
     cardType: 'portal',
   },
   {
@@ -387,6 +394,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$750',
     isFeatured: false,
     registrationDeadline: '2026-07-15',
+    registrationUrl: 'https://www.aapd.org/education/aapd-2026/',
     cardType: 'holographic',
   },
   {
@@ -411,6 +419,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$680',
     isFeatured: false,
     registrationDeadline: '2026-08-20',
+    registrationUrl: 'https://www.aae.org/specialty/education-events/aae-annual-meeting/',
     cardType: 'liquid',
   },
   {
@@ -435,6 +444,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$480',
     isFeatured: false,
     registrationDeadline: '2026-03-10',
+    registrationUrl: 'https://www.aacdconference.com/',
     cardType: 'portal',
   },
   {
@@ -460,6 +470,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$720',
     isFeatured: false,
     registrationDeadline: '2026-04-01',
+    registrationUrl: 'https://www.ada.org/education/conferences',
     cardType: 'holographic',
   },
   {
@@ -484,6 +495,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$4,500',
     isFeatured: true,
     registrationDeadline: '2026-04-30',
+    registrationUrl: 'https://www.worldsummittour.com/',
     cardType: 'liquid',
   },
   {
@@ -508,6 +520,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$1,350',
     isFeatured: false,
     registrationDeadline: '2026-06-01',
+    registrationUrl: 'https://congress.eoseurope.org/registration/',
     cardType: 'portal',
   },
   {
@@ -532,6 +545,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$580',
     isFeatured: false,
     registrationDeadline: '2026-08-15',
+    registrationUrl: 'https://dental.utilitarianconferences.com/',
     cardType: 'holographic',
   },
   {
@@ -556,6 +570,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$400',
     isFeatured: false,
     registrationDeadline: '2026-09-10',
+    registrationUrl: 'https://www.dental-tribune.com/event/',
     cardType: 'liquid',
   },
   {
@@ -580,6 +595,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$620',
     isFeatured: false,
     registrationDeadline: '2026-06-30',
+    registrationUrl: 'https://www.eao.org/congress/',
     cardType: 'portal',
   },
   {
@@ -604,6 +620,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$1,900',
     isFeatured: false,
     registrationDeadline: '2026-07-20',
+    registrationUrl: 'https://www.digitalsmiledesign.com/events',
     cardType: 'holographic',
   },
   {
@@ -628,6 +645,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$550',
     isFeatured: false,
     registrationDeadline: '2026-08-25',
+    registrationUrl: 'https://www.ada.org/education/conferences',
     cardType: 'liquid',
   },
   {
@@ -652,6 +670,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$1,400',
     isFeatured: false,
     registrationDeadline: '2026-09-25',
+    registrationUrl: 'https://www.aae.org/specialty/education-events/aae-annual-meeting/',
     cardType: 'portal',
   },
   {
@@ -677,6 +696,7 @@ export const MOCK_EVENTS: DentalEvent[] = [
     price: '$350',
     isFeatured: true,
     registrationDeadline: '2026-10-15',
+    registrationUrl: 'https://www.fdiworlddental.org/events',
     cardType: 'holographic',
   },
 ];
