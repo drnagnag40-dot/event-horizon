@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Globe, Sparkles, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText } from 'lucide-react';
+import { Globe, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
+import logoImg from '@/assets/logo.png';
 
 export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetStartedClick }: { onSearchClick: () => void; onMapClick: () => void; onLogoClick?: () => void; onGetStartedClick?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -22,9 +23,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
         <Link to="/" onClick={() => { onLogoClick?.(); }} className="flex items-center gap-2 cursor-pointer no-underline">
-          <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-primary" />
-          </div>
+          <img src={logoImg} alt="EventaDent logo" className="w-8 h-8 rounded-lg object-cover" />
           <span className="font-display font-bold text-lg text-foreground">EventaDent</span>
         </Link>
 
