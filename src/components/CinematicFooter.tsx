@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Instagram, Twitter, Linkedin, Youtube, ArrowUpRight, Sparkles, Loader2 } from 'lucide-react';
 import footerMap from '@/assets/footer-worldmap.jpg';
+import logoImg from '@/assets/logo.png';
 import { addSubscriber } from '@/data/subscribers';
 import { toast } from '@/hooks/use-toast';
 
@@ -159,7 +160,7 @@ export default function CinematicFooter() {
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-8 border-t border-border/30">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <img src={logoImg} alt="EventaDent logo" className="w-6 h-6 rounded-md object-cover" />
             <span className="font-display text-sm font-bold text-foreground">
                EventaDent
             </span>
