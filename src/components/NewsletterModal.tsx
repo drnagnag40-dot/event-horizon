@@ -21,17 +21,14 @@ export default function NewsletterModal({ externalOpen, onExternalClose }: { ext
       cleanup();
     };
 
-    // Trigger after 10 seconds
-    const timer = setTimeout(trigger, 10000);
+    // Trigger after 30 seconds
+    const timer = setTimeout(trigger, 30000);
 
-    // Trigger when calendar section is scrolled past
+    // Trigger when user scrolls past 50% of the page
     const handleScroll = () => {
-      const calendarSection = document.getElementById('calendar-section');
-      if (calendarSection) {
-        const rect = calendarSection.getBoundingClientRect();
-        if (rect.bottom < window.innerHeight) {
-          trigger();
-        }
+      const scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+      if (scrollPercent > 0.5) {
+        trigger();
       }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
