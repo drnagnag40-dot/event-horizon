@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "explore": "Explorar",
+    "map": "Mapa",
+    "calendar": "Calendario",
+    "blog": "Blog",
+    "search": "Buscar",
+    "joinNow": "Únete"
+  },
+  "hero": {
+    "tagline": "Descubrir · Conectar · Transformar",
+    "title1": "Eventa",
+    "title2": "Dent",
+    "title3": "Reimaginado",
+    "subtitle": "La plataforma más inmersiva del mundo para que los profesionales dentales descubran conferencias, talleres y cumbres.",
+    "eventUpdates": "Alertas de Eventos",
+    "viewGlobe": "Ver el Globo",
+    "events": "Eventos",
+    "countries": "Países",
+    "attendees": "Asistentes",
+    "getEventUpdates": "Alertas de Eventos",
+    "newsletterDesc": "Notificaciones de eventos dentales seleccionados entregadas en tu bandeja de entrada."
+  },
+  "footer": {
+    "stayConnected": "Mantente Conectado",
+    "neverMiss": "No Te Pierdas Ningún Evento",
+    "footerDesc": "Recibe recomendaciones de eventos, acceso anticipado y anuncios exclusivos de ponentes cada semana.",
+    "emailPlaceholder": "tu@email.com",
+    "firstNamePlaceholder": "Nombre",
+    "subscribe": "Suscribirse",
+    "subscribed": "Suscrito ✓",
+    "followUs": "Síguenos",
+    "joinCommunity": "Únete a más de 50.000 profesionales dentales en todo el mundo.",
+    "copyright": "© 2026 EventaDent. El futuro del descubrimiento de eventos dentales.",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "cookies": "Cookies",
+    "discover": "Descubrir",
+    "company": "Empresa",
+    "resources": "Recursos",
+    "links": {
+      "upcomingEvents": "Próximos Eventos",
+      "featuredSpeakers": "Ponentes Destacados",
+      "categories": "Categorías",
+      "timeline": "Línea de Tiempo",
+      "aboutUs": "Sobre Nosotros",
+      "careers": "Carreras",
+      "press": "Prensa",
+      "contact": "Contacto",
+      "blog": "Blog",
+      "newsletter": "Boletín",
+      "helpCenter": "Centro de Ayuda",
+      "privacyPolicy": "Política de Privacidad"
+    }
+  },
+  "seo": {
+    "defaultTitle": "EventaDent — Eventos Dentales Reimaginados",
+    "defaultDescription": "Descubre las mejores conferencias, talleres y cumbres dentales en todo el mundo. EventaDent ayuda a los profesionales dentales a encontrar e inscribirse en los mejores eventos.",
+    "defaultKeywords": "conferencias dentales, eventos dentales, talleres odontología, cumbres dentales, conferencias ortodoncia, cursos implantes, educación continua dental"
+  }
+}
