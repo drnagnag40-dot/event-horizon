@@ -3,11 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Globe, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
+import { useTranslation } from 'react-i18next';
 import logoImg from '@/assets/logo.png';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetStartedClick }: { onSearchClick: () => void; onMapClick: () => void; onLogoClick?: () => void; onGetStartedClick?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { t } = useTranslation();
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -30,27 +33,22 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
           <button onClick={() => scrollTo('timeline-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <Globe className="w-4 h-4" /> Explore
+            <Globe className="w-4 h-4" /> {t('nav.explore')}
           </button>
-          <button
-            onClick={onMapClick}
-            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Map className="w-4 h-4" /> Map
+          <button onClick={onMapClick} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Map className="w-4 h-4" /> {t('nav.map')}
           </button>
           <button onClick={() => scrollTo('calendar-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <Calendar className="w-4 h-4" /> Calendar
+            <Calendar className="w-4 h-4" /> {t('nav.calendar')}
           </button>
           <Link to="/blog" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <FileText className="w-4 h-4" /> Blog
+            <FileText className="w-4 h-4" /> {t('nav.blog')}
           </Link>
-          <button
-            onClick={onSearchClick}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2"
-          >
-            Search
+          <button onClick={onSearchClick} className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2">
+            {t('nav.search')}
             <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">⌘K</kbd>
           </button>
+          <LanguageSwitcher />
           <motion.button
             onClick={(e) => toggleTheme(e)}
             className="p-2 rounded-full glass hover:bg-muted/40 transition-colors"
@@ -71,13 +69,14 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           </motion.button>
           <button onClick={onGetStartedClick} className="btn-magnetic text-primary-foreground px-5 py-2 rounded-full text-sm font-medium relative overflow-hidden flex items-center gap-1.5 no-underline">
             <span className="relative z-10 flex items-center gap-1.5">
-              Join Now <ArrowRight className="w-3.5 h-3.5" />
+              {t('nav.joinNow')} <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </button>
         </div>
 
         {/* Mobile buttons */}
         <div className="flex md:hidden items-center gap-2">
+          <LanguageSwitcher compact />
           <motion.button
             onClick={(e) => toggleTheme(e)}
             className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
@@ -96,16 +95,10 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
               </motion.div>
             </AnimatePresence>
           </motion.button>
-          <button
-            onClick={onSearchClick}
-            className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
-          >
+          <button onClick={onSearchClick} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
             <Search className="w-4 h-4 text-foreground" />
           </button>
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
-          >
+          <button onClick={() => setMenuOpen(!menuOpen)} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
             {menuOpen ? <X className="w-4 h-4 text-foreground" /> : <Menu className="w-4 h-4 text-foreground" />}
           </button>
         </div>
@@ -123,10 +116,10 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           >
             <div className="px-4 py-4 space-y-1">
               {[
-                { icon: <Globe className="w-4 h-4" />, label: 'Explore', onClick: () => scrollTo('timeline-section') },
-                { icon: <Map className="w-4 h-4" />, label: 'Map', onClick: () => { onMapClick(); setMenuOpen(false); } },
-                { icon: <Calendar className="w-4 h-4" />, label: 'Calendar', onClick: () => scrollTo('calendar-section') },
-               ].map((item) => (
+                { icon: <Globe className="w-4 h-4" />, label: t('nav.explore'), onClick: () => scrollTo('timeline-section') },
+                { icon: <Map className="w-4 h-4" />, label: t('nav.map'), onClick: () => { onMapClick(); setMenuOpen(false); } },
+                { icon: <Calendar className="w-4 h-4" />, label: t('nav.calendar'), onClick: () => scrollTo('calendar-section') },
+              ].map((item) => (
                 <button
                   key={item.label}
                   onClick={item.onClick}
@@ -141,12 +134,12 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
                 onClick={() => setMenuOpen(false)}
                 className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
               >
-                <FileText className="w-4 h-4" /> Blog
+                <FileText className="w-4 h-4" /> {t('nav.blog')}
               </Link>
               <div className="pt-2">
                 <button onClick={() => { onGetStartedClick?.(); setMenuOpen(false); }} className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5 no-underline">
                   <span className="relative z-10 flex items-center gap-1.5">
-                    Join Now <ArrowRight className="w-3.5 h-3.5" />
+                    {t('nav.joinNow')} <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </button>
               </div>

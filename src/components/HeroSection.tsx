@@ -1,12 +1,14 @@
 import { useState, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ArrowDown, Map, Mail, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import NewsletterSubscription from './NewsletterSubscription';
 
 const GlobeScene = lazy(() => import('./GlobeScene'));
 
 export default function HeroSection({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   const [showNewsletter, setShowNewsletter] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -19,12 +21,10 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         }}
       />
 
-      {/* 3D Globe — lazy loaded */}
       <Suspense fallback={null}>
         <GlobeScene />
       </Suspense>
 
-      {/* Content overlay */}
       <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -37,15 +37,15 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.8 }}
           >
-            Discover · Connect · Transform
+            {t('hero.tagline')}
           </motion.p>
 
           <h1 className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-extrabold leading-[0.9] mb-6 sm:mb-8">
-            <span className="gradient-text">Eventa</span>
+            <span className="gradient-text">{t('hero.title1')}</span>
             <br />
-            <span className="text-foreground">Dent</span>
+            <span className="text-foreground">{t('hero.title2')}</span>
             <br />
-            <span className="gradient-text-gold">Reimagined</span>
+            <span className="gradient-text-gold">{t('hero.title3')}</span>
           </h1>
 
           <motion.p
@@ -54,7 +54,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 1 }}
           >
-            The world's most immersive platform for dental professionals to discover conferences, workshops, and summits.
+            {t('hero.subtitle')}
           </motion.p>
 
           <motion.div
@@ -68,7 +68,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
               className="btn-magnetic text-primary-foreground px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-sm sm:text-base flex items-center gap-2 sm:gap-3 relative overflow-hidden group w-full sm:w-auto justify-center"
             >
               <Mail className="w-5 h-5 relative z-10" />
-              <span className="relative z-10">Event Updates</span>
+              <span className="relative z-10">{t('hero.eventUpdates')}</span>
             </button>
 
             <button
@@ -76,7 +76,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
               className="glass-refract px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-sm sm:text-base flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center refract-border"
             >
               <Map className="w-5 h-5 relative z-10" />
-              <span className="relative z-10">View Globe</span>
+              <span className="relative z-10">{t('hero.viewGlobe')}</span>
             </button>
           </motion.div>
         </motion.div>
@@ -89,9 +89,9 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           transition={{ delay: 1.2, duration: 1 }}
         >
           {[
-            { value: '240+', label: 'Events' },
-            { value: '65', label: 'Countries' },
-            { value: '50K+', label: 'Attendees' },
+            { value: '240+', label: t('hero.events') },
+            { value: '65', label: t('hero.countries') },
+            { value: '50K+', label: t('hero.attendees') },
           ].map((stat, i) => (
             <motion.div
               key={stat.label}
@@ -118,8 +118,8 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
                 <X className="w-4 h-4" />
               </button>
               <div className="text-center mb-6">
-                <h3 className="font-display text-xl font-bold text-foreground">Get Event Updates</h3>
-                <p className="text-sm text-muted-foreground mt-1">Curated dental event notifications delivered to your inbox.</p>
+                <h3 className="font-display text-xl font-bold text-foreground">{t('hero.getEventUpdates')}</h3>
+                <p className="text-sm text-muted-foreground mt-1">{t('hero.newsletterDesc')}</p>
               </div>
               <NewsletterSubscription onSuccess={() => setShowNewsletter(false)} />
             </motion.div>

@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 
 interface SEOProps {
   title?: string;
@@ -13,31 +14,39 @@ interface SEOProps {
 
 const SITE_NAME = 'EventaDent';
 const SITE_URL = 'https://eventadent.com';
-const DEFAULT_DESCRIPTION =
-  'Discover top dental conferences, workshops, and summits worldwide. EventaDent helps dental professionals find, compare, and register for the best events.';
 const DEFAULT_OG_IMAGE = 'https://lovable.dev/opengraph-image-p98pqg.png';
-const DEFAULT_KEYWORDS =
-  'dental conferences, dental events, dentistry workshops, dental summits, orthodontics conferences, implant courses, dental CE, dental continuing education';
 
 export default function SEO({
   title,
-  description = DEFAULT_DESCRIPTION,
+  description,
   canonical,
   ogType = 'website',
   ogImage = DEFAULT_OG_IMAGE,
   noIndex = false,
   jsonLd,
-  keywords = DEFAULT_KEYWORDS,
+  keywords,
 }: SEOProps) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Dental Events Reimagined`;
-  const safeDescription = description.length > 160 ? description.slice(0, 157) + '...' : description;
+  const { t, i18n } = useTranslation();
+
+  const defaultDescription = description ?? t('seo.defaultDescription');
+  const defaultKeywords = keywords ?? t('seo.defaultKeywords');
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : t('seo.defaultTitle');
+  const safeDescription = defaultDescription.length > 160 ? defaultDescription.slice(0, 157) + '...' : defaultDescription;
   const canonicalUrl = canonical || SITE_URL;
+
+  const ogLocaleMap: Record<string, string> = {
+    en: 'en_US',
+    fr: 'fr_FR',
+    es: 'es_ES',
+    ar: 'ar_SA',
+  };
 
   return (
     <Helmet>
+      <html lang={i18n.language} dir={document.documentElement.dir || 'ltr'} />
       <title>{fullTitle}</title>
       <meta name="description" content={safeDescription} />
-      <meta name="keywords" content={keywords} />
+      <meta name="keywords" content={defaultKeywords} />
       {noIndex ? (
         <meta name="robots" content="noindex,nofollow" />
       ) : (
@@ -45,22 +54,19 @@ export default function SEO({
       )}
       <link rel="canonical" href={canonicalUrl} />
 
-      {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={safeDescription} />
       <meta property="og:type" content={ogType} />
       {ogImage && <meta property="og:image" content={ogImage} />}
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:locale" content="en_US" />
+      <meta property="og:locale" content={ogLocaleMap[i18n.language] || 'en_US'} />
 
-      {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={safeDescription} />
       {ogImage && <meta name="twitter:image" content={ogImage} />}
 
-      {/* JSON-LD Structured Data */}
       {jsonLd && (
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       )}
@@ -115,7 +121,6 @@ export function eventJsonLd(event: {
   };
 }
 
-/** Generate JSON-LD for a blog article */
 export function articleJsonLd(article: {
   title: string;
   excerpt: string;
@@ -144,7 +149,6 @@ export function articleJsonLd(article: {
   };
 }
 
-/** Generate JSON-LD BreadcrumbList */
 export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   return {
     '@context': 'https://schema.org',
@@ -158,7 +162,6 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   };
 }
 
-/** Generate JSON-LD for ItemList (event collection page) */
 export function eventListJsonLd(events: { title: string; date: string; city: string; country: string }[]) {
   return {
     '@context': 'https://schema.org',

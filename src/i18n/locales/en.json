@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "explore": "Explore",
+    "map": "Map",
+    "calendar": "Calendar",
+    "blog": "Blog",
+    "search": "Search",
+    "joinNow": "Join Now"
+  },
+  "hero": {
+    "tagline": "Discover · Connect · Transform",
+    "title1": "Eventa",
+    "title2": "Dent",
+    "title3": "Reimagined",
+    "subtitle": "The world's most immersive platform for dental professionals to discover conferences, workshops, and summits.",
+    "eventUpdates": "Event Updates",
+    "viewGlobe": "View Globe",
+    "events": "Events",
+    "countries": "Countries",
+    "attendees": "Attendees",
+    "getEventUpdates": "Get Event Updates",
+    "newsletterDesc": "Curated dental event notifications delivered to your inbox."
+  },
+  "footer": {
+    "stayConnected": "Stay Connected",
+    "neverMiss": "Never Miss an Event",
+    "footerDesc": "Get curated event recommendations, early-bird access, and exclusive speaker announcements delivered weekly.",
+    "emailPlaceholder": "your@email.com",
+    "firstNamePlaceholder": "First name",
+    "subscribe": "Subscribe",
+    "subscribed": "Subscribed ✓",
+    "followUs": "Follow Us",
+    "joinCommunity": "Join 50,000+ dental professionals worldwide.",
+    "copyright": "© 2026 EventaDent. The future of dental event discovery.",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "cookies": "Cookies",
+    "discover": "Discover",
+    "company": "Company",
+    "resources": "Resources",
+    "links": {
+      "upcomingEvents": "Upcoming Events",
+      "featuredSpeakers": "Featured Speakers",
+      "categories": "Categories",
+      "timeline": "Timeline",
+      "aboutUs": "About Us",
+      "careers": "Careers",
+      "press": "Press",
+      "contact": "Contact",
+      "blog": "Blog",
+      "newsletter": "Newsletter",
+      "helpCenter": "Help Center",
+      "privacyPolicy": "Privacy Policy"
+    }
+  },
+  "seo": {
+    "defaultTitle": "EventaDent — Dental Events Reimagined",
+    "defaultDescription": "Discover top dental conferences, workshops, and summits worldwide. EventaDent helps dental professionals find, compare, and register for the best events.",
+    "defaultKeywords": "dental conferences, dental events, dentistry workshops, dental summits, orthodontics conferences, implant courses, dental CE, dental continuing education"
+  }
+}
