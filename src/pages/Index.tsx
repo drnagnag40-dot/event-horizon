@@ -159,6 +159,10 @@ const Index = () => {
               <TrustedPartners />
             </motion.div>
 
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <FeaturedSpeakers />
+            </motion.div>
+
             {/* Ad slot 3 — showcase after timeline */}
             {(() => { const slotAds = getAdsForSlot('post-timeline'); return slotAds.length > 0 ? (
               <RotatingAdSlot ads={slotAds} fallbackImage={FALLBACK_IMAGES['post-timeline']} />
