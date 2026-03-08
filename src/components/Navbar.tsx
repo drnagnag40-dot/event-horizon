@@ -149,6 +149,13 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
               >
                 <Users className="w-4 h-4" /> {t('nav.speakers')}
               </Link>
+              <Link
+                to="/jobs"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
+              >
+                <Briefcase className="w-4 h-4" /> {t('nav.jobs')}
+              </Link>
               <div className="pt-2">
                 <button onClick={() => { onGetStartedClick?.(); setMenuOpen(false); }} className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5 no-underline">
                   <span className="relative z-10 flex items-center gap-1.5">
