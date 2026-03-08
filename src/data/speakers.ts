@@ -34,7 +34,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's1',
     name: 'Prof. Ravindra Nanda',
     title: 'WFO Past President, University of Connecticut',
-    avatar: '',
+    avatar: avatarNanda,
     bio: 'A world-renowned orthodontist with over 40 years of academic and clinical experience. Prof. Nanda has authored 15+ textbooks and published 400+ peer-reviewed articles on biomechanics and clear aligner therapy.',
     specialty: 'Orthodontics',
     topics: ['Biomechanics', 'Clear Aligners', 'Treatment Planning'],
