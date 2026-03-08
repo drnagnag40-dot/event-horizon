@@ -222,7 +222,7 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <motion.button
-                onClick={(e) => { e.stopPropagation(); onToggleFavorite(job.id); }}
+                onClick={(e) => { e.stopPropagation(); onToggleFavorite(job.id, job.title); }}
                 className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
                 whileTap={{ scale: 0.8 }}
                 title={isFavorite ? 'Remove from saved' : 'Save job'}
