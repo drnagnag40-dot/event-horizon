@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import Index from "./pages/Index";
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Blog = lazy(() => import("./pages/Blog"));
+const Speakers = lazy(() => import("./pages/Speakers"));
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
