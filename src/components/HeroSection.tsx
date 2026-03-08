@@ -121,7 +121,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             </motion.div>
           ))}
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Newsletter overlay */}
       <AnimatePresence>
