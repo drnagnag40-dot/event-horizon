@@ -663,24 +663,21 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
   const [speakerName, setSpeakerName] = useState('');
   const [speakerTitle, setSpeakerTitle] = useState('');
   const [speakers, setSpeakers] = useState<Speaker[]>(editEvent?.speakers ?? []);
+  const [showSpeakerPicker, setShowSpeakerPicker] = useState(false);
+  const [speakerSearch, setSpeakerSearch] = useState('');
   const [agenda, setAgenda] = useState<DayAgenda[]>(editEvent?.agenda ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validate = (): boolean => {
-    const errs: Record<string, string> = {};
-    if (!title.trim()) errs.title = 'Title is required';
-    if (title.trim().length > 100) errs.title = 'Max 100 characters';
-    if (!description.trim()) errs.description = 'Description is required';
-    if (description.trim().length > 500) errs.description = 'Max 500 characters';
-    if (!date) errs.date = 'Start date is required';
-    if (!location.trim()) errs.location = 'Venue is required';
-    if (!country.trim()) errs.country = 'Country is required';
-    if (!city.trim()) errs.city = 'City is required';
-    if (!price.trim()) errs.price = 'Price is required';
-    if (!maxAttendees || parseInt(maxAttendees) <= 0) errs.maxAttendees = 'Must be > 0';
-    if (!registrationDeadline) errs.registrationDeadline = 'Deadline is required';
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
+  const speakerDirectory = getStoredSpeakers();
+  const availableSpeakers = speakerDirectory.filter(
+    sp => !speakers.some(s => s.id === sp.id) &&
+      (speakerSearch === '' || sp.name.toLowerCase().includes(speakerSearch.toLowerCase()))
+  );
+
+  const addSpeakerFromDirectory = (sp: SpeakerProfile) => {
+    setSpeakers(prev => [...prev, { id: sp.id, name: sp.name, title: sp.title, avatar: sp.avatar }]);
+    setSpeakerSearch('');
+    setShowSpeakerPicker(false);
   };
 
   const addSpeaker = () => {
