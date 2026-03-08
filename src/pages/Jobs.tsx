@@ -185,7 +185,7 @@ export default function Jobs() {
 
 function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite }: {
   job: JobListing; index: number; onSelect: (j: JobListing) => void; featured?: boolean;
-  isFavorite: boolean; onToggleFavorite: (id: string) => void;
+  isFavorite: boolean; onToggleFavorite: (id: string, title?: string) => void;
 }) {
   const catColor = JOB_CATEGORY_COLORS[job.category];
 
