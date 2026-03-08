@@ -100,7 +100,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's6',
     name: 'Dr. Antonis The Tsolakis',
     title: 'Chair of Orthodontics, National University of Athens',
-    avatar: '',
+    avatar: avatarTsolakis,
     bio: 'Renowned for integrating CBCT imaging into orthodontic diagnostics. Dr. Tsolakis bridges radiology and orthodontics through his research on 3D treatment planning and airway assessment.',
     specialty: 'Radiology',
     topics: ['CBCT', '3D Imaging', 'Airway Analysis'],
