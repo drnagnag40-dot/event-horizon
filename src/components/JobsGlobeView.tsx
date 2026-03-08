@@ -340,6 +340,7 @@ const JobsGlobeView = forwardRef<HTMLDivElement, { jobs: JobListing[]; onClose: 
 
   return (
     <motion.div
+      ref={ref}
       className="fixed inset-0 z-30 bg-background"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
