@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Globe, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText, Users } from 'lucide-react';
+import { Globe, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText, Users, Briefcase } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { useTranslation } from 'react-i18next';
 import logoImg from '@/assets/logo.png';
@@ -46,6 +46,9 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           </Link>
           <Link to="/speakers" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Users className="w-4 h-4" /> {t('nav.speakers')}
+          </Link>
+          <Link to="/jobs" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Briefcase className="w-4 h-4" /> {t('nav.jobs')}
           </Link>
           <button onClick={onSearchClick} className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2">
             {t('nav.search')}
@@ -145,6 +148,13 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
                 className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
               >
                 <Users className="w-4 h-4" /> {t('nav.speakers')}
+              </Link>
+              <Link
+                to="/jobs"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
+              >
+                <Briefcase className="w-4 h-4" /> {t('nav.jobs')}
               </Link>
               <div className="pt-2">
                 <button onClick={() => { onGetStartedClick?.(); setMenuOpen(false); }} className="w-full btn-magnetic text-primary-foreground px-5 py-3 rounded-full text-sm font-medium relative overflow-hidden flex items-center justify-center gap-1.5 no-underline">

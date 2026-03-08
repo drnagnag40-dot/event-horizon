@@ -27,6 +27,8 @@ import SpeakersManager from '@/components/admin/SpeakersManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { SpeakerProfile, SPEAKER_PROFILES } from '@/data/speakers';
+import { JobListing, MOCK_JOBS } from '@/data/jobs';
+import JobsManager from '@/components/admin/JobsManager';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -75,6 +77,14 @@ const AdminDashboard = () => {
     return SPEAKER_PROFILES;
   });
 
+  const [jobs, setJobs] = useState<JobListing[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-jobs');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return MOCK_JOBS;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
@@ -94,6 +104,10 @@ const AdminDashboard = () => {
   useEffect(() => {
     localStorage.setItem('admin-speakers', JSON.stringify(speakerProfiles));
   }, [speakerProfiles]);
+
+  useEffect(() => {
+    localStorage.setItem('admin-jobs', JSON.stringify(jobs));
+  }, [jobs]);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -283,6 +297,14 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <SpeakersManager speakers={speakerProfiles} onUpdate={setSpeakerProfiles} />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.32 }}
+        >
+          <JobsManager jobs={jobs} onUpdate={setJobs} />
         </motion.div>
 
         <motion.div
