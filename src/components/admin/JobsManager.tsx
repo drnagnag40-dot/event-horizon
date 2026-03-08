@@ -23,6 +23,9 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
   const [deleting, setDeleting] = useState<JobListing | null>(null);
   const [form, setForm] = useState<Partial<JobListing>>(EMPTY_JOB);
   const [reqInput, setReqInput] = useState('');
+  const [citySuggestions, setCitySuggestions] = useState<CityCoord[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const locationRef = useRef<HTMLDivElement>(null);
 
   const openNew = () => { setEditing(null); setForm({ ...EMPTY_JOB }); setReqInput(''); setShowForm(true); };
   const openEdit = (job: JobListing) => { setEditing(job); setForm({ ...job }); setReqInput(''); setShowForm(true); };
