@@ -78,7 +78,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's4',
     name: 'Dr. Christian Coachman',
     title: 'Founder & CEO, Digital Smile Design',
-    avatar: '',
+    avatar: avatarCoachman,
     bio: 'Visionary behind the Digital Smile Design concept that revolutionized cosmetic dentistry workflow. Dr. Coachman bridges the gap between dental artistry and digital technology through his globally adopted DSD protocol.',
     specialty: 'Cosmetic',
     topics: ['Digital Smile Design', 'Veneer Planning', 'Photography'],
