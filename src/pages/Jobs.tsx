@@ -198,12 +198,12 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
       className={`group cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all hover:shadow-lg ${featured ? 'border-secondary/40 bg-secondary/5 hover:border-secondary/60' : 'border-border bg-card hover:border-primary/30'}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-        <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold shrink-0"
-          style={{ backgroundColor: catColor + '22', color: catColor }}
-        >
-          {job.company.charAt(0)}
-        </div>
+         <div
+           className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
+           style={{ backgroundColor: catColor + '12' }}
+         >
+           <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-9 h-9 object-contain" />
+         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3">
