@@ -408,4 +408,6 @@ const JobsGlobeView = forwardRef<HTMLDivElement, { jobs: JobListing[]; onClose: 
       </AnimatePresence>
     </motion.div>
   );
-}
+});
+
+export default JobsGlobeView;
