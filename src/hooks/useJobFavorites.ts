@@ -17,14 +17,23 @@ export function useJobFavorites() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...favorites]));
   }, [favorites]);
 
-  const toggleFavorite = useCallback((jobId: string) => {
+  const toggleFavorite = useCallback((jobId: string, jobTitle?: string) => {
     setFavorites((prev) => {
       const next = new Set(prev);
-      if (next.has(jobId)) {
+      const removing = next.has(jobId);
+      if (removing) {
         next.delete(jobId);
       } else {
         next.add(jobId);
       }
+      const label = jobTitle ? `"${jobTitle}"` : 'Job';
+      toast({
+        title: removing ? '💔 Removed from saved' : '❤️ Saved!',
+        description: removing
+          ? `${label} removed from your saved jobs.`
+          : `${label} added to your saved jobs.`,
+        duration: 2500,
+      });
       return next;
     });
   }, []);
