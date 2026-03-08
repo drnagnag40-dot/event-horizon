@@ -52,6 +52,14 @@ export default function Jobs() {
               <span className="px-3 py-1 rounded-full bg-secondary/20 border border-secondary/30 text-secondary-foreground">
                 <Star className="w-3 h-3 inline mr-1" />{featuredJobs.length} featured
               </span>
+              <motion.button
+                onClick={() => setGlobeOpen(true)}
+                className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium flex items-center gap-1.5 hover:bg-primary/20 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Globe className="w-3.5 h-3.5" /> Globe View
+              </motion.button>
             </div>
           </motion.div>
 
