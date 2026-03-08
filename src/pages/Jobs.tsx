@@ -1,11 +1,13 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft, Globe } from 'lucide-react';
 import { getStoredJobs, JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
 import SEO from '@/components/SEO';
 import Navbar from '@/components/Navbar';
 import CinematicFooter from '@/components/CinematicFooter';
+
+const JobsGlobeView = lazy(() => import('@/components/JobsGlobeView'));
 
 export default function Jobs() {
   const jobs = useMemo(() => getStoredJobs().filter(j => j.isActive), []);
@@ -13,6 +15,7 @@ export default function Jobs() {
   const [selectedCategory, setSelectedCategory] = useState<JobCategory | 'all'>('all');
   const [selectedType, setSelectedType] = useState<JobType | 'all'>('all');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
+  const [globeOpen, setGlobeOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return jobs.filter(j => {
@@ -49,6 +52,14 @@ export default function Jobs() {
               <span className="px-3 py-1 rounded-full bg-secondary/20 border border-secondary/30 text-secondary-foreground">
                 <Star className="w-3 h-3 inline mr-1" />{featuredJobs.length} featured
               </span>
+              <motion.button
+                onClick={() => setGlobeOpen(true)}
+                className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium flex items-center gap-1.5 hover:bg-primary/20 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Globe className="w-3.5 h-3.5" /> Globe View
+              </motion.button>
             </div>
           </motion.div>
 
@@ -121,6 +132,19 @@ export default function Jobs() {
       {/* Job Detail Modal */}
       <AnimatePresence>
         {selectedJob && <JobDetailModal job={selectedJob} onClose={() => setSelectedJob(null)} />}
+      </AnimatePresence>
+
+      {/* Globe View */}
+      <AnimatePresence>
+        {globeOpen && (
+          <Suspense fallback={<div className="fixed inset-0 z-30 bg-background flex items-center justify-center"><div className="text-muted-foreground">Loading globe...</div></div>}>
+            <JobsGlobeView
+              jobs={jobs}
+              onClose={() => setGlobeOpen(false)}
+              onJobSelect={(job) => { setGlobeOpen(false); setSelectedJob(job); }}
+            />
+          </Suspense>
+        )}
       </AnimatePresence>
 
       <CinematicFooter />
