@@ -56,7 +56,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's3',
     name: 'Prof. Niklaus Lang',
     title: 'Honorary President, EAO',
-    avatar: '',
+    avatar: avatarLang,
     bio: 'One of the most cited researchers in periodontology and implant dentistry. Prof. Lang has shaped modern implant protocols through decades of landmark clinical studies at the University of Bern.',
     specialty: 'Implants',
     topics: ['Osseointegration', 'Peri-implantitis', 'Evidence-Based Implantology'],
