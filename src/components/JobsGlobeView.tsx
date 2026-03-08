@@ -256,7 +256,7 @@ const JobGlobe = forwardRef<THREE.Group, { jobs: JobListing[]; onMarkerClick: (j
 
 /* ======== Flyout Card ======== */
 
-function JobFlyout({ job, screenPos, onClose, onViewDetails }: { job: JobListing; screenPos: { x: number; y: number }; onClose: () => void; onViewDetails: () => void }) {
+const JobFlyout = forwardRef<HTMLDivElement, { job: JobListing; screenPos: { x: number; y: number }; onClose: () => void; onViewDetails: () => void }>(function JobFlyout({ job, screenPos, onClose, onViewDetails }, ref) {
   const color = JOB_CATEGORY_HEX[job.category];
 
   return (
