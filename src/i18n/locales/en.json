@@ -53,6 +53,18 @@
       "privacyPolicy": "Privacy Policy"
     }
   },
+  "speakers": {
+    "title": "Speaker Directory",
+    "subtitle": "Meet the world's leading dental professionals shaping the future of dentistry.",
+    "speakers": "speakers",
+    "searchPlaceholder": "Search by name or topic…",
+    "noResults": "No speakers found matching your criteria.",
+    "pageTitle": "Speaker Directory — EventaDent",
+    "pageDescription": "Browse profiles of top dental speakers, their upcoming talks, and expertise areas.",
+    "featuredTitle": "Featured Speakers",
+    "featuredSubtitle": "World-class experts shaping the future of dentistry",
+    "viewAll": "View All Speakers"
+  },
   "seo": {
     "defaultTitle": "EventaDent — Dental Events Reimagined",
     "defaultDescription": "Discover top dental conferences, workshops, and summits worldwide. EventaDent helps dental professionals find, compare, and register for the best events.",
