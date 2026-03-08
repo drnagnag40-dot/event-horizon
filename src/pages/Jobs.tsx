@@ -1,11 +1,13 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft, Globe } from 'lucide-react';
 import { getStoredJobs, JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
 import SEO from '@/components/SEO';
 import Navbar from '@/components/Navbar';
 import CinematicFooter from '@/components/CinematicFooter';
+
+const JobsGlobeView = lazy(() => import('@/components/JobsGlobeView'));
 
 export default function Jobs() {
   const jobs = useMemo(() => getStoredJobs().filter(j => j.isActive), []);
