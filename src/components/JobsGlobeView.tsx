@@ -261,6 +261,7 @@ const JobFlyout = forwardRef<HTMLDivElement, { job: JobListing; screenPos: { x: 
 
   return (
     <motion.div
+      ref={ref}
       className="fixed z-50 w-80"
       style={{ left: Math.min(screenPos.x, window.innerWidth - 340), top: Math.min(screenPos.y, window.innerHeight - 350) }}
       initial={{ opacity: 0, scale: 0.5, x: -160, y: -40 }}
