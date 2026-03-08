@@ -22,12 +22,13 @@ function SpeakerCard({ speaker, onClick }: { speaker: SpeakerProfile; onClick: (
       <div className="absolute top-0 left-0 right-0 h-1 opacity-80" style={{ background: color }} />
       <div className="p-5 sm:p-6">
         <div className="flex items-start gap-4">
-          <div
-            className="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-bold text-primary-foreground shrink-0"
-            style={{ background: color }}
-          >
-            {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-          </div>
+          {speaker.avatar ? (
+            <img src={speaker.avatar} alt={speaker.name} className="w-14 h-14 rounded-xl object-cover shrink-0" />
+          ) : (
+            <div className="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-bold text-primary-foreground shrink-0" style={{ background: color }}>
+              {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <h3 className="font-display font-semibold text-foreground truncate">{speaker.name}</h3>
             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{speaker.title}</p>
