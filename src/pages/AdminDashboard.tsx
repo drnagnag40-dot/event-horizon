@@ -105,6 +105,10 @@ const AdminDashboard = () => {
     localStorage.setItem('admin-speakers', JSON.stringify(speakerProfiles));
   }, [speakerProfiles]);
 
+  useEffect(() => {
+    localStorage.setItem('admin-jobs', JSON.stringify(jobs));
+  }, [jobs]);
+
   const handleAddEvent = () => {
     setEditingEvent(null);
     setShowFormModal(true);
