@@ -40,7 +40,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         </Suspense>
       </motion.div>
 
-      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
+      <motion.div className="relative z-10 text-center px-6 max-w-5xl mx-auto" style={{ y: contentY, opacity: contentOpacity }}>
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
