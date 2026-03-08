@@ -67,7 +67,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's3b',
     name: 'Prof. Daniel Buser',
     title: 'EAO Scientific Chair, University of Bern',
-    avatar: '',
+    avatar: avatarBuser,
     bio: 'Internationally recognized for his work on guided bone regeneration and early implant placement. Prof. Buser has mentored a generation of implant surgeons through his residency programs.',
     specialty: 'Implants',
     topics: ['GBR', 'Early Implant Placement', 'Digital Surgery'],
