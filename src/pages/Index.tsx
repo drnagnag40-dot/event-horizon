@@ -30,6 +30,7 @@ const NewsletterModal = lazy(() => import('@/components/NewsletterModal'));
 const NewsletterCTA = lazy(() => import('@/components/NewsletterCTA'));
 const TrustedPartners = lazy(() => import('@/components/TrustedPartners'));
 const FeaturedSpeakers = lazy(() => import('@/components/FeaturedSpeakers'));
+const FeaturedJobs = lazy(() => import('@/components/FeaturedJobs'));
 const InstallPromptBanner = lazy(() => import('@/components/InstallPromptBanner'));
 
 const sectionVariants = {
