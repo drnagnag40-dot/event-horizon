@@ -15,6 +15,7 @@ export default function Jobs() {
   const [selectedCategory, setSelectedCategory] = useState<JobCategory | 'all'>('all');
   const [selectedType, setSelectedType] = useState<JobType | 'all'>('all');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
+  const [globeOpen, setGlobeOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return jobs.filter(j => {
