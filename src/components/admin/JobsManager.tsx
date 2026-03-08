@@ -164,6 +164,11 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
+                  <input type="number" step="any" value={form.lat ?? ''} onChange={e => setForm(f => ({ ...f, lat: parseFloat(e.target.value) || 0 }))} placeholder="Latitude (e.g. 51.51)" className={inputClass} />
+                  <input type="number" step="any" value={form.lng ?? ''} onChange={e => setForm(f => ({ ...f, lng: parseFloat(e.target.value) || 0 }))} placeholder="Longitude (e.g. -0.13)" className={inputClass} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
                   <select value={form.type || 'full-time'} onChange={e => setForm(f => ({ ...f, type: e.target.value as JobType }))} className={inputClass}>
                     {Object.entries(JOB_TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
