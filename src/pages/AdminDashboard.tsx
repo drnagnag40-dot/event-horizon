@@ -67,6 +67,14 @@ const AdminDashboard = () => {
     return DEFAULT_PARTNERS;
   });
 
+  const [speakerProfiles, setSpeakerProfiles] = useState<SpeakerProfile[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-speakers');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return SPEAKER_PROFILES;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
