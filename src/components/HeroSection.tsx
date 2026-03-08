@@ -22,18 +22,23 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background gradient layers */}
-      <div className="absolute inset-0 bg-background" />
-      <div
-        className="absolute inset-0 opacity-30"
+      {/* Background gradient layers — slowest parallax */}
+      <motion.div className="absolute inset-0 bg-background" style={{ y: bgY }} />
+      <motion.div
+        className="absolute inset-0"
         style={{
+          y: bgY,
+          opacity: gradientOpacity,
           background: 'radial-gradient(ellipse at 30% 20%, hsl(245 80% 67% / 0.15) 0%, transparent 60%), radial-gradient(ellipse at 70% 80%, hsl(330 70% 60% / 0.1) 0%, transparent 60%)',
         }}
       />
 
-      <Suspense fallback={null}>
-        <GlobeScene />
-      </Suspense>
+      {/* Globe — mid-speed parallax */}
+      <motion.div className="absolute inset-0" style={{ y: globeY, scale: globeScale }}>
+        <Suspense fallback={null}>
+          <GlobeScene />
+        </Suspense>
+      </motion.div>
 
       <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
         <motion.div
