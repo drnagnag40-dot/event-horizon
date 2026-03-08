@@ -1,5 +1,17 @@
 import { MOCK_EVENTS, DentalEvent, EventCategory } from './events';
 
+import avatarNanda from '@/assets/speakers/ravindra-nanda.jpg';
+import avatarLudwig from '@/assets/speakers/bjorn-ludwig.jpg';
+import avatarLang from '@/assets/speakers/niklaus-lang.jpg';
+import avatarBuser from '@/assets/speakers/daniel-buser.jpg';
+import avatarCoachman from '@/assets/speakers/christian-coachman.jpg';
+import avatarGambarini from '@/assets/speakers/gianluca-gambarini.jpg';
+import avatarTsolakis from '@/assets/speakers/antonis-tsolakis.jpg';
+import avatarChung from '@/assets/speakers/mankyo-chung.jpg';
+import avatarAghaloo from '@/assets/speakers/tara-aghaloo.jpg';
+import avatarGurel from '@/assets/speakers/galip-gurel.jpg';
+import avatarAlvetro from '@/assets/speakers/lisa-alvetro.jpg';
+
 export interface SpeakerProfile {
   id: string;
   name: string;
