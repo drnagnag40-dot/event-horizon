@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Briefcase, MapPin, DollarSign, Star, ArrowRight } from 'lucide-react';
 import { getStoredJobs, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { JOB_CATEGORY_THUMBNAILS } from '@/data/jobThumbnails';
 
 export default function FeaturedJobs() {
   const jobs = useMemo(() => {
@@ -61,11 +62,11 @@ export default function FeaturedJobs() {
                 >
                   <div className="flex items-start gap-3.5">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center text-base font-bold shrink-0"
-                      style={{ backgroundColor: catColor + '22', color: catColor }}
-                    >
-                      {job.company.charAt(0)}
-                    </div>
+                       className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
+                       style={{ backgroundColor: catColor + '12' }}
+                     >
+                       <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-8 h-8 object-contain" />
+                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-display font-semibold text-sm text-foreground group-hover:text-primary transition-colors truncate">

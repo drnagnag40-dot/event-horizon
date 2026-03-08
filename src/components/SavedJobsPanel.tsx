@@ -2,6 +2,7 @@ import { Heart, MapPin, Briefcase, DollarSign, X, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { JobListing, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { JOB_CATEGORY_THUMBNAILS } from '@/data/jobThumbnails';
 
 interface SavedJobsPanelProps {
   open: boolean;
@@ -47,11 +48,11 @@ export default function SavedJobsPanel({ open, onOpenChange, savedJobs, onRemove
                 >
                   <div className="flex items-start gap-3">
                     <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold shrink-0"
-                      style={{ backgroundColor: catColor + '22', color: catColor }}
-                    >
-                      {job.company.charAt(0)}
-                    </div>
+                       className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden"
+                       style={{ backgroundColor: catColor + '12' }}
+                     >
+                       <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-7 h-7 object-contain" />
+                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">
                         {job.title}
