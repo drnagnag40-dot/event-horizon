@@ -1,5 +1,5 @@
-import { useState, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { Search, ArrowDown, Map, Mail, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import NewsletterSubscription from './NewsletterSubscription';
@@ -9,6 +9,16 @@ const GlobeScene = lazy(() => import('./GlobeScene'));
 export default function HeroSection({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   const [showNewsletter, setShowNewsletter] = useState(false);
   const { t } = useTranslation();
+  const { scrollY } = useScroll();
+
+  // Parallax transforms — different speeds create depth
+  const bgY = useTransform(scrollY, [0, 800], [0, 200]);
+  const globeY = useTransform(scrollY, [0, 800], [0, 150]);
+  const globeScale = useTransform(scrollY, [0, 600], [1, 1.15]);
+  const contentY = useTransform(scrollY, [0, 800], [0, -80]);
+  const contentOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+  const statsY = useTransform(scrollY, [0, 800], [0, -40]);
+  const gradientOpacity = useTransform(scrollY, [0, 500], [0.3, 0.6]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
