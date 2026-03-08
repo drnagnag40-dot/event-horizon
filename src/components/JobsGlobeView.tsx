@@ -1,4 +1,4 @@
-import { useRef, useMemo, useState, useCallback } from 'react';
+import { useRef, useMemo, useState, useCallback, forwardRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sphere, OrbitControls, useTexture, Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -58,189 +58,201 @@ const CITY_LIGHTS = [
   { name: 'Stockholm', lat: 59.33, lng: 18.07 },
 ];
 
-function CityDot({ position, name, index, sunDir }: { position: [number, number, number]; name: string; index: number; sunDir: THREE.Vector3 }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const groupRef = useRef<THREE.Group>(null);
+const CityDot = forwardRef<THREE.Group, { position: [number, number, number]; name: string; index: number; sunDir: THREE.Vector3 }>(
+  function CityDot({ position, name, index, sunDir }, _ref) {
+    const meshRef = useRef<THREE.Mesh>(null);
+    const groupRef = useRef<THREE.Group>(null);
 
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (!groupRef.current || !meshRef.current) return;
-    const worldPos = new THREE.Vector3();
-    groupRef.current.getWorldPosition(worldPos);
-    const night = THREE.MathUtils.clamp(-worldPos.normalize().dot(sunDir) * 1.5, 0, 1);
-    const flicker = 0.7 + 0.3 * Math.sin(t * 3 + index * 1.7);
-    const mat = meshRef.current.material as THREE.MeshBasicMaterial;
-    mat.opacity = night * flicker;
-    meshRef.current.scale.setScalar(night > 0.1 ? 0.8 + night * 0.5 : 0);
-  });
+    useFrame(({ clock }) => {
+      const t = clock.getElapsedTime();
+      if (!groupRef.current || !meshRef.current) return;
+      const worldPos = new THREE.Vector3();
+      groupRef.current.getWorldPosition(worldPos);
+      const night = THREE.MathUtils.clamp(-worldPos.normalize().dot(sunDir) * 1.5, 0, 1);
+      const flicker = 0.7 + 0.3 * Math.sin(t * 3 + index * 1.7);
+      const mat = meshRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = night * flicker;
+      meshRef.current.scale.setScalar(night > 0.1 ? 0.8 + night * 0.5 : 0);
+    });
 
-  return (
-    <group ref={groupRef} position={position}>
-      <Sphere ref={meshRef} args={[0.015, 6, 6]}>
-        <meshBasicMaterial color="#ffd475" transparent opacity={0} />
-      </Sphere>
-    </group>
-  );
-}
+    return (
+      <group ref={groupRef} position={position}>
+        <Sphere ref={meshRef} args={[0.015, 6, 6]}>
+          <meshBasicMaterial color="#ffd475" transparent opacity={0} />
+        </Sphere>
+      </group>
+    );
+  }
+);
 
-function CityLightsLayer({ sunPosition }: { sunPosition: [number, number, number] }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
-  const cities = useMemo(() => CITY_LIGHTS.map(c => ({ position: latLngToVector3(c.lat, c.lng, 2.52), name: c.name })), []);
+const CityLightsLayer = forwardRef<THREE.Group, { sunPosition: [number, number, number] }>(
+  function CityLightsLayer({ sunPosition }, _ref) {
+    const groupRef = useRef<THREE.Group>(null);
+    const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+    const cities = useMemo(() => CITY_LIGHTS.map(c => ({ position: latLngToVector3(c.lat, c.lng, 2.52), name: c.name })), []);
 
-  useFrame(({ clock }) => { if (groupRef.current) groupRef.current.rotation.y = clock.getElapsedTime() * 0.05; });
+    useFrame(({ clock }) => { if (groupRef.current) groupRef.current.rotation.y = clock.getElapsedTime() * 0.05; });
 
-  return (
-    <group ref={groupRef}>
-      {cities.map((c, i) => <CityDot key={c.name} position={c.position} name={c.name} index={i} sunDir={sunDir} />)}
-    </group>
-  );
-}
+    return (
+      <group ref={groupRef}>
+        {cities.map((c, i) => <CityDot key={c.name} position={c.position} name={c.name} index={i} sunDir={sunDir} />)}
+      </group>
+    );
+  }
+);
 
 /* ======== Particles ======== */
 
-function GlobeParticles() {
-  const ref = useRef<THREE.Points>(null);
-  const positions = useMemo(() => {
-    const arr = new Float32Array(600 * 3);
-    for (let i = 0; i < 600 * 3; i++) arr[i] = (Math.random() - 0.5) * 20;
-    return arr;
-  }, []);
-  useFrame(({ clock }) => { if (ref.current) ref.current.rotation.y = clock.getElapsedTime() * 0.01; });
-  return (
-    <points ref={ref}>
-      <bufferGeometry><bufferAttribute attach="attributes-position" count={600} array={positions} itemSize={3} /></bufferGeometry>
-      <pointsMaterial color="#6366f1" size={0.015} transparent opacity={0.35} sizeAttenuation />
-    </points>
-  );
-}
+const GlobeParticles = forwardRef<THREE.Points>(
+  function GlobeParticles(_props, _ref) {
+    const ref = useRef<THREE.Points>(null);
+    const positions = useMemo(() => {
+      const arr = new Float32Array(600 * 3);
+      for (let i = 0; i < 600 * 3; i++) arr[i] = (Math.random() - 0.5) * 20;
+      return arr;
+    }, []);
+    useFrame(({ clock }) => { if (ref.current) ref.current.rotation.y = clock.getElapsedTime() * 0.01; });
+    return (
+      <points ref={ref}>
+        <bufferGeometry><bufferAttribute attach="attributes-position" count={600} array={positions} itemSize={3} /></bufferGeometry>
+        <pointsMaterial color="#6366f1" size={0.015} transparent opacity={0.35} sizeAttenuation />
+      </points>
+    );
+  }
+);
 
 /* ======== Job Marker ======== */
 
 interface JobMarkerData { position: [number, number, number]; color: string; job: JobListing; }
 
-function JobMarker({ marker, index, onClick, sunDir }: { marker: JobMarkerData; index: number; onClick: () => void; sunDir: THREE.Vector3 }) {
-  const [hovered, setHovered] = useState(false);
-  const ringRef = useRef<THREE.Mesh>(null);
-  const groupRef = useRef<THREE.Group>(null);
+const JobMarker = forwardRef<THREE.Group, { marker: JobMarkerData; index: number; onClick: () => void; sunDir: THREE.Vector3 }>(
+  function JobMarker({ marker, index, onClick, sunDir }, _ref) {
+    const [hovered, setHovered] = useState(false);
+    const ringRef = useRef<THREE.Mesh>(null);
+    const groupRef = useRef<THREE.Group>(null);
 
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (ringRef.current) {
-      const scale = 1 + Math.sin(t * 2 + index) * 0.3;
-      ringRef.current.scale.setScalar(scale);
-      (ringRef.current.material as THREE.MeshBasicMaterial).opacity = 0.3 - Math.sin(t * 2 + index) * 0.15;
-    }
-  });
+    useFrame(({ clock }) => {
+      const t = clock.getElapsedTime();
+      if (ringRef.current) {
+        const scale = 1 + Math.sin(t * 2 + index) * 0.3;
+        ringRef.current.scale.setScalar(scale);
+        (ringRef.current.material as THREE.MeshBasicMaterial).opacity = 0.3 - Math.sin(t * 2 + index) * 0.15;
+      }
+    });
 
-  return (
-    <group ref={groupRef} position={marker.position}>
-      <Sphere
-        args={[hovered ? 0.07 : 0.05, 16, 16]}
-        onClick={(e) => { e.stopPropagation(); onClick(); }}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-      >
-        <meshBasicMaterial color={marker.color} />
-      </Sphere>
-      <Sphere ref={ringRef} args={[0.12, 16, 16]}>
-        <meshBasicMaterial color={marker.color} transparent opacity={0.2} />
-      </Sphere>
-      <Sphere args={[0.18, 16, 16]}>
-        <meshBasicMaterial color={marker.color} transparent opacity={0.05} />
-      </Sphere>
+    return (
+      <group ref={groupRef} position={marker.position}>
+        <Sphere
+          args={[hovered ? 0.07 : 0.05, 16, 16]}
+          onClick={(e) => { e.stopPropagation(); onClick(); }}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+        >
+          <meshBasicMaterial color={marker.color} />
+        </Sphere>
+        <Sphere ref={ringRef} args={[0.12, 16, 16]}>
+          <meshBasicMaterial color={marker.color} transparent opacity={0.2} />
+        </Sphere>
+        <Sphere args={[0.18, 16, 16]}>
+          <meshBasicMaterial color={marker.color} transparent opacity={0.05} />
+        </Sphere>
 
-      {/* City label */}
-      <Html position={[0, 0.2, 0]} center distanceFactor={8} style={{ pointerEvents: 'none', whiteSpace: 'nowrap', userSelect: 'none' }}>
-        <div style={{
-          fontFamily: "'Syne', sans-serif", fontSize: '10px', fontWeight: 700,
-          letterSpacing: '0.08em', textTransform: 'uppercase' as const,
-          color: marker.color,
-          textShadow: `0 0 8px ${marker.color}80, 0 0 20px ${marker.color}40`,
-        }}>
-          {marker.job.location.split(',')[0]}
-        </div>
-      </Html>
-
-      {/* Hover tooltip */}
-      {hovered && (
-        <Html distanceFactor={8} center style={{ pointerEvents: 'none' }}>
-          <div className="glass rounded-xl overflow-hidden text-center whitespace-nowrap" style={{ transform: 'translateY(-50px)', width: 180 }}>
-            <div className="px-3 py-2.5">
-              <p className="text-[10px] font-bold text-foreground truncate">{marker.job.title}</p>
-              <p className="text-[9px] text-muted-foreground">{marker.job.company}</p>
-              <p className="text-[9px] mt-1" style={{ color: marker.color }}>{JOB_CATEGORY_LABELS[marker.job.category]}</p>
-            </div>
+        {/* City label */}
+        <Html position={[0, 0.2, 0]} center distanceFactor={8} style={{ pointerEvents: 'none', whiteSpace: 'nowrap', userSelect: 'none' }}>
+          <div style={{
+            fontFamily: "'Syne', sans-serif", fontSize: '10px', fontWeight: 700,
+            letterSpacing: '0.08em', textTransform: 'uppercase' as const,
+            color: marker.color,
+            textShadow: `0 0 8px ${marker.color}80, 0 0 20px ${marker.color}40`,
+          }}>
+            {marker.job.location.split(',')[0]}
           </div>
         </Html>
-      )}
-    </group>
-  );
-}
+
+        {/* Hover tooltip */}
+        {hovered && (
+          <Html distanceFactor={8} center style={{ pointerEvents: 'none' }}>
+            <div className="glass rounded-xl overflow-hidden text-center whitespace-nowrap" style={{ transform: 'translateY(-50px)', width: 180 }}>
+              <div className="px-3 py-2.5">
+                <p className="text-[10px] font-bold text-foreground truncate">{marker.job.title}</p>
+                <p className="text-[9px] text-muted-foreground">{marker.job.company}</p>
+                <p className="text-[9px] mt-1" style={{ color: marker.color }}>{JOB_CATEGORY_LABELS[marker.job.category]}</p>
+              </div>
+            </div>
+          </Html>
+        )}
+      </group>
+    );
+  }
+);
 
 /* ======== Markers Group ======== */
 
-function JobMarkers({ jobs, onMarkerClick, sunPosition }: { jobs: JobListing[]; onMarkerClick: (job: JobListing, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const { camera, gl } = useThree();
-  const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
+const JobMarkers = forwardRef<THREE.Group, { jobs: JobListing[]; onMarkerClick: (job: JobListing, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }>(
+  function JobMarkers({ jobs, onMarkerClick, sunPosition }, _ref) {
+    const groupRef = useRef<THREE.Group>(null);
+    const { camera, gl } = useThree();
+    const sunDir = useMemo(() => new THREE.Vector3(...sunPosition).normalize(), [sunPosition]);
 
-  const markers: JobMarkerData[] = useMemo(() =>
-    jobs.filter(j => j.lat && j.lng).map(job => ({
-      position: latLngToVector3(job.lat, job.lng, 2.55),
-      color: JOB_CATEGORY_HEX[job.category] || '#4a8fe7',
-      job,
-    })),
-  [jobs]);
+    const markers: JobMarkerData[] = useMemo(() =>
+      jobs.filter(j => j.lat != null && j.lng != null && (j.lat !== 0 || j.lng !== 0)).map(job => ({
+        position: latLngToVector3(job.lat, job.lng, 2.55),
+        color: JOB_CATEGORY_HEX[job.category] || '#4a8fe7',
+        job,
+      })),
+    [jobs]);
 
-  useFrame(({ clock }) => { if (groupRef.current) groupRef.current.rotation.y = clock.getElapsedTime() * 0.05; });
+    useFrame(({ clock }) => { if (groupRef.current) groupRef.current.rotation.y = clock.getElapsedTime() * 0.05; });
 
-  const handleClick = useCallback((marker: JobMarkerData) => {
-    const vec = new THREE.Vector3(...marker.position);
-    if (groupRef.current) vec.applyMatrix4(groupRef.current.matrixWorld);
-    vec.project(camera);
-    const rect = gl.domElement.getBoundingClientRect();
-    onMarkerClick(marker.job, {
-      x: ((vec.x + 1) / 2) * rect.width,
-      y: ((-vec.y + 1) / 2) * rect.height,
-    });
-  }, [camera, gl, onMarkerClick]);
+    const handleClick = useCallback((marker: JobMarkerData) => {
+      const vec = new THREE.Vector3(...marker.position);
+      if (groupRef.current) vec.applyMatrix4(groupRef.current.matrixWorld);
+      vec.project(camera);
+      const rect = gl.domElement.getBoundingClientRect();
+      onMarkerClick(marker.job, {
+        x: ((vec.x + 1) / 2) * rect.width,
+        y: ((-vec.y + 1) / 2) * rect.height,
+      });
+    }, [camera, gl, onMarkerClick]);
 
-  return (
-    <group ref={groupRef}>
-      {markers.map((m, i) => <JobMarker key={m.job.id} marker={m} index={i} onClick={() => handleClick(m)} sunDir={sunDir} />)}
-    </group>
-  );
-}
+    return (
+      <group ref={groupRef}>
+        {markers.map((m, i) => <JobMarker key={m.job.id} marker={m} index={i} onClick={() => handleClick(m)} sunDir={sunDir} />)}
+      </group>
+    );
+  }
+);
 
 /* ======== Globe ======== */
 
-function JobGlobe({ jobs, onMarkerClick, sunPosition }: { jobs: JobListing[]; onMarkerClick: (job: JobListing, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const glowRef = useRef<THREE.Mesh>(null);
-  const earthTexture = useTexture('/earth-texture.jpg');
+const JobGlobe = forwardRef<THREE.Group, { jobs: JobListing[]; onMarkerClick: (job: JobListing, screenPos: { x: number; y: number }) => void; sunPosition: [number, number, number] }>(
+  function JobGlobe({ jobs, onMarkerClick, sunPosition }, _ref) {
+    const meshRef = useRef<THREE.Mesh>(null);
+    const glowRef = useRef<THREE.Mesh>(null);
+    const earthTexture = useTexture('/earth-texture.jpg');
 
-  useFrame(({ clock }) => {
-    if (meshRef.current) meshRef.current.rotation.y = clock.getElapsedTime() * 0.05;
-    if (glowRef.current) glowRef.current.rotation.y = clock.getElapsedTime() * 0.05;
-  });
+    useFrame(({ clock }) => {
+      if (meshRef.current) meshRef.current.rotation.y = clock.getElapsedTime() * 0.05;
+      if (glowRef.current) glowRef.current.rotation.y = clock.getElapsedTime() * 0.05;
+    });
 
-  return (
-    <group>
-      <Sphere ref={meshRef} args={[2.5, 64, 64]}>
-        <meshStandardMaterial map={earthTexture} transparent opacity={0.9} emissive="#2a2a6e" emissiveIntensity={0.5} roughness={0.65} metalness={0.05} />
-      </Sphere>
-      <Sphere ref={glowRef} args={[2.56, 64, 64]}>
-        <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
-      </Sphere>
-      <Sphere args={[2.85, 32, 32]}>
-        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
-      </Sphere>
-      <CityLightsLayer sunPosition={sunPosition} />
-      <JobMarkers jobs={jobs} onMarkerClick={onMarkerClick} sunPosition={sunPosition} />
-    </group>
-  );
-}
+    return (
+      <group>
+        <Sphere ref={meshRef} args={[2.5, 64, 64]}>
+          <meshStandardMaterial map={earthTexture} transparent opacity={0.9} emissive="#2a2a6e" emissiveIntensity={0.5} roughness={0.65} metalness={0.05} />
+        </Sphere>
+        <Sphere ref={glowRef} args={[2.56, 64, 64]}>
+          <meshBasicMaterial color="#4facfe" transparent opacity={0.07} side={THREE.BackSide} />
+        </Sphere>
+        <Sphere args={[2.85, 32, 32]}>
+          <meshBasicMaterial color="#8b5cf6" transparent opacity={0.04} side={THREE.BackSide} />
+        </Sphere>
+        <CityLightsLayer sunPosition={sunPosition} />
+        <JobMarkers jobs={jobs} onMarkerClick={onMarkerClick} sunPosition={sunPosition} />
+      </group>
+    );
+  }
+);
 
 /* ======== Flyout Card ======== */
 
