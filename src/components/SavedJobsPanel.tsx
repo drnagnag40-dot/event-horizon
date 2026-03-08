@@ -7,7 +7,7 @@ interface SavedJobsPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   savedJobs: JobListing[];
-  onRemove: (jobId: string) => void;
+  onRemove: (jobId: string, title?: string) => void;
   onSelect: (job: JobListing) => void;
 }
 
