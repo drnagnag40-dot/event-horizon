@@ -2,6 +2,7 @@ import { Heart, MapPin, Briefcase, DollarSign, X, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { JobListing, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { JOB_CATEGORY_THUMBNAILS } from '@/data/jobThumbnails';
 
 interface SavedJobsPanelProps {
   open: boolean;

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Briefcase, MapPin, DollarSign, Star, ArrowRight } from 'lucide-react';
 import { getStoredJobs, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { JOB_CATEGORY_THUMBNAILS } from '@/data/jobThumbnails';
 
 export default function FeaturedJobs() {
   const jobs = useMemo(() => {
