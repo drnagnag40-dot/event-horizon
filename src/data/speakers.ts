@@ -1,5 +1,17 @@
 import { MOCK_EVENTS, DentalEvent, EventCategory } from './events';
 
+import avatarNanda from '@/assets/speakers/ravindra-nanda.jpg';
+import avatarLudwig from '@/assets/speakers/bjorn-ludwig.jpg';
+import avatarLang from '@/assets/speakers/niklaus-lang.jpg';
+import avatarBuser from '@/assets/speakers/daniel-buser.jpg';
+import avatarCoachman from '@/assets/speakers/christian-coachman.jpg';
+import avatarGambarini from '@/assets/speakers/gianluca-gambarini.jpg';
+import avatarTsolakis from '@/assets/speakers/antonis-tsolakis.jpg';
+import avatarChung from '@/assets/speakers/mankyo-chung.jpg';
+import avatarAghaloo from '@/assets/speakers/tara-aghaloo.jpg';
+import avatarGurel from '@/assets/speakers/galip-gurel.jpg';
+import avatarAlvetro from '@/assets/speakers/lisa-alvetro.jpg';
+
 export interface SpeakerProfile {
   id: string;
   name: string;
@@ -22,7 +34,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's1',
     name: 'Prof. Ravindra Nanda',
     title: 'WFO Past President, University of Connecticut',
-    avatar: '',
+    avatar: avatarNanda,
     bio: 'A world-renowned orthodontist with over 40 years of academic and clinical experience. Prof. Nanda has authored 15+ textbooks and published 400+ peer-reviewed articles on biomechanics and clear aligner therapy.',
     specialty: 'Orthodontics',
     topics: ['Biomechanics', 'Clear Aligners', 'Treatment Planning'],
@@ -33,7 +45,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's2',
     name: 'Dr. Björn Ludwig',
     title: 'TAD & Skeletal Anchorage Pioneer, Germany',
-    avatar: '',
+    avatar: avatarLudwig,
     bio: 'Leading expert in temporary anchorage devices and skeletal anchorage. Dr. Ludwig runs a private orthodontic practice in Germany and lectures internationally on mini-screw-assisted expansion.',
     specialty: 'Orthodontics',
     topics: ['Skeletal Anchorage', 'TADs', 'MARPE'],
@@ -44,7 +56,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's3',
     name: 'Prof. Niklaus Lang',
     title: 'Honorary President, EAO',
-    avatar: '',
+    avatar: avatarLang,
     bio: 'One of the most cited researchers in periodontology and implant dentistry. Prof. Lang has shaped modern implant protocols through decades of landmark clinical studies at the University of Bern.',
     specialty: 'Implants',
     topics: ['Osseointegration', 'Peri-implantitis', 'Evidence-Based Implantology'],
@@ -55,7 +67,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's3b',
     name: 'Prof. Daniel Buser',
     title: 'EAO Scientific Chair, University of Bern',
-    avatar: '',
+    avatar: avatarBuser,
     bio: 'Internationally recognized for his work on guided bone regeneration and early implant placement. Prof. Buser has mentored a generation of implant surgeons through his residency programs.',
     specialty: 'Implants',
     topics: ['GBR', 'Early Implant Placement', 'Digital Surgery'],
@@ -66,7 +78,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's4',
     name: 'Dr. Christian Coachman',
     title: 'Founder & CEO, Digital Smile Design',
-    avatar: '',
+    avatar: avatarCoachman,
     bio: 'Visionary behind the Digital Smile Design concept that revolutionized cosmetic dentistry workflow. Dr. Coachman bridges the gap between dental artistry and digital technology through his globally adopted DSD protocol.',
     specialty: 'Cosmetic',
     topics: ['Digital Smile Design', 'Veneer Planning', 'Photography'],
@@ -77,7 +89,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's5',
     name: 'Prof. Gianluca Gambarini',
     title: 'Endodontic Innovator, Sapienza University of Rome',
-    avatar: '',
+    avatar: avatarGambarini,
     bio: 'Pioneering researcher in rotary endodontics and nickel-titanium file metallurgy. Prof. Gambarini has contributed to shaping modern root canal instrumentation techniques used worldwide.',
     specialty: 'Endodontics',
     topics: ['NiTi Files', 'Rotary Endodontics', 'Canal Shaping'],
@@ -88,7 +100,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's6',
     name: 'Dr. Antonis The Tsolakis',
     title: 'Chair of Orthodontics, National University of Athens',
-    avatar: '',
+    avatar: avatarTsolakis,
     bio: 'Renowned for integrating CBCT imaging into orthodontic diagnostics. Dr. Tsolakis bridges radiology and orthodontics through his research on 3D treatment planning and airway assessment.',
     specialty: 'Radiology',
     topics: ['CBCT', '3D Imaging', 'Airway Analysis'],
@@ -99,7 +111,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's7',
     name: 'Dr. Man-Kyo Chung',
     title: 'Director, Yonsei Pediatric Dental Center, Seoul',
-    avatar: '',
+    avatar: avatarChung,
     bio: 'Leading voice in pediatric sedation dentistry and behavior management. Dr. Chung has trained thousands of pediatric dentists across Asia on minimally invasive approaches for young patients.',
     specialty: 'Pediatric',
     topics: ['Pediatric Sedation', 'Behavior Management', 'Minimally Invasive'],
@@ -110,7 +122,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's8',
     name: 'Prof. Tara Aghaloo',
     title: 'Oral Surgery, UCLA School of Dentistry',
-    avatar: '',
+    avatar: avatarAghaloo,
     bio: 'Expert in bone grafting, dental implant placement, and medication-related osteonecrosis. Prof. Aghaloo is a prolific researcher and educator in oral and maxillofacial surgery.',
     specialty: 'Surgery',
     topics: ['Bone Grafting', 'MRONJ', 'Implant Surgery'],
@@ -121,7 +133,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's9',
     name: 'Dr. Galip Gürel',
     title: 'Aesthetic Dentistry Pioneer, Istanbul',
-    avatar: '',
+    avatar: avatarGurel,
     bio: 'Author of "The Science and Art of Porcelain Laminate Veneers" and creator of the APT technique. Dr. Gürel is one of the most influential cosmetic dentists in the world.',
     specialty: 'Cosmetic',
     topics: ['Porcelain Veneers', 'APT Technique', 'Aesthetic Analysis'],
@@ -132,7 +144,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's10',
     name: 'Dr. Lisa Alvetro',
     title: 'AAO Board Trustee, Private Practice, Ohio',
-    avatar: '',
+    avatar: avatarAlvetro,
     bio: 'Acclaimed for her work in interdisciplinary orthodontics and practice management. Dr. Alvetro combines clinical excellence with thought leadership on the business of orthodontics.',
     specialty: 'General',
     topics: ['Practice Management', 'Interdisciplinary Treatment', 'Digital Orthodontics'],

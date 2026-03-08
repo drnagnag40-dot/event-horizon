@@ -64,12 +64,13 @@ export default function FeaturedSpeakers() {
                 <div className="h-1.5 w-full" style={{ background: color }} />
                 <div className="p-5">
                   <div className="flex items-center gap-3">
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold text-primary-foreground shrink-0"
-                      style={{ background: color }}
-                    >
-                      {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                    </div>
+                    {speaker.avatar ? (
+                      <img src={speaker.avatar} alt={speaker.name} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold text-primary-foreground shrink-0" style={{ background: color }}>
+                        {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <h3 className="font-display font-semibold text-sm text-foreground truncate">{speaker.name}</h3>
                       <p className="text-[11px] text-muted-foreground truncate">{speaker.specialty}</p>
