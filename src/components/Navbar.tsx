@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Globe, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText } from 'lucide-react';
+import { Globe, Calendar, ArrowRight, Map, Menu, X, Search, Sun, Moon, FileText, Users } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { useTranslation } from 'react-i18next';
 import logoImg from '@/assets/logo.png';
