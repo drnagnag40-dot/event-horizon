@@ -133,7 +133,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's9',
     name: 'Dr. Galip Gürel',
     title: 'Aesthetic Dentistry Pioneer, Istanbul',
-    avatar: '',
+    avatar: avatarGurel,
     bio: 'Author of "The Science and Art of Porcelain Laminate Veneers" and creator of the APT technique. Dr. Gürel is one of the most influential cosmetic dentists in the world.',
     specialty: 'Cosmetic',
     topics: ['Porcelain Veneers', 'APT Technique', 'Aesthetic Analysis'],
