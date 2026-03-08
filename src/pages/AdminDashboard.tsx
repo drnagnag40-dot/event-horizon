@@ -23,8 +23,10 @@ import SubscriberManager from '@/components/admin/SubscriberManager';
 import PartnersManager from '@/components/admin/PartnersManager';
 import TrackingPixelsManager from '@/components/admin/TrackingPixelsManager';
 import PerformanceWidget from '@/components/admin/PerformanceWidget';
+import SpeakersManager from '@/components/admin/SpeakersManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
+import { SpeakerProfile, SPEAKER_PROFILES } from '@/data/speakers';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
