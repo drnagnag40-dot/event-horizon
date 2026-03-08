@@ -79,7 +79,7 @@ export const MOCK_JOBS: JobListing[] = [
     type: 'full-time',
     category: 'clinical',
     salary: '$150,000 – $220,000/year',
-    description: 'Premium orthodontic center in Dubai Marina seeking an experienced Invisalign Diamond provider. Tax-free income, furnished accommodation, and a growing patient base in one of the world's most dynamic cities.',
+    description: 'Premium orthodontic center in Dubai Marina seeking an experienced Invisalign Diamond provider. Tax-free income, furnished accommodation, and a growing patient base in one of the world\u0027s most dynamic cities.',
     requirements: ['Board-certified Orthodontist', 'Invisalign Diamond/Diamond+ status preferred', '5+ years experience', 'DHA licensure or eligibility'],
     contactEmail: 'hr@alignpro.ae',
     website: 'https://alignpro.ae',
