@@ -1,5 +1,5 @@
-import { useState, lazy, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { Search, ArrowDown, Map, Mail, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import NewsletterSubscription from './NewsletterSubscription';
@@ -9,23 +9,38 @@ const GlobeScene = lazy(() => import('./GlobeScene'));
 export default function HeroSection({ onSearchClick, onMapClick }: { onSearchClick: () => void; onMapClick: () => void }) {
   const [showNewsletter, setShowNewsletter] = useState(false);
   const { t } = useTranslation();
+  const { scrollY } = useScroll();
+
+  // Parallax transforms — different speeds create depth
+  const bgY = useTransform(scrollY, [0, 800], [0, 200]);
+  const globeY = useTransform(scrollY, [0, 800], [0, 150]);
+  const globeScale = useTransform(scrollY, [0, 600], [1, 1.15]);
+  const contentY = useTransform(scrollY, [0, 800], [0, -80]);
+  const contentOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+  const statsY = useTransform(scrollY, [0, 800], [0, -40]);
+  const gradientOpacity = useTransform(scrollY, [0, 500], [0.3, 0.6]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background gradient layers */}
-      <div className="absolute inset-0 bg-background" />
-      <div
-        className="absolute inset-0 opacity-30"
+      {/* Background gradient layers — slowest parallax */}
+      <motion.div className="absolute inset-0 bg-background" style={{ y: bgY }} />
+      <motion.div
+        className="absolute inset-0"
         style={{
+          y: bgY,
+          opacity: gradientOpacity,
           background: 'radial-gradient(ellipse at 30% 20%, hsl(245 80% 67% / 0.15) 0%, transparent 60%), radial-gradient(ellipse at 70% 80%, hsl(330 70% 60% / 0.1) 0%, transparent 60%)',
         }}
       />
 
-      <Suspense fallback={null}>
-        <GlobeScene />
-      </Suspense>
+      {/* Globe — mid-speed parallax */}
+      <motion.div className="absolute inset-0" style={{ y: globeY, scale: globeScale }}>
+        <Suspense fallback={null}>
+          <GlobeScene />
+        </Suspense>
+      </motion.div>
 
-      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
+      <motion.div className="relative z-10 text-center px-6 max-w-5xl mx-auto" style={{ y: contentY, opacity: contentOpacity }}>
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -84,6 +99,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         {/* Stats */}
         <motion.div
           className="mt-12 sm:mt-20 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg mx-auto"
+          style={{ y: statsY }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 1 }}
@@ -106,7 +122,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
             </motion.div>
           ))}
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Newsletter overlay */}
       <AnimatePresence>
