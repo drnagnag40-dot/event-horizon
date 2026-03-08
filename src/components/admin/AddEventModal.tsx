@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical, LayoutTemplate, ChevronDown, Save, Bookmark } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker, AgendaItem, DayAgenda } from '@/data/events';
+import { getStoredSpeakers, SpeakerProfile } from '@/data/speakers';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -662,8 +663,36 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
   const [speakerName, setSpeakerName] = useState('');
   const [speakerTitle, setSpeakerTitle] = useState('');
   const [speakers, setSpeakers] = useState<Speaker[]>(editEvent?.speakers ?? []);
+  const [showSpeakerPicker, setShowSpeakerPicker] = useState(false);
+  const [speakerSearch, setSpeakerSearch] = useState('');
   const [agenda, setAgenda] = useState<DayAgenda[]>(editEvent?.agenda ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const speakerDirectory = getStoredSpeakers();
+  const availableSpeakers = speakerDirectory.filter(
+    sp => !speakers.some(s => s.id === sp.id) &&
+      (speakerSearch === '' || sp.name.toLowerCase().includes(speakerSearch.toLowerCase()))
+  );
+
+  const addSpeakerFromDirectory = (sp: SpeakerProfile) => {
+    setSpeakers(prev => [...prev, { id: sp.id, name: sp.name, title: sp.title, avatar: sp.avatar }]);
+    setSpeakerSearch('');
+    setShowSpeakerPicker(false);
+  };
+
+  const addSpeaker = () => {
+    if (!speakerName.trim()) return;
+    setSpeakers((prev) => [
+      ...prev,
+      { id: `sp-${Date.now()}`, name: speakerName.trim(), title: speakerTitle.trim(), avatar: '' },
+    ]);
+    setSpeakerName('');
+    setSpeakerTitle('');
+  };
+
+  const removeSpeaker = (id: string) => {
+    setSpeakers((prev) => prev.filter((s) => s.id !== id));
+  };
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
@@ -680,20 +709,6 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
     if (!registrationDeadline) errs.registrationDeadline = 'Deadline is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
-  };
-
-  const addSpeaker = () => {
-    if (!speakerName.trim()) return;
-    setSpeakers((prev) => [
-      ...prev,
-      { id: `sp-${Date.now()}`, name: speakerName.trim(), title: speakerTitle.trim(), avatar: '' },
-    ]);
-    setSpeakerName('');
-    setSpeakerTitle('');
-  };
-
-  const removeSpeaker = (id: string) => {
-    setSpeakers((prev) => prev.filter((s) => s.id !== id));
   };
 
   const handleSubmit = () => {
@@ -1063,12 +1078,16 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
                   <div className="space-y-2">
                     {speakers.map((s) => (
                       <div key={s.id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                        <div
-                          className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
-                          style={{ background: `${categoryColor}20`, color: categoryColor }}
-                        >
-                          {s.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
-                        </div>
+                        {s.avatar ? (
+                          <img src={s.avatar} alt={s.name} className="w-7 h-7 rounded-full object-cover flex-shrink-0" />
+                        ) : (
+                          <div
+                            className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                            style={{ background: `${categoryColor}20`, color: categoryColor }}
+                          >
+                            {s.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                          </div>
+                        )}
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-foreground truncate">{s.name}</p>
                           <p className="text-[10px] text-muted-foreground truncate">{s.title}</p>
@@ -1083,6 +1102,54 @@ const EventFormModal = ({ isOpen, onClose, onSave, editEvent }: EventModalProps)
                     ))}
                   </div>
                 )}
+
+                {/* Pick from directory */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowSpeakerPicker(!showSpeakerPicker)}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-border/50 hover:bg-muted/30 transition-colors text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Pick from Speaker Directory
+                  </button>
+                  {showSpeakerPicker && (
+                    <div className="absolute top-full left-0 right-0 mt-1 z-20 rounded-xl border border-border bg-popover shadow-lg p-2 max-h-48 overflow-y-auto">
+                      <input
+                        type="text"
+                        value={speakerSearch}
+                        onChange={(e) => setSpeakerSearch(e.target.value)}
+                        placeholder="Search speakers…"
+                        className="w-full px-2 py-1.5 rounded-lg bg-muted text-xs text-foreground placeholder:text-muted-foreground outline-none mb-1"
+                        autoFocus
+                      />
+                      {availableSpeakers.length > 0 ? availableSpeakers.slice(0, 8).map(sp => (
+                        <button
+                          key={sp.id}
+                          type="button"
+                          onClick={() => addSpeakerFromDirectory(sp)}
+                          className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 transition-colors text-left"
+                        >
+                          {sp.avatar ? (
+                            <img src={sp.avatar} alt={sp.name} className="w-6 h-6 rounded-full object-cover" />
+                          ) : (
+                            <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-[9px] font-bold text-primary">
+                              {sp.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-medium text-foreground truncate">{sp.name}</p>
+                            <p className="text-[10px] text-muted-foreground truncate">{sp.specialty}</p>
+                          </div>
+                        </button>
+                      )) : (
+                        <p className="text-[11px] text-muted-foreground text-center py-2">No speakers available</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Or add manually */}
+                <p className="text-[10px] text-muted-foreground text-center">— or add manually —</p>
                 <div className="flex gap-2">
                   <Input
                     value={speakerName}

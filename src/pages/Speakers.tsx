@@ -5,7 +5,7 @@ import { Search, Users, Linkedin, Twitter, Globe as GlobeIcon, ArrowLeft, Chevro
 import { useTranslation } from 'react-i18next';
 import Navbar from '@/components/Navbar';
 import SEO from '@/components/SEO';
-import { SPEAKER_PROFILES, SpeakerProfile, getSpeakerEvents, getAllSpecialties } from '@/data/speakers';
+import { SPEAKER_PROFILES, SpeakerProfile, getSpeakerEvents, getAllSpecialties, getStoredSpeakers } from '@/data/speakers';
 import { CATEGORY_COLORS, EventCategory, DentalEvent } from '@/data/events';
 
 function SpeakerCard({ speaker, onClick }: { speaker: SpeakerProfile; onClick: () => void }) {
@@ -164,17 +164,21 @@ export default function Speakers() {
   const [selectedSpecialty, setSelectedSpecialty] = useState<EventCategory | 'All'>('All');
   const [selectedSpeaker, setSelectedSpeaker] = useState<SpeakerProfile | null>(null);
 
-  const specialties = getAllSpecialties();
+  const allSpeakers = useMemo(() => getStoredSpeakers(), []);
+  const specialties = useMemo(() => {
+    const set = new Set(allSpeakers.map(s => s.specialty));
+    return Array.from(set);
+  }, [allSpeakers]);
 
   const filtered = useMemo(() => {
-    return SPEAKER_PROFILES.filter(s => {
+    return allSpeakers.filter(s => {
       const matchSearch = search === '' ||
         s.name.toLowerCase().includes(search.toLowerCase()) ||
         s.topics.some(t => t.toLowerCase().includes(search.toLowerCase()));
       const matchSpecialty = selectedSpecialty === 'All' || s.specialty === selectedSpecialty;
       return matchSearch && matchSpecialty;
     });
-  }, [search, selectedSpecialty]);
+  }, [search, selectedSpecialty, allSpeakers]);
 
   return (
     <div className="min-h-screen bg-background">

@@ -153,15 +153,34 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
   },
 ];
 
+/** Load speakers from localStorage (admin-managed) or fall back to defaults */
+export function getStoredSpeakers(): SpeakerProfile[] {
+  try {
+    const stored = localStorage.getItem('admin-speakers');
+    if (stored) return JSON.parse(stored);
+  } catch {}
+  return SPEAKER_PROFILES;
+}
+
+/** Load events from localStorage or fall back to defaults */
+function getStoredEvents(): DentalEvent[] {
+  try {
+    const stored = localStorage.getItem('admin-events');
+    if (stored) return JSON.parse(stored);
+  } catch {}
+  return MOCK_EVENTS;
+}
+
 /** Get all events a speaker is participating in */
 export function getSpeakerEvents(speakerId: string): DentalEvent[] {
-  return MOCK_EVENTS.filter(event =>
+  return getStoredEvents().filter(event =>
     event.speakers.some(s => s.id === speakerId)
   );
 }
 
 /** Get unique specialties from all speakers */
 export function getAllSpecialties(): EventCategory[] {
-  const set = new Set(SPEAKER_PROFILES.map(s => s.specialty));
+  const speakers = getStoredSpeakers();
+  const set = new Set(speakers.map(s => s.specialty));
   return Array.from(set);
 }

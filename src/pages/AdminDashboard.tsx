@@ -23,8 +23,10 @@ import SubscriberManager from '@/components/admin/SubscriberManager';
 import PartnersManager from '@/components/admin/PartnersManager';
 import TrackingPixelsManager from '@/components/admin/TrackingPixelsManager';
 import PerformanceWidget from '@/components/admin/PerformanceWidget';
+import SpeakersManager from '@/components/admin/SpeakersManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
+import { SpeakerProfile, SPEAKER_PROFILES } from '@/data/speakers';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -65,6 +67,14 @@ const AdminDashboard = () => {
     return DEFAULT_PARTNERS;
   });
 
+  const [speakerProfiles, setSpeakerProfiles] = useState<SpeakerProfile[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-speakers');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return SPEAKER_PROFILES;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
@@ -80,6 +90,10 @@ const AdminDashboard = () => {
   useEffect(() => {
     localStorage.setItem('admin-partners', JSON.stringify(partners));
   }, [partners]);
+
+  useEffect(() => {
+    localStorage.setItem('admin-speakers', JSON.stringify(speakerProfiles));
+  }, [speakerProfiles]);
 
   const handleAddEvent = () => {
     setEditingEvent(null);
@@ -267,6 +281,14 @@ const AdminDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <SpeakersManager speakers={speakerProfiles} onUpdate={setSpeakerProfiles} />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
         >
           <SponsoredContentManager ads={ads} onUpdate={setAds} />
         </motion.div>

@@ -3,15 +3,14 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ArrowRight, Linkedin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SPEAKER_PROFILES, getSpeakerEvents } from '@/data/speakers';
+import { getStoredSpeakers, getSpeakerEvents } from '@/data/speakers';
 import { CATEGORY_COLORS } from '@/data/events';
-
-const featured = SPEAKER_PROFILES.filter(s => s.isFeatured);
 
 export default function FeaturedSpeakers() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const featured = getStoredSpeakers().filter(s => s.isFeatured);
 
   const scroll = (dir: number) => {
     scrollRef.current?.scrollBy({ left: dir * 300, behavior: 'smooth' });
