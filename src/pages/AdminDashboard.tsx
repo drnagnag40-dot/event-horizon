@@ -27,6 +27,8 @@ import SpeakersManager from '@/components/admin/SpeakersManager';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { SpeakerProfile, SPEAKER_PROFILES } from '@/data/speakers';
+import { JobListing, MOCK_JOBS } from '@/data/jobs';
+import JobsManager from '@/components/admin/JobsManager';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
