@@ -75,12 +75,13 @@ function SpeakerDetailPanel({ speaker, onClose }: { speaker: SpeakerProfile; onC
         <div className="h-2 w-full" style={{ background: color }} />
         <div className="p-6 sm:p-8">
           <div className="flex items-start gap-4">
-            <div
-              className="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-bold text-primary-foreground shrink-0"
-              style={{ background: color }}
-            >
-              {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-            </div>
+            {speaker.avatar ? (
+              <img src={speaker.avatar} alt={speaker.name} className="w-16 h-16 rounded-xl object-cover shrink-0" />
+            ) : (
+              <div className="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-bold text-primary-foreground shrink-0" style={{ background: color }}>
+                {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+              </div>
+            )}
             <div>
               <h2 className="font-display font-bold text-xl text-foreground">{speaker.name}</h2>
               <p className="text-sm text-muted-foreground">{speaker.title}</p>
