@@ -47,6 +47,9 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <Link to="/speakers" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Users className="w-4 h-4" /> {t('nav.speakers')}
           </Link>
+          <Link to="/jobs" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Briefcase className="w-4 h-4" /> {t('nav.jobs')}
+          </Link>
           <button onClick={onSearchClick} className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2">
             {t('nav.search')}
             <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">⌘K</kbd>
