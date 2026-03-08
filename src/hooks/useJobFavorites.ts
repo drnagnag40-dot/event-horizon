@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 const STORAGE_KEY = 'dental-job-favorites';
 
