@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Briefcase, Eye, EyeOff, Pencil, Trash2, Star, MapPin, DollarSign, X } from 'lucide-react';
+import { Plus, Briefcase, Eye, EyeOff, Pencil, Trash2, Star, MapPin, DollarSign, X, Navigation } from 'lucide-react';
 import { JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { searchCities, type CityCoord } from '@/data/cityCoordinates';
 import DeleteConfirmDialog from './DeleteConfirmDialog';
 import { toast } from '@/hooks/use-toast';
 
@@ -22,6 +23,20 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
   const [deleting, setDeleting] = useState<JobListing | null>(null);
   const [form, setForm] = useState<Partial<JobListing>>(EMPTY_JOB);
   const [reqInput, setReqInput] = useState('');
+  const [citySuggestions, setCitySuggestions] = useState<CityCoord[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const locationRef = useRef<HTMLDivElement>(null);
+
+  // Close suggestions on click outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const openNew = () => { setEditing(null); setForm({ ...EMPTY_JOB }); setReqInput(''); setShowForm(true); };
   const openEdit = (job: JobListing) => { setEditing(job); setForm({ ...job }); setReqInput(''); setShowForm(true); };
@@ -158,9 +173,61 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
                 <input value={form.title || ''} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Job title *" className={inputClass} />
                 <input value={form.company || ''} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} placeholder="Company name *" className={inputClass} />
 
-                <div className="grid grid-cols-2 gap-3">
-                  <input value={form.location || ''} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="Location (e.g. London, UK)" className={inputClass} />
-                  <input value={form.country || ''} onChange={e => setForm(f => ({ ...f, country: e.target.value }))} placeholder="Country" className={inputClass} />
+                <div className="relative" ref={locationRef}>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      value={form.location || ''}
+                      onChange={e => {
+                        const val = e.target.value;
+                        setForm(f => ({ ...f, location: val }));
+                        const matches = searchCities(val);
+                        setCitySuggestions(matches);
+                        setShowSuggestions(matches.length > 0);
+                      }}
+                      onFocus={() => {
+                        const matches = searchCities(form.location || '');
+                        setCitySuggestions(matches);
+                        setShowSuggestions(matches.length > 0);
+                      }}
+                      placeholder="Location (e.g. London, UK)"
+                      className={inputClass}
+                    />
+                    <input value={form.country || ''} onChange={e => setForm(f => ({ ...f, country: e.target.value }))} placeholder="Country" className={inputClass} />
+                  </div>
+                  <AnimatePresence>
+                    {showSuggestions && citySuggestions.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        className="absolute left-0 right-0 top-full mt-1 z-20 bg-card border border-border rounded-xl shadow-lg overflow-hidden"
+                      >
+                        {citySuggestions.map((c, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left hover:bg-muted/50 transition-colors"
+                            onMouseDown={e => {
+                              e.preventDefault();
+                              setForm(f => ({
+                                ...f,
+                                location: `${c.city}, ${c.country}`,
+                                country: c.country,
+                                lat: c.lat,
+                                lng: c.lng,
+                              }));
+                              setShowSuggestions(false);
+                            }}
+                          >
+                            <Navigation className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <span className="font-medium text-foreground">{c.city}</span>
+                            <span className="text-muted-foreground">{c.country}</span>
+                            <span className="ml-auto text-xs text-muted-foreground/60">{c.lat}, {c.lng}</span>
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
