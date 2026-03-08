@@ -276,7 +276,7 @@ function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
           {/* Top actions */}
           <div className="absolute top-4 right-4 flex items-center gap-1">
             <motion.button
-              onClick={() => onToggleFavorite(job.id)}
+              onClick={() => onToggleFavorite(job.id, job.title)}
               className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
               whileTap={{ scale: 0.8 }}
               title={isFavorite ? 'Remove from saved' : 'Save job'}
