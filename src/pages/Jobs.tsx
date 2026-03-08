@@ -253,7 +253,7 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
 }
 
 function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
-  job: JobListing; onClose: () => void; isFavorite: boolean; onToggleFavorite: (id: string) => void;
+  job: JobListing; onClose: () => void; isFavorite: boolean; onToggleFavorite: (id: string, title?: string) => void;
 }) {
   const catColor = JOB_CATEGORY_COLORS[job.category];
 
