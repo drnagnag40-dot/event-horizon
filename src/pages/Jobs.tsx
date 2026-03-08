@@ -200,10 +200,10 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
          <div
-           className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden"
-           style={{ backgroundColor: catColor + '12' }}
+           className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-border/40"
+           style={{ backgroundColor: catColor + '18' }}
          >
-           <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-9 h-9 object-contain" />
+           <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-10 h-10 object-contain drop-shadow-md" />
          </div>
 
         <div className="flex-1 min-w-0">

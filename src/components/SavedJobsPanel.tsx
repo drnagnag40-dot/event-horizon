@@ -48,10 +48,10 @@ export default function SavedJobsPanel({ open, onOpenChange, savedJobs, onRemove
                 >
                   <div className="flex items-start gap-3">
                     <div
-                       className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden"
-                       style={{ backgroundColor: catColor + '12' }}
+                       className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 overflow-hidden border border-border/40"
+                       style={{ backgroundColor: catColor + '18' }}
                      >
-                       <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-7 h-7 object-contain" />
+                       <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-8 h-8 object-contain drop-shadow-md" />
                      </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">
