@@ -122,7 +122,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's8',
     name: 'Prof. Tara Aghaloo',
     title: 'Oral Surgery, UCLA School of Dentistry',
-    avatar: '',
+    avatar: avatarAghaloo,
     bio: 'Expert in bone grafting, dental implant placement, and medication-related osteonecrosis. Prof. Aghaloo is a prolific researcher and educator in oral and maxillofacial surgery.',
     specialty: 'Surgery',
     topics: ['Bone Grafting', 'MRONJ', 'Implant Surgery'],
