@@ -111,7 +111,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's7',
     name: 'Dr. Man-Kyo Chung',
     title: 'Director, Yonsei Pediatric Dental Center, Seoul',
-    avatar: '',
+    avatar: avatarChung,
     bio: 'Leading voice in pediatric sedation dentistry and behavior management. Dr. Chung has trained thousands of pediatric dentists across Asia on minimally invasive approaches for young patients.',
     specialty: 'Pediatric',
     topics: ['Pediatric Sedation', 'Behavior Management', 'Minimally Invasive'],
