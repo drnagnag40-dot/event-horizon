@@ -134,6 +134,19 @@ export default function Jobs() {
         {selectedJob && <JobDetailModal job={selectedJob} onClose={() => setSelectedJob(null)} />}
       </AnimatePresence>
 
+      {/* Globe View */}
+      <AnimatePresence>
+        {globeOpen && (
+          <Suspense fallback={<div className="fixed inset-0 z-30 bg-background flex items-center justify-center"><div className="text-muted-foreground">Loading globe...</div></div>}>
+            <JobsGlobeView
+              jobs={jobs}
+              onClose={() => setGlobeOpen(false)}
+              onJobSelect={(job) => { setGlobeOpen(false); setSelectedJob(job); }}
+            />
+          </Suspense>
+        )}
+      </AnimatePresence>
+
       <CinematicFooter />
     </>
   );
