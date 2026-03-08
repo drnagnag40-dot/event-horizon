@@ -77,6 +77,14 @@ const AdminDashboard = () => {
     return SPEAKER_PROFILES;
   });
 
+  const [jobs, setJobs] = useState<JobListing[]>(() => {
+    try {
+      const stored = localStorage.getItem('admin-jobs');
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return MOCK_JOBS;
+  });
+
   useEffect(() => {
     localStorage.setItem('admin-events', JSON.stringify(events));
   }, [events]);
