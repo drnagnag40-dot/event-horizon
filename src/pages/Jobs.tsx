@@ -200,11 +200,11 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
          <div
-           className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-border/40"
-           style={{ backgroundColor: catColor + '18' }}
-         >
-           <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-10 h-10 object-contain drop-shadow-md" />
-         </div>
+            className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-border/40 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg group-hover:border-primary/40"
+            style={{ backgroundColor: catColor + '18' }}
+          >
+            <img src={JOB_CATEGORY_THUMBNAILS[job.category]} alt={JOB_CATEGORY_LABELS[job.category]} className="w-10 h-10 object-contain drop-shadow-md transition-transform duration-300 group-hover:rotate-6" />
+          </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3">
