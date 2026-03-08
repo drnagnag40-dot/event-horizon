@@ -1,8 +1,10 @@
 import { useState, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft, Globe } from 'lucide-react';
+import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft, Globe, Heart } from 'lucide-react';
 import { getStoredJobs, JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { useJobFavorites } from '@/hooks/useJobFavorites';
+import SavedJobsPanel from '@/components/SavedJobsPanel';
 import SEO from '@/components/SEO';
 import Navbar from '@/components/Navbar';
 import CinematicFooter from '@/components/CinematicFooter';
@@ -16,6 +18,9 @@ export default function Jobs() {
   const [selectedType, setSelectedType] = useState<JobType | 'all'>('all');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
   const [globeOpen, setGlobeOpen] = useState(false);
+  const [savedPanelOpen, setSavedPanelOpen] = useState(false);
+
+  const { toggleFavorite, isFavorite, count: favCount } = useJobFavorites();
 
   const filtered = useMemo(() => {
     return jobs.filter(j => {
@@ -28,6 +33,8 @@ export default function Jobs() {
 
   const featuredJobs = filtered.filter(j => j.isFeatured);
   const regularJobs = filtered.filter(j => !j.isFeatured);
+
+  const savedJobs = useMemo(() => jobs.filter(j => isFavorite(j.id)), [jobs, isFavorite]);
 
   return (
     <>
@@ -47,11 +54,20 @@ export default function Jobs() {
             <p className="text-muted-foreground max-w-xl mx-auto">
               Find your next opportunity in dentistry — from clinical positions to research, management, and industry roles worldwide.
             </p>
-            <div className="mt-4 flex items-center justify-center gap-3 text-sm text-muted-foreground">
+            <div className="mt-4 flex items-center justify-center gap-3 text-sm text-muted-foreground flex-wrap">
               <span className="px-3 py-1 rounded-full bg-muted/50 border border-border/50">{jobs.length} active listings</span>
               <span className="px-3 py-1 rounded-full bg-secondary/20 border border-secondary/30 text-secondary-foreground">
                 <Star className="w-3 h-3 inline mr-1" />{featuredJobs.length} featured
               </span>
+              <motion.button
+                onClick={() => setSavedPanelOpen(true)}
+                className="px-4 py-1.5 rounded-full bg-destructive/10 border border-destructive/30 text-destructive text-sm font-medium flex items-center gap-1.5 hover:bg-destructive/20 transition-colors"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <Heart className="w-3.5 h-3.5" fill={favCount > 0 ? 'currentColor' : 'none'} />
+                {favCount} Saved
+              </motion.button>
               <motion.button
                 onClick={() => setGlobeOpen(true)}
                 className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium flex items-center gap-1.5 hover:bg-primary/20 transition-colors"
@@ -117,12 +133,11 @@ export default function Jobs() {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Featured first */}
               {featuredJobs.map((job, i) => (
-                <JobCard key={job.id} job={job} index={i} onSelect={setSelectedJob} featured />
+                <JobCard key={job.id} job={job} index={i} onSelect={setSelectedJob} featured isFavorite={isFavorite(job.id)} onToggleFavorite={toggleFavorite} />
               ))}
               {regularJobs.map((job, i) => (
-                <JobCard key={job.id} job={job} index={i + featuredJobs.length} onSelect={setSelectedJob} />
+                <JobCard key={job.id} job={job} index={i + featuredJobs.length} onSelect={setSelectedJob} isFavorite={isFavorite(job.id)} onToggleFavorite={toggleFavorite} />
               ))}
             </div>
           )}
@@ -131,7 +146,14 @@ export default function Jobs() {
 
       {/* Job Detail Modal */}
       <AnimatePresence>
-        {selectedJob && <JobDetailModal job={selectedJob} onClose={() => setSelectedJob(null)} />}
+        {selectedJob && (
+          <JobDetailModal
+            job={selectedJob}
+            onClose={() => setSelectedJob(null)}
+            isFavorite={isFavorite(selectedJob.id)}
+            onToggleFavorite={toggleFavorite}
+          />
+        )}
       </AnimatePresence>
 
       {/* Globe View */}
@@ -147,12 +169,24 @@ export default function Jobs() {
         )}
       </AnimatePresence>
 
+      {/* Saved Jobs Panel */}
+      <SavedJobsPanel
+        open={savedPanelOpen}
+        onOpenChange={setSavedPanelOpen}
+        savedJobs={savedJobs}
+        onRemove={toggleFavorite}
+        onSelect={(job) => setSelectedJob(job)}
+      />
+
       <CinematicFooter />
     </>
   );
 }
 
-function JobCard({ job, index, onSelect, featured }: { job: JobListing; index: number; onSelect: (j: JobListing) => void; featured?: boolean }) {
+function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite }: {
+  job: JobListing; index: number; onSelect: (j: JobListing) => void; featured?: boolean;
+  isFavorite: boolean; onToggleFavorite: (id: string) => void;
+}) {
   const catColor = JOB_CATEGORY_COLORS[job.category];
 
   return (
@@ -164,7 +198,6 @@ function JobCard({ job, index, onSelect, featured }: { job: JobListing; index: n
       className={`group cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all hover:shadow-lg ${featured ? 'border-secondary/40 bg-secondary/5 hover:border-secondary/60' : 'border-border bg-card hover:border-primary/30'}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-        {/* Logo placeholder */}
         <div
           className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold shrink-0"
           style={{ backgroundColor: catColor + '22', color: catColor }}
@@ -187,7 +220,19 @@ function JobCard({ job, index, onSelect, featured }: { job: JobListing; index: n
               </div>
               <p className="text-sm text-muted-foreground mt-0.5">{job.company}</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 mt-1 group-hover:text-primary transition-colors" />
+            <div className="flex items-center gap-1 shrink-0">
+              <motion.button
+                onClick={(e) => { e.stopPropagation(); onToggleFavorite(job.id); }}
+                className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
+                whileTap={{ scale: 0.8 }}
+                title={isFavorite ? 'Remove from saved' : 'Save job'}
+              >
+                <Heart
+                  className={`w-4 h-4 transition-colors ${isFavorite ? 'text-destructive fill-destructive' : 'text-muted-foreground'}`}
+                />
+              </motion.button>
+              <ChevronRight className="w-4 h-4 text-muted-foreground mt-0.5 group-hover:text-primary transition-colors" />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 mt-3 text-xs text-muted-foreground">
@@ -207,7 +252,9 @@ function JobCard({ job, index, onSelect, featured }: { job: JobListing; index: n
   );
 }
 
-function JobDetailModal({ job, onClose }: { job: JobListing; onClose: () => void }) {
+function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
+  job: JobListing; onClose: () => void; isFavorite: boolean; onToggleFavorite: (id: string) => void;
+}) {
   const catColor = JOB_CATEGORY_COLORS[job.category];
 
   return (
@@ -226,10 +273,20 @@ function JobDetailModal({ job, onClose }: { job: JobListing; onClose: () => void
         transition={{ duration: 0.3 }}
       >
         <div className="p-6 sm:p-8">
-          {/* Close button */}
-          <button onClick={onClose} className="absolute top-4 right-4 p-2 rounded-full hover:bg-muted/50 transition-colors">
-            <X className="w-4 h-4 text-muted-foreground" />
-          </button>
+          {/* Top actions */}
+          <div className="absolute top-4 right-4 flex items-center gap-1">
+            <motion.button
+              onClick={() => onToggleFavorite(job.id)}
+              className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
+              whileTap={{ scale: 0.8 }}
+              title={isFavorite ? 'Remove from saved' : 'Save job'}
+            >
+              <Heart className={`w-5 h-5 transition-colors ${isFavorite ? 'text-destructive fill-destructive' : 'text-muted-foreground'}`} />
+            </motion.button>
+            <button onClick={onClose} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+              <X className="w-4 h-4 text-muted-foreground" />
+            </button>
+          </div>
 
           {/* Header */}
           <div className="flex items-start gap-4 mb-6">
