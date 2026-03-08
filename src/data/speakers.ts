@@ -144,7 +144,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's10',
     name: 'Dr. Lisa Alvetro',
     title: 'AAO Board Trustee, Private Practice, Ohio',
-    avatar: '',
+    avatar: avatarAlvetro,
     bio: 'Acclaimed for her work in interdisciplinary orthodontics and practice management. Dr. Alvetro combines clinical excellence with thought leadership on the business of orthodontics.',
     specialty: 'General',
     topics: ['Practice Management', 'Interdisciplinary Treatment', 'Digital Orthodontics'],
