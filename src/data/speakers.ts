@@ -45,7 +45,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's2',
     name: 'Dr. Björn Ludwig',
     title: 'TAD & Skeletal Anchorage Pioneer, Germany',
-    avatar: '',
+    avatar: avatarLudwig,
     bio: 'Leading expert in temporary anchorage devices and skeletal anchorage. Dr. Ludwig runs a private orthodontic practice in Germany and lectures internationally on mini-screw-assisted expansion.',
     specialty: 'Orthodontics',
     topics: ['Skeletal Anchorage', 'TADs', 'MARPE'],
