@@ -89,7 +89,7 @@ export const SPEAKER_PROFILES: SpeakerProfile[] = [
     id: 's5',
     name: 'Prof. Gianluca Gambarini',
     title: 'Endodontic Innovator, Sapienza University of Rome',
-    avatar: '',
+    avatar: avatarGambarini,
     bio: 'Pioneering researcher in rotary endodontics and nickel-titanium file metallurgy. Prof. Gambarini has contributed to shaping modern root canal instrumentation techniques used worldwide.',
     specialty: 'Endodontics',
     topics: ['NiTi Files', 'Rotary Endodontics', 'Canal Shaping'],
