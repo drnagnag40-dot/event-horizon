@@ -323,11 +323,11 @@ const JobFlyout = forwardRef<HTMLDivElement, { job: JobListing; screenPos: { x: 
       </div>
     </motion.div>
   );
-}
+});
 
 /* ======== Main Export ======== */
 
-export default function JobsGlobeView({ jobs, onClose, onJobSelect }: { jobs: JobListing[]; onClose: () => void; onJobSelect?: (job: JobListing) => void }) {
+const JobsGlobeView = forwardRef<HTMLDivElement, { jobs: JobListing[]; onClose: () => void; onJobSelect?: (job: JobListing) => void }>(function JobsGlobeView({ jobs, onClose, onJobSelect }, ref) {
   const [selectedJob, setSelectedJob] = useState<{ job: JobListing; pos: { x: number; y: number } } | null>(null);
   const sunPosition = useSunPosition();
 
