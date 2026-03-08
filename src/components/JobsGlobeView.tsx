@@ -256,11 +256,12 @@ const JobGlobe = forwardRef<THREE.Group, { jobs: JobListing[]; onMarkerClick: (j
 
 /* ======== Flyout Card ======== */
 
-function JobFlyout({ job, screenPos, onClose, onViewDetails }: { job: JobListing; screenPos: { x: number; y: number }; onClose: () => void; onViewDetails: () => void }) {
+const JobFlyout = forwardRef<HTMLDivElement, { job: JobListing; screenPos: { x: number; y: number }; onClose: () => void; onViewDetails: () => void }>(function JobFlyout({ job, screenPos, onClose, onViewDetails }, ref) {
   const color = JOB_CATEGORY_HEX[job.category];
 
   return (
     <motion.div
+      ref={ref}
       className="fixed z-50 w-80"
       style={{ left: Math.min(screenPos.x, window.innerWidth - 340), top: Math.min(screenPos.y, window.innerHeight - 350) }}
       initial={{ opacity: 0, scale: 0.5, x: -160, y: -40 }}
@@ -323,11 +324,11 @@ function JobFlyout({ job, screenPos, onClose, onViewDetails }: { job: JobListing
       </div>
     </motion.div>
   );
-}
+});
 
 /* ======== Main Export ======== */
 
-export default function JobsGlobeView({ jobs, onClose, onJobSelect }: { jobs: JobListing[]; onClose: () => void; onJobSelect?: (job: JobListing) => void }) {
+const JobsGlobeView = forwardRef<HTMLDivElement, { jobs: JobListing[]; onClose: () => void; onJobSelect?: (job: JobListing) => void }>(function JobsGlobeView({ jobs, onClose, onJobSelect }, ref) {
   const [selectedJob, setSelectedJob] = useState<{ job: JobListing; pos: { x: number; y: number } } | null>(null);
   const sunPosition = useSunPosition();
 
@@ -339,6 +340,7 @@ export default function JobsGlobeView({ jobs, onClose, onJobSelect }: { jobs: Jo
 
   return (
     <motion.div
+      ref={ref}
       className="fixed inset-0 z-30 bg-background"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -408,4 +410,6 @@ export default function JobsGlobeView({ jobs, onClose, onJobSelect }: { jobs: Jo
       </AnimatePresence>
     </motion.div>
   );
-}
+});
+
+export default JobsGlobeView;
