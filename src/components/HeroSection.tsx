@@ -99,6 +99,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         {/* Stats */}
         <motion.div
           className="mt-12 sm:mt-20 grid grid-cols-3 gap-4 sm:gap-8 max-w-lg mx-auto"
+          style={{ y: statsY }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 1 }}
