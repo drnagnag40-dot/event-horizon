@@ -27,6 +27,17 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const locationRef = useRef<HTMLDivElement>(null);
 
+  // Close suggestions on click outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (locationRef.current && !locationRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
   const openNew = () => { setEditing(null); setForm({ ...EMPTY_JOB }); setReqInput(''); setShowForm(true); };
   const openEdit = (job: JobListing) => { setEditing(job); setForm({ ...job }); setReqInput(''); setShowForm(true); };
 
