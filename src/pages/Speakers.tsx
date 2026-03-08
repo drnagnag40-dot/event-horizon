@@ -164,17 +164,21 @@ export default function Speakers() {
   const [selectedSpecialty, setSelectedSpecialty] = useState<EventCategory | 'All'>('All');
   const [selectedSpeaker, setSelectedSpeaker] = useState<SpeakerProfile | null>(null);
 
-  const specialties = getAllSpecialties();
+  const allSpeakers = useMemo(() => getStoredSpeakers(), []);
+  const specialties = useMemo(() => {
+    const set = new Set(allSpeakers.map(s => s.specialty));
+    return Array.from(set);
+  }, [allSpeakers]);
 
   const filtered = useMemo(() => {
-    return SPEAKER_PROFILES.filter(s => {
+    return allSpeakers.filter(s => {
       const matchSearch = search === '' ||
         s.name.toLowerCase().includes(search.toLowerCase()) ||
         s.topics.some(t => t.toLowerCase().includes(search.toLowerCase()));
       const matchSpecialty = selectedSpecialty === 'All' || s.specialty === selectedSpecialty;
       return matchSearch && matchSpecialty;
     });
-  }, [search, selectedSpecialty]);
+  }, [search, selectedSpecialty, allSpeakers]);
 
   return (
     <div className="min-h-screen bg-background">
