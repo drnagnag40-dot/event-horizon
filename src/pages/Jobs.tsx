@@ -185,7 +185,7 @@ export default function Jobs() {
 
 function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite }: {
   job: JobListing; index: number; onSelect: (j: JobListing) => void; featured?: boolean;
-  isFavorite: boolean; onToggleFavorite: (id: string) => void;
+  isFavorite: boolean; onToggleFavorite: (id: string, title?: string) => void;
 }) {
   const catColor = JOB_CATEGORY_COLORS[job.category];
 
@@ -222,7 +222,7 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <motion.button
-                onClick={(e) => { e.stopPropagation(); onToggleFavorite(job.id); }}
+                onClick={(e) => { e.stopPropagation(); onToggleFavorite(job.id, job.title); }}
                 className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
                 whileTap={{ scale: 0.8 }}
                 title={isFavorite ? 'Remove from saved' : 'Save job'}
@@ -253,7 +253,7 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
 }
 
 function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
-  job: JobListing; onClose: () => void; isFavorite: boolean; onToggleFavorite: (id: string) => void;
+  job: JobListing; onClose: () => void; isFavorite: boolean; onToggleFavorite: (id: string, title?: string) => void;
 }) {
   const catColor = JOB_CATEGORY_COLORS[job.category];
 
@@ -276,7 +276,7 @@ function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
           {/* Top actions */}
           <div className="absolute top-4 right-4 flex items-center gap-1">
             <motion.button
-              onClick={() => onToggleFavorite(job.id)}
+              onClick={() => onToggleFavorite(job.id, job.title)}
               className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
               whileTap={{ scale: 0.8 }}
               title={isFavorite ? 'Remove from saved' : 'Save job'}

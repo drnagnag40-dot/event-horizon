@@ -7,7 +7,7 @@ interface SavedJobsPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   savedJobs: JobListing[];
-  onRemove: (jobId: string) => void;
+  onRemove: (jobId: string, title?: string) => void;
   onSelect: (job: JobListing) => void;
 }
 
@@ -80,7 +80,7 @@ export default function SavedJobsPanel({ open, onOpenChange, savedJobs, onRemove
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        onRemove(job.id);
+                        onRemove(job.id, job.title);
                       }}
                       className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors shrink-0"
                       title="Remove from saved"
