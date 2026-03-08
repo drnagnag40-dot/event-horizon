@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import Index from "./pages/Index";
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Blog = lazy(() => import("./pages/Blog"));
+const Speakers = lazy(() => import("./pages/Speakers"));
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/blog" element={<Blog />} />
+                <Route path="/speakers" element={<Speakers />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

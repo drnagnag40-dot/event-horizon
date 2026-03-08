@@ -29,6 +29,7 @@ const ArticleSlider = lazy(() => import('@/components/ArticleSlider'));
 const NewsletterModal = lazy(() => import('@/components/NewsletterModal'));
 const NewsletterCTA = lazy(() => import('@/components/NewsletterCTA'));
 const TrustedPartners = lazy(() => import('@/components/TrustedPartners'));
+const FeaturedSpeakers = lazy(() => import('@/components/FeaturedSpeakers'));
 const InstallPromptBanner = lazy(() => import('@/components/InstallPromptBanner'));
 
 const sectionVariants = {
@@ -156,6 +157,10 @@ const Index = () => {
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <TrustedPartners />
+            </motion.div>
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <FeaturedSpeakers />
             </motion.div>
 
             {/* Ad slot 3 — showcase after timeline */}

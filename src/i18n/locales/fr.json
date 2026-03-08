@@ -4,6 +4,7 @@
     "map": "Carte",
     "calendar": "Calendrier",
     "blog": "Blog",
+    "speakers": "Conférenciers",
     "search": "Rechercher",
     "joinNow": "Rejoindre"
   },
@@ -52,6 +53,18 @@
       "helpCenter": "Centre d'Aide",
       "privacyPolicy": "Politique de Confidentialité"
     }
+  },
+  "speakers": {
+    "title": "Répertoire des Conférenciers",
+    "subtitle": "Rencontrez les meilleurs professionnels dentaires qui façonnent l'avenir de la dentisterie.",
+    "speakers": "conférenciers",
+    "searchPlaceholder": "Rechercher par nom ou sujet…",
+    "noResults": "Aucun conférencier trouvé correspondant à vos critères.",
+    "pageTitle": "Répertoire des Conférenciers — EventaDent",
+    "pageDescription": "Parcourez les profils des meilleurs conférenciers dentaires, leurs prochaines interventions et domaines d'expertise.",
+    "featuredTitle": "Conférenciers Vedettes",
+    "featuredSubtitle": "Des experts de classe mondiale façonnant l'avenir de la dentisterie",
+    "viewAll": "Voir Tous les Conférenciers"
   },
   "seo": {
     "defaultTitle": "EventaDent — Événements Dentaires Réinventés",

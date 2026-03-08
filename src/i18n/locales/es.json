@@ -4,6 +4,7 @@
     "map": "Mapa",
     "calendar": "Calendario",
     "blog": "Blog",
+    "speakers": "Ponentes",
     "search": "Buscar",
     "joinNow": "Únete"
   },
@@ -52,6 +53,18 @@
       "helpCenter": "Centro de Ayuda",
       "privacyPolicy": "Política de Privacidad"
     }
+  },
+  "speakers": {
+    "title": "Directorio de Ponentes",
+    "subtitle": "Conoce a los principales profesionales dentales que están dando forma al futuro de la odontología.",
+    "speakers": "ponentes",
+    "searchPlaceholder": "Buscar por nombre o tema…",
+    "noResults": "No se encontraron ponentes que coincidan con sus criterios.",
+    "pageTitle": "Directorio de Ponentes — EventaDent",
+    "pageDescription": "Explore perfiles de los mejores ponentes dentales, sus próximas charlas y áreas de especialización.",
+    "featuredTitle": "Ponentes Destacados",
+    "featuredSubtitle": "Expertos de clase mundial que dan forma al futuro de la odontología",
+    "viewAll": "Ver Todos los Ponentes"
   },
   "seo": {
     "defaultTitle": "EventaDent — Eventos Dentales Reimaginados",
