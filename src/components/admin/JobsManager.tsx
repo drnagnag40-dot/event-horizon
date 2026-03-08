@@ -39,6 +39,8 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
       company: form.company!,
       location: form.location || '',
       country: form.country || '',
+      lat: form.lat || 0,
+      lng: form.lng || 0,
       type: form.type || 'full-time',
       category: form.category || 'clinical',
       salary: form.salary || '',
