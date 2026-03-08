@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, MapPin, Calendar, Users, DollarSign, Tag, User, Globe, Star, Pencil, ImageIcon, Clock, Trash2, Copy, GripVertical, LayoutTemplate, ChevronDown, Save, Bookmark } from 'lucide-react';
 import { DentalEvent, EventCategory, CATEGORY_COLORS, Speaker, AgendaItem, DayAgenda } from '@/data/events';
+import { getStoredSpeakers, SpeakerProfile } from '@/data/speakers';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
