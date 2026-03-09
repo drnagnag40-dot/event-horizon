@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X } from 'lucide-react';
+import { Clock, Search, Trash2, X } from 'lucide-react';
 
 import type { DentalEvent } from '@/data/events';
 
 interface ConferenceSearchBarProps {
   value: string;
   onChange: (value: string) => void;
-  /** Events currently visible in the feed (already filtered by tags/search). */
   previewEvents: DentalEvent[];
   resultCount: number;
   totalCount: number;
@@ -27,23 +27,35 @@ export default function ConferenceSearchBar({
   const [panelOpen, setPanelOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const isMobile = useIsMobile();
+  const { history, addEntry, removeEntry, clearHistory } = useSearchHistory();
 
   const topResults = useMemo(() => {
     if (!value.trim()) return [];
     return previewEvents.slice(0, 6);
   }, [previewEvents, value]);
 
+  const showHistory = panelOpen && !value.trim() && history.length > 0;
+  const showResults = panelOpen && value.trim();
+
+  // Total navigable items for keyboard
+  const navigableCount = showHistory ? history.length : topResults.length;
+
   const handleClear = () => {
     onChange('');
     setPanelOpen(false);
   };
 
-  const scrollToEvent = (eventId: string) => {
-    const el = document.getElementById(`event-${eventId}`);
-    if (!el) return;
+  const handleSelectHistory = (term: string) => {
+    onChange(term);
+    addEntry(term);
+    setPanelOpen(true);
+    setActiveIndex(-1);
+  };
 
-    const top = el.getBoundingClientRect().top + window.scrollY - 96; // offset for fixed navbar
-    window.scrollTo({ top, behavior: 'smooth' });
+  const handleSubmitSearch = () => {
+    if (value.trim()) {
+      addEntry(value);
+    }
   };
 
   useEffect(() => {
@@ -52,7 +64,6 @@ export default function ConferenceSearchBar({
       if (containerRef.current.contains(e.target as Node)) return;
       setPanelOpen(false);
     };
-
     window.addEventListener('pointerdown', handlePointerDown);
     return () => window.removeEventListener('pointerdown', handlePointerDown);
   }, []);
@@ -67,7 +78,7 @@ export default function ConferenceSearchBar({
     >
       <div className="max-w-2xl mx-auto">
         <div className="relative group">
-          {/* Glass background with border */}
+          {/* Glass background */}
           <div className="absolute inset-0 bg-background/80 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl" />
 
           {/* Search icon */}
@@ -75,43 +86,55 @@ export default function ConferenceSearchBar({
             <Search className="w-5 h-5" />
           </div>
 
-          {/* Input field */}
+          {/* Input */}
           <input
             type="text"
             value={value}
             onChange={(e) => {
               const next = e.target.value;
               onChange(next);
-              setPanelOpen(Boolean(next.trim()));
+              setPanelOpen(true);
               setActiveIndex(-1);
             }}
-            onFocus={() => setPanelOpen(Boolean(value.trim()))}
+            onFocus={() => setPanelOpen(true)}
             onKeyDown={(e) => {
-              if (!panelOpen || topResults.length === 0) return;
+              if (!panelOpen || navigableCount === 0) return;
+
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setActiveIndex((prev) => (prev < topResults.length - 1 ? prev + 1 : 0));
+                setActiveIndex((prev) => (prev < navigableCount - 1 ? prev + 1 : 0));
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setActiveIndex((prev) => (prev > 0 ? prev - 1 : topResults.length - 1));
-              } else if (e.key === 'Enter' && activeIndex >= 0) {
+                setActiveIndex((prev) => (prev > 0 ? prev - 1 : navigableCount - 1));
+              } else if (e.key === 'Enter') {
                 e.preventDefault();
-                onEventClick?.(topResults[activeIndex]);
-                setPanelOpen(false);
-                setActiveIndex(-1);
+                if (showHistory && activeIndex >= 0) {
+                  handleSelectHistory(history[activeIndex]);
+                } else if (showResults && activeIndex >= 0) {
+                  onEventClick?.(topResults[activeIndex]);
+                  addEntry(value);
+                  setPanelOpen(false);
+                  setActiveIndex(-1);
+                } else {
+                  handleSubmitSearch();
+                }
               } else if (e.key === 'Escape') {
                 setPanelOpen(false);
                 setActiveIndex(-1);
               }
             }}
-            placeholder={isMobile ? "Search conferences..." : "Search conferences by name, location, specialty..."}
+            onBlur={() => {
+              // Save search when user leaves the input
+              if (value.trim()) addEntry(value);
+            }}
+            placeholder={isMobile ? 'Search conferences...' : 'Search conferences by name, location, specialty...'}
             className="relative w-full pl-12 pr-20 py-4 bg-transparent rounded-2xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200"
             aria-label="Search conferences"
-            aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
+            aria-activedescendant={activeIndex >= 0 ? `search-item-${activeIndex}` : undefined}
             autoComplete="off"
             role="combobox"
-            aria-expanded={panelOpen && topResults.length > 0}
-            aria-controls="search-results-listbox"
+            aria-expanded={panelOpen && navigableCount > 0}
+            aria-controls="search-panel"
           />
 
           {/* Clear button */}
@@ -141,9 +164,9 @@ export default function ConferenceSearchBar({
             </motion.div>
           )}
 
-          {/* Instant results panel */}
+          {/* Dropdown panel */}
           <AnimatePresence>
-            {panelOpen && value.trim() && (
+            {(showHistory || (showResults && true)) && (
               <motion.div
                 className="absolute left-0 right-0 top-full mt-3"
                 initial={{ opacity: 0, y: 8, scale: 0.98 }}
@@ -151,41 +174,95 @@ export default function ConferenceSearchBar({
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
               >
-                <div className="bg-background/90 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl overflow-hidden">
-                  {topResults.length > 0 ? (
-                    <ul className="divide-y divide-border/50" id="search-results-listbox" role="listbox">
-                      {topResults.map((event, index) => (
-                        <li key={event.id} id={`search-result-${index}`} role="option" aria-selected={index === activeIndex}>
-                          <button
-                            type="button"
-                            className={`w-full text-left px-4 py-3 transition-colors ${index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'}`}
-                            onClick={() => {
-                              onEventClick?.(event);
-                              setPanelOpen(false);
-                              setActiveIndex(-1);
-                            }}
-                            onMouseEnter={() => setActiveIndex(index)}
-                          >
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="min-w-0">
-                                <p className="font-medium text-foreground truncate">{event.title}</p>
-                                <p className="text-sm text-muted-foreground truncate">
-                                  {event.city}, {event.country} •{' '}
-                                  {new Date(event.date).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                  })}
-                                </p>
-                              </div>
-                              <span className="shrink-0 text-xs text-muted-foreground">{event.category}</span>
+                <div
+                  id="search-panel"
+                  className="bg-background/90 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl overflow-hidden"
+                >
+                  {/* Recent search history */}
+                  {showHistory && (
+                    <div>
+                      <div className="flex items-center justify-between px-4 pt-3 pb-1">
+                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Recent searches</span>
+                        <button
+                          type="button"
+                          onClick={clearHistory}
+                          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          Clear all
+                        </button>
+                      </div>
+                      <ul role="listbox">
+                        {history.map((term, index) => (
+                          <li key={term} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
+                            <div
+                              className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
+                                index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                              }`}
+                              onClick={() => handleSelectHistory(term)}
+                              onMouseEnter={() => setActiveIndex(index)}
+                            >
+                              <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                              <span className="text-sm text-foreground truncate flex-1">{term}</span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeEntry(term);
+                                }}
+                                className="p-1 text-muted-foreground hover:text-foreground transition-colors opacity-0 group-hover:opacity-100 hover:!opacity-100"
+                                aria-label={`Remove "${term}" from history`}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
                             </div>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="px-4 py-5 text-sm text-muted-foreground">No matches — try a broader keyword.</div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Live search results */}
+                  {showResults && (
+                    <>
+                      {topResults.length > 0 ? (
+                        <ul className="divide-y divide-border/50" role="listbox">
+                          {topResults.map((event, index) => (
+                            <li key={event.id} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
+                              <button
+                                type="button"
+                                className={`w-full text-left px-4 py-3 transition-colors ${
+                                  index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                                }`}
+                                onClick={() => {
+                                  onEventClick?.(event);
+                                  addEntry(value);
+                                  setPanelOpen(false);
+                                  setActiveIndex(-1);
+                                }}
+                                onMouseEnter={() => setActiveIndex(index)}
+                              >
+                                <div className="flex items-start justify-between gap-4">
+                                  <div className="min-w-0">
+                                    <p className="font-medium text-foreground truncate">{event.title}</p>
+                                    <p className="text-sm text-muted-foreground truncate">
+                                      {event.city}, {event.country} •{' '}
+                                      {new Date(event.date).toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                      })}
+                                    </p>
+                                  </div>
+                                  <span className="shrink-0 text-xs text-muted-foreground">{event.category}</span>
+                                </div>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <div className="px-4 py-5 text-sm text-muted-foreground">No matches — try a broader keyword.</div>
+                      )}
+                    </>
                   )}
                 </div>
               </motion.div>
