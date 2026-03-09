@@ -338,8 +338,12 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
               {event.category}
             </span>
 
-            <h3 className="font-display text-lg font-bold text-foreground mb-2 pr-20">{event.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{event.description}</p>
+            <h3 className="font-display text-lg font-bold text-foreground mb-2 pr-20">
+              {searchQuery ? highlightText(event.title, searchQuery) : event.title}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+              {searchQuery ? highlightText(event.description, searchQuery) : event.description}
+            </p>
 
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
               <span className="flex items-center gap-1.5">
