@@ -149,6 +149,7 @@ const Index = () => {
               previewEvents={filteredEvents}
               resultCount={filteredEvents.length}
               totalCount={MOCK_EVENTS.length}
+              onEventClick={setDetailEvent}
             />
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>

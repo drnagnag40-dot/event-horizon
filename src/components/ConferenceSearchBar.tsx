@@ -11,6 +11,7 @@ interface ConferenceSearchBarProps {
   previewEvents: DentalEvent[];
   resultCount: number;
   totalCount: number;
+  onEventClick?: (event: DentalEvent) => void;
 }
 
 export default function ConferenceSearchBar({
@@ -19,6 +20,7 @@ export default function ConferenceSearchBar({
   previewEvents,
   resultCount,
   totalCount,
+  onEventClick,
 }: ConferenceSearchBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -132,7 +134,7 @@ export default function ConferenceSearchBar({
                             type="button"
                             className="w-full text-left px-4 py-3 hover:bg-muted/40 transition-colors"
                             onClick={() => {
-                              scrollToEvent(event.id);
+                              onEventClick?.(event);
                               setPanelOpen(false);
                             }}
                           >
