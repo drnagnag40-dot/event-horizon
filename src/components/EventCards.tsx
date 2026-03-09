@@ -221,6 +221,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
 
   return (
     <motion.div
+      id={`event-${event.id}`}
       className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
