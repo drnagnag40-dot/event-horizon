@@ -390,7 +390,7 @@ function parsePrice(price: string): number {
   return parseInt(price.replace(/[^0-9]/g, ''), 10) || 0;
 }
 
-export default function EventCards({ events, onEventClick }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void }) {
+export default function EventCards({ events, onEventClick, searchQuery }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void; searchQuery?: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const [sortBy, setSortBy] = useState<SortOption>('date');
   const [sortAsc, setSortAsc] = useState(true);
