@@ -11,6 +11,7 @@ interface ConferenceSearchBarProps {
   previewEvents: DentalEvent[];
   resultCount: number;
   totalCount: number;
+  onEventClick?: (event: DentalEvent) => void;
 }
 
 export default function ConferenceSearchBar({
