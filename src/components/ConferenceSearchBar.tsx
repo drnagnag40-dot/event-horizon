@@ -153,16 +153,18 @@ export default function ConferenceSearchBar({
               >
                 <div className="bg-background/90 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl overflow-hidden">
                   {topResults.length > 0 ? (
-                    <ul className="divide-y divide-border/50">
-                      {topResults.map((event) => (
-                        <li key={event.id}>
+                    <ul className="divide-y divide-border/50" id="search-results-listbox" role="listbox">
+                      {topResults.map((event, index) => (
+                        <li key={event.id} id={`search-result-${index}`} role="option" aria-selected={index === activeIndex}>
                           <button
                             type="button"
-                            className="w-full text-left px-4 py-3 hover:bg-muted/40 transition-colors"
+                            className={`w-full text-left px-4 py-3 transition-colors ${index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'}`}
                             onClick={() => {
                               onEventClick?.(event);
                               setPanelOpen(false);
+                              setActiveIndex(-1);
                             }}
+                            onMouseEnter={() => setActiveIndex(index)}
                           >
                             <div className="flex items-start justify-between gap-4">
                               <div className="min-w-0">
