@@ -25,6 +25,7 @@ export default function ConferenceSearchBar({
 }: ConferenceSearchBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const isMobile = useIsMobile();
 
   const topResults = useMemo(() => {
@@ -82,12 +83,35 @@ export default function ConferenceSearchBar({
               const next = e.target.value;
               onChange(next);
               setPanelOpen(Boolean(next.trim()));
+              setActiveIndex(-1);
             }}
             onFocus={() => setPanelOpen(Boolean(value.trim()))}
+            onKeyDown={(e) => {
+              if (!panelOpen || topResults.length === 0) return;
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActiveIndex((prev) => (prev < topResults.length - 1 ? prev + 1 : 0));
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveIndex((prev) => (prev > 0 ? prev - 1 : topResults.length - 1));
+              } else if (e.key === 'Enter' && activeIndex >= 0) {
+                e.preventDefault();
+                onEventClick?.(topResults[activeIndex]);
+                setPanelOpen(false);
+                setActiveIndex(-1);
+              } else if (e.key === 'Escape') {
+                setPanelOpen(false);
+                setActiveIndex(-1);
+              }
+            }}
             placeholder={isMobile ? "Search conferences..." : "Search conferences by name, location, specialty..."}
             className="relative w-full pl-12 pr-20 py-4 bg-transparent rounded-2xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200"
             aria-label="Search conferences"
+            aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
             autoComplete="off"
+            role="combobox"
+            aria-expanded={panelOpen && topResults.length > 0}
+            aria-controls="search-results-listbox"
           />
 
           {/* Clear button */}
@@ -129,16 +153,18 @@ export default function ConferenceSearchBar({
               >
                 <div className="bg-background/90 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl overflow-hidden">
                   {topResults.length > 0 ? (
-                    <ul className="divide-y divide-border/50">
-                      {topResults.map((event) => (
-                        <li key={event.id}>
+                    <ul className="divide-y divide-border/50" id="search-results-listbox" role="listbox">
+                      {topResults.map((event, index) => (
+                        <li key={event.id} id={`search-result-${index}`} role="option" aria-selected={index === activeIndex}>
                           <button
                             type="button"
-                            className="w-full text-left px-4 py-3 hover:bg-muted/40 transition-colors"
+                            className={`w-full text-left px-4 py-3 transition-colors ${index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'}`}
                             onClick={() => {
                               onEventClick?.(event);
                               setPanelOpen(false);
+                              setActiveIndex(-1);
                             }}
+                            onMouseEnter={() => setActiveIndex(index)}
                           >
                             <div className="flex items-start justify-between gap-4">
                               <div className="min-w-0">
