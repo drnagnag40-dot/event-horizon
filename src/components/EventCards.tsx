@@ -306,6 +306,7 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
 
   return (
     <motion.div
+      id={`event-${event.id}`}
       className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, scale: 0.9 }}
       whileInView={{ opacity: 1, scale: 1 }}
