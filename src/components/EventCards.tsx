@@ -442,7 +442,7 @@ export default function EventCards({ events, onEventClick, searchQuery }: { even
     const handleClick = () => onEventClick?.(event);
     const saved = isFavorite(event.id);
     const onToggle = () => toggleFavorite(event.id);
-    const props = { event, index: i, onClick: handleClick, isSaved: saved, onToggleSave: onToggle };
+    const props = { event, index: i, onClick: handleClick, isSaved: saved, onToggleSave: onToggle, searchQuery };
 
     if (event.cardType === 'holographic') return <HolographicCard {...props} />;
     if (event.cardType === 'liquid') return <LiquidCard {...props} />;
