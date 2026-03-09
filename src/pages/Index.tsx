@@ -143,6 +143,13 @@ const Index = () => {
               <HeroSection onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} />
             </motion.div>
 
+            <ConferenceSearchBar 
+              value={searchQuery}
+              onChange={setSearchQuery}
+              resultCount={filteredEvents.length}
+              totalCount={MOCK_EVENTS.length}
+            />
+
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <TagBubbles onTagSelect={setSelectedTags} />
             </motion.div>
