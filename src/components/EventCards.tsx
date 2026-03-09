@@ -141,6 +141,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { eve
 
   return (
     <motion.div
+      id={`event-${event.id}`}
       ref={cardRef}
       className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, y: 60 }}
