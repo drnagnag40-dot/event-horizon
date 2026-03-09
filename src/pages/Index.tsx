@@ -43,6 +43,7 @@ const Index = () => {
   const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
   const [detailEvent, setDetailEvent] = useState<DentalEvent | null>(null);
