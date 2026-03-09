@@ -116,7 +116,7 @@ function HoverExpandInfo({ event, categoryColor }: { event: DentalEvent; categor
   );
 }
 
-function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
+function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQuery }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void; searchQuery?: string }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const mouseX = useMotionValue(0);
