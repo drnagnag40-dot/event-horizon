@@ -146,6 +146,7 @@ const Index = () => {
             <ConferenceSearchBar 
               value={searchQuery}
               onChange={setSearchQuery}
+              previewEvents={filteredEvents}
               resultCount={filteredEvents.length}
               totalCount={MOCK_EVENTS.length}
             />
