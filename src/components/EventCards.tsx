@@ -141,6 +141,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { eve
 
   return (
     <motion.div
+      id={`event-${event.id}`}
       ref={cardRef}
       className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, y: 60 }}
@@ -220,6 +221,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
 
   return (
     <motion.div
+      id={`event-${event.id}`}
       className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -304,6 +306,7 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
 
   return (
     <motion.div
+      id={`event-${event.id}`}
       className="group relative cursor-pointer h-full"
       initial={{ opacity: 0, scale: 0.9 }}
       whileInView={{ opacity: 1, scale: 1 }}
