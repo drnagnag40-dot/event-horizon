@@ -257,8 +257,12 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
               </button>
             </div>
 
-            <h3 className="font-display text-lg font-bold text-foreground mb-2">{event.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{event.description}</p>
+            <h3 className="font-display text-lg font-bold text-foreground mb-2">
+              {searchQuery ? highlightText(event.title, searchQuery) : event.title}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+              {searchQuery ? highlightText(event.description, searchQuery) : event.description}
+            </p>
 
             <div className="space-y-2 mb-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
