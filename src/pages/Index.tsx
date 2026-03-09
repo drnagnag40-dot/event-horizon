@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
 import SEO, { eventJsonLd, eventListJsonLd } from '@/components/SEO';
 import TrackingPixels from '@/components/TrackingPixels';
+import ConferenceSearchBar from '@/components/ConferenceSearchBar';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
 import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 
