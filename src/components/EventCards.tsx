@@ -220,7 +220,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQ
   );
 }
 
-function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
+function LiquidCard({ event, index, onClick, isSaved, onToggleSave, searchQuery }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void; searchQuery?: string }) {
   const [hovered, setHovered] = useState(false);
   const categoryColor = CATEGORY_COLORS[event.category];
 
