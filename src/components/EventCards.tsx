@@ -4,6 +4,7 @@ import { MapPin, Calendar, Users, Heart, ExternalLink, ArrowUpDown, CalendarDays
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import { useFavorites } from '@/hooks/useFavorites';
+import { highlightText } from '@/lib/highlightText';
 
 /** Shared Netflix-style hover expand wrapper */
 function NetflixHoverWrapper({ children, className = '' }: { children: React.ReactNode; className?: string }) {
