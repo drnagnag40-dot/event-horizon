@@ -156,7 +156,7 @@ const Index = () => {
             </motion.div>
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-              <EventCards events={filteredEvents} onEventClick={setDetailEvent} />
+              <EventCards events={filteredEvents} onEventClick={setDetailEvent} searchQuery={searchQuery} />
             </motion.div>
 
             {/* Ad slot 1 — split layout between cards and marquee */}

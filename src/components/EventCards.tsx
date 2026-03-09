@@ -4,6 +4,7 @@ import { MapPin, Calendar, Users, Heart, ExternalLink, ArrowUpDown, CalendarDays
 import { DentalEvent, CATEGORY_COLORS } from '@/data/events';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import { useFavorites } from '@/hooks/useFavorites';
+import { highlightText } from '@/lib/highlightText';
 
 /** Shared Netflix-style hover expand wrapper */
 function NetflixHoverWrapper({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -115,7 +116,7 @@ function HoverExpandInfo({ event, categoryColor }: { event: DentalEvent; categor
   );
 }
 
-function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
+function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQuery }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void; searchQuery?: string }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const mouseX = useMotionValue(0);
@@ -173,8 +174,12 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { eve
 
             <AnimatedThumbnail eventId={event.id} title={event.title} isFeatured={event.isFeatured} categoryColor={categoryColor} />
 
-            <h3 className="font-display text-lg font-bold text-foreground mb-2 leading-tight">{event.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{event.description}</p>
+            <h3 className="font-display text-lg font-bold text-foreground mb-2 leading-tight">
+              {searchQuery ? highlightText(event.title, searchQuery) : event.title}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+              {searchQuery ? highlightText(event.description, searchQuery) : event.description}
+            </p>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -183,7 +188,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { eve
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5 text-glow-accent" />
-                <span>{event.city}, {event.country}</span>
+                <span>{searchQuery ? highlightText(`${event.city}, ${event.country}`, searchQuery) : `${event.city}, ${event.country}`}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Users className="w-3.5 h-3.5 text-glow-cyan" />
@@ -215,7 +220,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave }: { eve
   );
 }
 
-function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
+function LiquidCard({ event, index, onClick, isSaved, onToggleSave, searchQuery }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void; searchQuery?: string }) {
   const [hovered, setHovered] = useState(false);
   const categoryColor = CATEGORY_COLORS[event.category];
 
@@ -252,8 +257,12 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
               </button>
             </div>
 
-            <h3 className="font-display text-lg font-bold text-foreground mb-2">{event.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{event.description}</p>
+            <h3 className="font-display text-lg font-bold text-foreground mb-2">
+              {searchQuery ? highlightText(event.title, searchQuery) : event.title}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+              {searchQuery ? highlightText(event.description, searchQuery) : event.description}
+            </p>
 
             <div className="space-y-2 mb-4">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -262,7 +271,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5 text-glow-accent" />
-                <span>{event.city}, {event.country}</span>
+                <span>{searchQuery ? highlightText(`${event.city}, ${event.country}`, searchQuery) : `${event.city}, ${event.country}`}</span>
               </div>
             </div>
 
@@ -300,7 +309,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
   );
 }
 
-function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void }) {
+function PortalCard({ event, index, onClick, isSaved, onToggleSave, searchQuery }: { event: DentalEvent; index: number; onClick: () => void; isSaved: boolean; onToggleSave: () => void; searchQuery?: string }) {
   const [hovered, setHovered] = useState(false);
   const categoryColor = CATEGORY_COLORS[event.category];
 
@@ -329,8 +338,12 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
               {event.category}
             </span>
 
-            <h3 className="font-display text-lg font-bold text-foreground mb-2 pr-20">{event.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{event.description}</p>
+            <h3 className="font-display text-lg font-bold text-foreground mb-2 pr-20">
+              {searchQuery ? highlightText(event.title, searchQuery) : event.title}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+              {searchQuery ? highlightText(event.description, searchQuery) : event.description}
+            </p>
 
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
               <span className="flex items-center gap-1.5">
@@ -339,7 +352,7 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave }: { event: D
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-glow-accent" />
-                {event.city}
+                {searchQuery ? highlightText(event.city, searchQuery) : event.city}
               </span>
             </div>
 
@@ -377,7 +390,7 @@ function parsePrice(price: string): number {
   return parseInt(price.replace(/[^0-9]/g, ''), 10) || 0;
 }
 
-export default function EventCards({ events, onEventClick }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void }) {
+export default function EventCards({ events, onEventClick, searchQuery }: { events: DentalEvent[]; onEventClick?: (event: DentalEvent) => void; searchQuery?: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const [sortBy, setSortBy] = useState<SortOption>('date');
   const [sortAsc, setSortAsc] = useState(true);
@@ -429,7 +442,7 @@ export default function EventCards({ events, onEventClick }: { events: DentalEve
     const handleClick = () => onEventClick?.(event);
     const saved = isFavorite(event.id);
     const onToggle = () => toggleFavorite(event.id);
-    const props = { event, index: i, onClick: handleClick, isSaved: saved, onToggleSave: onToggle };
+    const props = { event, index: i, onClick: handleClick, isSaved: saved, onToggleSave: onToggle, searchQuery };
 
     if (event.cardType === 'holographic') return <HolographicCard {...props} />;
     if (event.cardType === 'liquid') return <LiquidCard {...props} />;
