@@ -83,12 +83,35 @@ export default function ConferenceSearchBar({
               const next = e.target.value;
               onChange(next);
               setPanelOpen(Boolean(next.trim()));
+              setActiveIndex(-1);
             }}
             onFocus={() => setPanelOpen(Boolean(value.trim()))}
+            onKeyDown={(e) => {
+              if (!panelOpen || topResults.length === 0) return;
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActiveIndex((prev) => (prev < topResults.length - 1 ? prev + 1 : 0));
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveIndex((prev) => (prev > 0 ? prev - 1 : topResults.length - 1));
+              } else if (e.key === 'Enter' && activeIndex >= 0) {
+                e.preventDefault();
+                onEventClick?.(topResults[activeIndex]);
+                setPanelOpen(false);
+                setActiveIndex(-1);
+              } else if (e.key === 'Escape') {
+                setPanelOpen(false);
+                setActiveIndex(-1);
+              }
+            }}
             placeholder={isMobile ? "Search conferences..." : "Search conferences by name, location, specialty..."}
             className="relative w-full pl-12 pr-20 py-4 bg-transparent rounded-2xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200"
             aria-label="Search conferences"
+            aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
             autoComplete="off"
+            role="combobox"
+            aria-expanded={panelOpen && topResults.length > 0}
+            aria-controls="search-results-listbox"
           />
 
           {/* Clear button */}
