@@ -188,7 +188,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQ
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5 text-glow-accent" />
-                <span>{event.city}, {event.country}</span>
+                <span>{searchQuery ? highlightText(`${event.city}, ${event.country}`, searchQuery) : `${event.city}, ${event.country}`}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Users className="w-3.5 h-3.5 text-glow-cyan" />
