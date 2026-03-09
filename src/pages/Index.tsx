@@ -68,13 +68,32 @@ const Index = () => {
 
   const getAdsForSlot = (slotId: string) => ads.filter((a) => a.slotId === slotId);
 
-  const filteredEvents = selectedTags.length === 0
-    ? searchFiltered
-    : searchFiltered.filter((e) =>
+  const filteredEvents = useMemo(() => {
+    let events = searchFiltered;
+    
+    // Apply search query filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      events = events.filter((event) =>
+        event.title.toLowerCase().includes(query) ||
+        event.city.toLowerCase().includes(query) ||
+        event.country.toLowerCase().includes(query) ||
+        event.category.toLowerCase().includes(query) ||
+        event.tags.some((tag) => tag.toLowerCase().includes(query))
+      );
+    }
+    
+    // Apply tag filter
+    if (selectedTags.length > 0) {
+      events = events.filter((event) =>
         selectedTags.some((tag) =>
-          e.category === tag || e.tags.some((t) => t.toLowerCase().includes(tag.toLowerCase()))
+          event.category === tag || event.tags.some((t) => t.toLowerCase().includes(tag.toLowerCase()))
         )
       );
+    }
+    
+    return events;
+  }, [searchFiltered, searchQuery, selectedTags]);
 
   // Quick load — no artificial delay
   useEffect(() => {
