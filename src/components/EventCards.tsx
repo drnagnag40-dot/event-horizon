@@ -174,8 +174,12 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQ
 
             <AnimatedThumbnail eventId={event.id} title={event.title} isFeatured={event.isFeatured} categoryColor={categoryColor} />
 
-            <h3 className="font-display text-lg font-bold text-foreground mb-2 leading-tight">{event.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{event.description}</p>
+            <h3 className="font-display text-lg font-bold text-foreground mb-2 leading-tight">
+              {searchQuery ? highlightText(event.title, searchQuery) : event.title}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+              {searchQuery ? highlightText(event.description, searchQuery) : event.description}
+            </p>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
