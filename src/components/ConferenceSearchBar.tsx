@@ -134,7 +134,7 @@ export default function ConferenceSearchBar({
                             type="button"
                             className="w-full text-left px-4 py-3 hover:bg-muted/40 transition-colors"
                             onClick={() => {
-                              scrollToEvent(event.id);
+                              onEventClick?.(event);
                               setPanelOpen(false);
                             }}
                           >
