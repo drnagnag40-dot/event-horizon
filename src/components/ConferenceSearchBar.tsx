@@ -20,6 +20,7 @@ export default function ConferenceSearchBar({
   previewEvents,
   resultCount,
   totalCount,
+  onEventClick,
 }: ConferenceSearchBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
