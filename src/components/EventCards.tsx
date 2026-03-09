@@ -352,7 +352,7 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-glow-accent" />
-                {event.city}
+                {searchQuery ? highlightText(event.city, searchQuery) : event.city}
               </span>
             </div>
 
