@@ -25,6 +25,7 @@ export default function ConferenceSearchBar({
 }: ConferenceSearchBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const isMobile = useIsMobile();
 
   const topResults = useMemo(() => {
