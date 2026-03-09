@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 
@@ -24,6 +25,7 @@ export default function ConferenceSearchBar({
 }: ConferenceSearchBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const topResults = useMemo(() => {
     if (!value.trim()) return [];
@@ -82,7 +84,7 @@ export default function ConferenceSearchBar({
               setPanelOpen(Boolean(next.trim()));
             }}
             onFocus={() => setPanelOpen(Boolean(value.trim()))}
-            placeholder="Search conferences by name, location, specialty..."
+            placeholder={isMobile ? "Search conferences..." : "Search conferences by name, location, specialty..."}
             className="relative w-full pl-12 pr-20 py-4 bg-transparent rounded-2xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200"
             aria-label="Search conferences"
             autoComplete="off"
