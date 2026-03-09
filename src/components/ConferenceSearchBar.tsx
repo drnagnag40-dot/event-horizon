@@ -84,7 +84,7 @@ export default function ConferenceSearchBar({
               setPanelOpen(Boolean(next.trim()));
             }}
             onFocus={() => setPanelOpen(Boolean(value.trim()))}
-            placeholder="Search conferences by name, location, specialty..."
+            placeholder={isMobile ? "Search conferences..." : "Search conferences by name, location, specialty..."}
             className="relative w-full pl-12 pr-20 py-4 bg-transparent rounded-2xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all duration-200"
             aria-label="Search conferences"
             autoComplete="off"
