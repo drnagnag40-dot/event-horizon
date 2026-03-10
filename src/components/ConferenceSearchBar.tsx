@@ -209,7 +209,7 @@ export default function ConferenceSearchBar({
                                   e.stopPropagation();
                                   removeEntry(term);
                                 }}
-                                className="p-1 text-muted-foreground hover:text-foreground transition-colors opacity-0 group-hover:opacity-100 hover:!opacity-100"
+                                className="p-1 text-muted-foreground hover:text-foreground transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:hover:!opacity-100"
                                 aria-label={`Remove "${term}" from history`}
                               >
                                 <X className="w-3 h-3" />
