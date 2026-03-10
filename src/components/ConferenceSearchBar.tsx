@@ -194,9 +194,9 @@ export default function ConferenceSearchBar({
                       <ul role="listbox">
                         {history.map((term, index) => (
                           <li key={term} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
-                            <div
-                              className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
-                                index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                             <div
+                               className={`group/item flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
+                                 index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
                               }`}
                               onClick={() => handleSelectHistory(term)}
                               onMouseEnter={() => setActiveIndex(index)}
