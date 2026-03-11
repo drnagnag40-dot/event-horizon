@@ -142,11 +142,20 @@ export default function ConferenceSearchBar({
                 e.preventDefault();
                 if (showHistory && activeIndex >= 0) {
                   handleSelectHistory(history[activeIndex]);
-                } else if (showResults && activeIndex >= 0) {
-                  onEventClick?.(topResults[activeIndex]);
-                  addEntry(value);
-                  setPanelOpen(false);
+                } else if (showAutocomplete && activeIndex >= 0 && activeIndex < totalAutocomplete) {
+                  const suggestion = autocompleSuggestions[activeIndex];
+                  onChange(suggestion.label);
+                  addEntry(suggestion.label);
+                  setPanelOpen(true);
                   setActiveIndex(-1);
+                } else if (showResults && activeIndex >= 0) {
+                  const resultIndex = activeIndex - totalAutocomplete;
+                  if (resultIndex >= 0 && resultIndex < topResults.length) {
+                    onEventClick?.(topResults[resultIndex]);
+                    addEntry(value);
+                    setPanelOpen(false);
+                    setActiveIndex(-1);
+                  }
                 } else {
                   handleSubmitSearch();
                 }
