@@ -308,37 +308,38 @@ export default function ConferenceSearchBar({
                           {topResults.map((event, index) => {
                             const itemIndex = totalAutocomplete + index;
                             return (
-                            <li key={event.id} id={`search-item-${itemIndex}`} role="option" aria-selected={itemIndex === activeIndex}>
-                              <button
-                                type="button"
-                                className={`w-full text-left px-4 py-3 transition-colors ${
-                                  index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
-                                }`}
-                                onClick={() => {
-                                  onEventClick?.(event);
-                                  addEntry(value);
-                                  setPanelOpen(false);
-                                  setActiveIndex(-1);
-                                }}
-                                onMouseEnter={() => setActiveIndex(index)}
-                              >
-                                <div className="flex items-start justify-between gap-4">
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-foreground truncate">{event.title}</p>
-                                    <p className="text-sm text-muted-foreground truncate">
-                                      {event.city}, {event.country} •{' '}
-                                      {new Date(event.date).toLocaleDateString('en-US', {
-                                        month: 'short',
-                                        day: 'numeric',
-                                        year: 'numeric',
-                                      })}
-                                    </p>
+                              <li key={event.id} id={`search-item-${itemIndex}`} role="option" aria-selected={itemIndex === activeIndex}>
+                                <button
+                                  type="button"
+                                  className={`w-full text-left px-4 py-3 transition-colors ${
+                                    itemIndex === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                                  }`}
+                                  onClick={() => {
+                                    onEventClick?.(event);
+                                    addEntry(value);
+                                    setPanelOpen(false);
+                                    setActiveIndex(-1);
+                                  }}
+                                  onMouseEnter={() => setActiveIndex(itemIndex)}
+                                >
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div className="min-w-0">
+                                      <p className="font-medium text-foreground truncate">{event.title}</p>
+                                      <p className="text-sm text-muted-foreground truncate">
+                                        {event.city}, {event.country} •{' '}
+                                        {new Date(event.date).toLocaleDateString('en-US', {
+                                          month: 'short',
+                                          day: 'numeric',
+                                          year: 'numeric',
+                                        })}
+                                      </p>
+                                    </div>
+                                    <span className="shrink-0 text-xs text-muted-foreground">{event.category}</span>
                                   </div>
-                                  <span className="shrink-0 text-xs text-muted-foreground">{event.category}</span>
-                                </div>
-                              </button>
-                            </li>
-                          ))}
+                                </button>
+                              </li>
+                            );
+                          })}
                         </ul>
                       ) : (
                         <div className="px-4 py-5 text-sm text-muted-foreground">No matches — try a broader keyword.</div>
