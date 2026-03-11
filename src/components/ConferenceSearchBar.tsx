@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Search, Trash2, X } from 'lucide-react';
+import { Clock, MapPin, Search, Sparkles, Tag, Trash2, X } from 'lucide-react';
+import { MOCK_EVENTS } from '@/data/events';
 
 import type { DentalEvent } from '@/data/events';
 
