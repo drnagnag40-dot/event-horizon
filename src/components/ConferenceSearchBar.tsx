@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Search, Trash2, X } from 'lucide-react';
+import { Clock, MapPin, Search, Sparkles, Tag, Trash2, X } from 'lucide-react';
+import { MOCK_EVENTS } from '@/data/events';
 
 import type { DentalEvent } from '@/data/events';
 
@@ -29,16 +30,47 @@ export default function ConferenceSearchBar({
   const isMobile = useIsMobile();
   const { history, addEntry, removeEntry, clearHistory } = useSearchHistory();
 
+  // Build autocomplete suggestions from categories + locations
+  const autocompleSuggestions = useMemo(() => {
+    const q = value.trim().toLowerCase();
+    if (!q || q.length < 2) return [];
+
+    const seen = new Set<string>();
+    const suggestions: { label: string; type: 'category' | 'location' }[] = [];
+
+    // Categories
+    const categories = [...new Set(MOCK_EVENTS.map((e) => e.category))];
+    for (const cat of categories) {
+      if (cat.toLowerCase().includes(q) && !seen.has(cat.toLowerCase())) {
+        seen.add(cat.toLowerCase());
+        suggestions.push({ label: cat, type: 'category' });
+      }
+    }
+
+    // Cities & countries
+    const locations = [...new Set(MOCK_EVENTS.flatMap((e) => [e.city, e.country]))];
+    for (const loc of locations) {
+      if (loc.toLowerCase().includes(q) && !seen.has(loc.toLowerCase())) {
+        seen.add(loc.toLowerCase());
+        suggestions.push({ label: loc, type: 'location' });
+      }
+    }
+
+    return suggestions.slice(0, 5);
+  }, [value]);
+
   const topResults = useMemo(() => {
     if (!value.trim()) return [];
     return previewEvents.slice(0, 6);
   }, [previewEvents, value]);
 
   const showHistory = panelOpen && !value.trim() && history.length > 0;
+  const showAutocomplete = panelOpen && value.trim() && autocompleSuggestions.length > 0;
   const showResults = panelOpen && value.trim();
 
   // Total navigable items for keyboard
-  const navigableCount = showHistory ? history.length : topResults.length;
+  const totalAutocomplete = showAutocomplete ? autocompleSuggestions.length : 0;
+  const navigableCount = showHistory ? history.length : totalAutocomplete + topResults.length;
 
   const handleClear = () => {
     onChange('');
@@ -110,11 +142,20 @@ export default function ConferenceSearchBar({
                 e.preventDefault();
                 if (showHistory && activeIndex >= 0) {
                   handleSelectHistory(history[activeIndex]);
-                } else if (showResults && activeIndex >= 0) {
-                  onEventClick?.(topResults[activeIndex]);
-                  addEntry(value);
-                  setPanelOpen(false);
+                } else if (showAutocomplete && activeIndex >= 0 && activeIndex < totalAutocomplete) {
+                  const suggestion = autocompleSuggestions[activeIndex];
+                  onChange(suggestion.label);
+                  addEntry(suggestion.label);
+                  setPanelOpen(true);
                   setActiveIndex(-1);
+                } else if (showResults && activeIndex >= 0) {
+                  const resultIndex = activeIndex - totalAutocomplete;
+                  if (resultIndex >= 0 && resultIndex < topResults.length) {
+                    onEventClick?.(topResults[resultIndex]);
+                    addEntry(value);
+                    setPanelOpen(false);
+                    setActiveIndex(-1);
+                  }
                 } else {
                   handleSubmitSearch();
                 }
@@ -221,43 +262,84 @@ export default function ConferenceSearchBar({
                     </div>
                   )}
 
+                  {/* Autocomplete suggestions */}
+                  {showAutocomplete && (
+                    <div>
+                      <div className="px-4 pt-3 pb-1">
+                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                          <Sparkles className="w-3 h-3" /> Suggestions
+                        </span>
+                      </div>
+                      <ul role="listbox">
+                        {autocompleSuggestions.map((suggestion, index) => (
+                          <li key={`${suggestion.type}-${suggestion.label}`} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
+                            <button
+                              type="button"
+                              className={`w-full text-left flex items-center gap-3 px-4 py-2.5 transition-colors ${
+                                index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                              }`}
+                              onClick={() => {
+                                onChange(suggestion.label);
+                                addEntry(suggestion.label);
+                                setPanelOpen(true);
+                                setActiveIndex(-1);
+                              }}
+                              onMouseEnter={() => setActiveIndex(index)}
+                            >
+                              {suggestion.type === 'category' ? (
+                                <Tag className="w-3.5 h-3.5 text-primary shrink-0" />
+                              ) : (
+                                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                              )}
+                              <span className="text-sm text-foreground">{suggestion.label}</span>
+                              <span className="ml-auto text-xs text-muted-foreground capitalize">{suggestion.type}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {/* Live search results */}
                   {showResults && (
                     <>
                       {topResults.length > 0 ? (
                         <ul className="divide-y divide-border/50" role="listbox">
-                          {topResults.map((event, index) => (
-                            <li key={event.id} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
-                              <button
-                                type="button"
-                                className={`w-full text-left px-4 py-3 transition-colors ${
-                                  index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
-                                }`}
-                                onClick={() => {
-                                  onEventClick?.(event);
-                                  addEntry(value);
-                                  setPanelOpen(false);
-                                  setActiveIndex(-1);
-                                }}
-                                onMouseEnter={() => setActiveIndex(index)}
-                              >
-                                <div className="flex items-start justify-between gap-4">
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-foreground truncate">{event.title}</p>
-                                    <p className="text-sm text-muted-foreground truncate">
-                                      {event.city}, {event.country} •{' '}
-                                      {new Date(event.date).toLocaleDateString('en-US', {
-                                        month: 'short',
-                                        day: 'numeric',
-                                        year: 'numeric',
-                                      })}
-                                    </p>
+                          {topResults.map((event, index) => {
+                            const itemIndex = totalAutocomplete + index;
+                            return (
+                              <li key={event.id} id={`search-item-${itemIndex}`} role="option" aria-selected={itemIndex === activeIndex}>
+                                <button
+                                  type="button"
+                                  className={`w-full text-left px-4 py-3 transition-colors ${
+                                    itemIndex === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                                  }`}
+                                  onClick={() => {
+                                    onEventClick?.(event);
+                                    addEntry(value);
+                                    setPanelOpen(false);
+                                    setActiveIndex(-1);
+                                  }}
+                                  onMouseEnter={() => setActiveIndex(itemIndex)}
+                                >
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div className="min-w-0">
+                                      <p className="font-medium text-foreground truncate">{event.title}</p>
+                                      <p className="text-sm text-muted-foreground truncate">
+                                        {event.city}, {event.country} •{' '}
+                                        {new Date(event.date).toLocaleDateString('en-US', {
+                                          month: 'short',
+                                          day: 'numeric',
+                                          year: 'numeric',
+                                        })}
+                                      </p>
+                                    </div>
+                                    <span className="shrink-0 text-xs text-muted-foreground">{event.category}</span>
                                   </div>
-                                  <span className="shrink-0 text-xs text-muted-foreground">{event.category}</span>
-                                </div>
-                              </button>
-                            </li>
-                          ))}
+                                </button>
+                              </li>
+                            );
+                          })}
                         </ul>
                       ) : (
                         <div className="px-4 py-5 text-sm text-muted-foreground">No matches — try a broader keyword.</div>
