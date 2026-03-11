@@ -300,6 +300,11 @@ export default function ConferenceSearchBar({
                     </div>
                   )}
 
+                  {/* Separator between suggestions and results */}
+                  {showAutocomplete && showResults && topResults.length > 0 && (
+                    <div className="mx-4 border-t border-border/50" />
+                  )}
+
                   {/* Live search results */}
                   {showResults && (
                     <>
