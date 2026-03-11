@@ -262,13 +262,53 @@ export default function ConferenceSearchBar({
                     </div>
                   )}
 
+                  {/* Autocomplete suggestions */}
+                  {showAutocomplete && (
+                    <div>
+                      <div className="px-4 pt-3 pb-1">
+                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                          <Sparkles className="w-3 h-3" /> Suggestions
+                        </span>
+                      </div>
+                      <ul role="listbox">
+                        {autocompleSuggestions.map((suggestion, index) => (
+                          <li key={`${suggestion.type}-${suggestion.label}`} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
+                            <button
+                              type="button"
+                              className={`w-full text-left flex items-center gap-3 px-4 py-2.5 transition-colors ${
+                                index === activeIndex ? 'bg-muted/60' : 'hover:bg-muted/40'
+                              }`}
+                              onClick={() => {
+                                onChange(suggestion.label);
+                                addEntry(suggestion.label);
+                                setPanelOpen(true);
+                                setActiveIndex(-1);
+                              }}
+                              onMouseEnter={() => setActiveIndex(index)}
+                            >
+                              {suggestion.type === 'category' ? (
+                                <Tag className="w-3.5 h-3.5 text-primary shrink-0" />
+                              ) : (
+                                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                              )}
+                              <span className="text-sm text-foreground">{suggestion.label}</span>
+                              <span className="ml-auto text-xs text-muted-foreground capitalize">{suggestion.type}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {/* Live search results */}
                   {showResults && (
                     <>
                       {topResults.length > 0 ? (
                         <ul className="divide-y divide-border/50" role="listbox">
-                          {topResults.map((event, index) => (
-                            <li key={event.id} id={`search-item-${index}`} role="option" aria-selected={index === activeIndex}>
+                          {topResults.map((event, index) => {
+                            const itemIndex = totalAutocomplete + index;
+                            return (
+                            <li key={event.id} id={`search-item-${itemIndex}`} role="option" aria-selected={itemIndex === activeIndex}>
                               <button
                                 type="button"
                                 className={`w-full text-left px-4 py-3 transition-colors ${
