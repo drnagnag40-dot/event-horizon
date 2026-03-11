@@ -19,7 +19,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
 
   return (
     <motion.nav
-      className="fixed top-0 left-0 right-0 z-40 glass-refract"
+      className="fixed top-0 left-0 right-0 z-40 glass-refract overflow-visible"
       initial={{ y: -80 }}
       animate={{ y: 0 }}
       transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
