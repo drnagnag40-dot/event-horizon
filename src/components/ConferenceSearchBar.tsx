@@ -30,16 +30,47 @@ export default function ConferenceSearchBar({
   const isMobile = useIsMobile();
   const { history, addEntry, removeEntry, clearHistory } = useSearchHistory();
 
+  // Build autocomplete suggestions from categories + locations
+  const autocompleSuggestions = useMemo(() => {
+    const q = value.trim().toLowerCase();
+    if (!q || q.length < 2) return [];
+
+    const seen = new Set<string>();
+    const suggestions: { label: string; type: 'category' | 'location' }[] = [];
+
+    // Categories
+    const categories = [...new Set(MOCK_EVENTS.map((e) => e.category))];
+    for (const cat of categories) {
+      if (cat.toLowerCase().includes(q) && !seen.has(cat.toLowerCase())) {
+        seen.add(cat.toLowerCase());
+        suggestions.push({ label: cat, type: 'category' });
+      }
+    }
+
+    // Cities & countries
+    const locations = [...new Set(MOCK_EVENTS.flatMap((e) => [e.city, e.country]))];
+    for (const loc of locations) {
+      if (loc.toLowerCase().includes(q) && !seen.has(loc.toLowerCase())) {
+        seen.add(loc.toLowerCase());
+        suggestions.push({ label: loc, type: 'location' });
+      }
+    }
+
+    return suggestions.slice(0, 5);
+  }, [value]);
+
   const topResults = useMemo(() => {
     if (!value.trim()) return [];
     return previewEvents.slice(0, 6);
   }, [previewEvents, value]);
 
   const showHistory = panelOpen && !value.trim() && history.length > 0;
+  const showAutocomplete = panelOpen && value.trim() && autocompleSuggestions.length > 0;
   const showResults = panelOpen && value.trim();
 
   // Total navigable items for keyboard
-  const navigableCount = showHistory ? history.length : topResults.length;
+  const totalAutocomplete = showAutocomplete ? autocompleSuggestions.length : 0;
+  const navigableCount = showHistory ? history.length : totalAutocomplete + topResults.length;
 
   const handleClear = () => {
     onChange('');
