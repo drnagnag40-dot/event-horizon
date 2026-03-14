@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Briefcase, Eye, EyeOff, Pencil, Trash2, Star, MapPin, DollarSign, X, Navigation } from 'lucide-react';
+import { Plus, Briefcase, Eye, EyeOff, Pencil, Trash2, Star, MapPin, DollarSign, X, Navigation, Upload } from 'lucide-react';
 import { JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
 import { searchCities, type CityCoord } from '@/data/cityCoordinates';
 import DeleteConfirmDialog from './DeleteConfirmDialog';
+import ImportJobsModal from './ImportJobsModal';
 import { toast } from '@/hooks/use-toast';
 
 interface Props {
