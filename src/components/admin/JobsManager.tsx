@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Briefcase, Eye, EyeOff, Pencil, Trash2, Star, MapPin, DollarSign, X, Navigation } from 'lucide-react';
+import { Plus, Briefcase, Eye, EyeOff, Pencil, Trash2, Star, MapPin, DollarSign, X, Navigation, Upload } from 'lucide-react';
 import { JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
 import { searchCities, type CityCoord } from '@/data/cityCoordinates';
 import DeleteConfirmDialog from './DeleteConfirmDialog';
+import ImportJobsModal from './ImportJobsModal';
 import { toast } from '@/hooks/use-toast';
 
 interface Props {
@@ -19,6 +20,7 @@ const EMPTY_JOB: Partial<JobListing> = {
 
 export default function JobsManager({ jobs, onUpdate }: Props) {
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editing, setEditing] = useState<JobListing | null>(null);
   const [deleting, setDeleting] = useState<JobListing | null>(null);
   const [form, setForm] = useState<Partial<JobListing>>(EMPTY_JOB);
@@ -93,6 +95,11 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
     onUpdate(jobs.map(j => j.id === job.id ? { ...j, isActive: !j.isActive } : j));
   };
 
+  const handleImport = (imported: JobListing[]) => {
+    onUpdate([...imported, ...jobs]);
+    toast({ title: 'Jobs imported', description: `${imported.length} job${imported.length !== 1 ? 's' : ''} added to the board.` });
+  };
+
   const toggleFeatured = (job: JobListing) => {
     onUpdate(jobs.map(j => j.id === job.id ? { ...j, isFeatured: !j.isFeatured } : j));
   };
@@ -120,9 +127,14 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
             {jobs.length} listings
           </span>
         </div>
-        <motion.button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-          <Plus className="w-4 h-4" /> New Job
-        </motion.button>
+        <div className="flex items-center gap-2">
+          <motion.button onClick={() => setShowImport(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-full border border-border text-sm font-medium text-muted-foreground hover:bg-muted/30 transition-colors" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Upload className="w-4 h-4" /> Import CSV
+          </motion.button>
+          <motion.button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Plus className="w-4 h-4" /> New Job
+          </motion.button>
+        </div>
       </div>
 
       {/* Job list */}
@@ -297,6 +309,13 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
           onCancel={() => setDeleting(null)}
         />
       )}
+
+      <ImportJobsModal
+        isOpen={showImport}
+        onClose={() => setShowImport(false)}
+        onImport={handleImport}
+        existingJobIds={jobs.map(j => j.id)}
+      />
     </div>
   );
 }
