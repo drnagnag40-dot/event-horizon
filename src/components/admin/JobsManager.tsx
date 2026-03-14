@@ -95,6 +95,11 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
     onUpdate(jobs.map(j => j.id === job.id ? { ...j, isActive: !j.isActive } : j));
   };
 
+  const handleImport = (imported: JobListing[]) => {
+    onUpdate([...imported, ...jobs]);
+    toast({ title: 'Jobs imported', description: `${imported.length} job${imported.length !== 1 ? 's' : ''} added to the board.` });
+  };
+
   const toggleFeatured = (job: JobListing) => {
     onUpdate(jobs.map(j => j.id === job.id ? { ...j, isFeatured: !j.isFeatured } : j));
   };
