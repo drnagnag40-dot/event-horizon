@@ -309,6 +309,13 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
           onCancel={() => setDeleting(null)}
         />
       )}
+
+      <ImportJobsModal
+        isOpen={showImport}
+        onClose={() => setShowImport(false)}
+        onImport={handleImport}
+        existingJobIds={jobs.map(j => j.id)}
+      />
     </div>
   );
 }
