@@ -20,6 +20,7 @@ const EMPTY_JOB: Partial<JobListing> = {
 
 export default function JobsManager({ jobs, onUpdate }: Props) {
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editing, setEditing] = useState<JobListing | null>(null);
   const [deleting, setDeleting] = useState<JobListing | null>(null);
   const [form, setForm] = useState<Partial<JobListing>>(EMPTY_JOB);
