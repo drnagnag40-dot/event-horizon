@@ -172,8 +172,8 @@ export function getStoredJobs(): JobListing[] {
     const stored = localStorage.getItem('admin-jobs');
     if (stored) {
       const parsed = JSON.parse(stored) as JobListing[];
-      // If stored data is missing lat/lng (old format), replace with fresh defaults
-      if (parsed.length > 0 && parsed[0].lat == null) {
+      // If stored data is missing lat/lng (old format) or is the old 12-item set, replace with fresh defaults
+      if (parsed.length > 0 && (parsed[0].lat == null || parsed.length <= 12)) {
         localStorage.removeItem('admin-jobs');
         return MOCK_JOBS;
       }
