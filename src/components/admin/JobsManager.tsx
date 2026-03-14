@@ -127,9 +127,14 @@ export default function JobsManager({ jobs, onUpdate }: Props) {
             {jobs.length} listings
           </span>
         </div>
-        <motion.button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-          <Plus className="w-4 h-4" /> New Job
-        </motion.button>
+        <div className="flex items-center gap-2">
+          <motion.button onClick={() => setShowImport(true)} className="flex items-center gap-1.5 px-4 py-2 rounded-full border border-border text-sm font-medium text-muted-foreground hover:bg-muted/30 transition-colors" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Upload className="w-4 h-4" /> Import CSV
+          </motion.button>
+          <motion.button onClick={openNew} className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+            <Plus className="w-4 h-4" /> New Job
+          </motion.button>
+        </div>
       </div>
 
       {/* Job list */}
