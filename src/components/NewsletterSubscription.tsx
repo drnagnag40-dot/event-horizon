@@ -115,7 +115,12 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
 
       {/* Interests */}
       <div>
-        <p className="text-sm text-muted-foreground mb-2">Event interests *</p>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-sm text-muted-foreground">Event interests *</p>
+          <button type="button" onClick={() => setInterests(interests.length === INTERESTS.length ? [] : [...INTERESTS])} className="text-xs text-primary hover:underline">
+            {interests.length === INTERESTS.length ? 'Deselect all' : 'Select all'}
+          </button>
+        </div>
         <div className="flex flex-wrap gap-2">
           {INTERESTS.map((interest) => (
             <button key={interest} type="button" onClick={() => toggleInterest(interest)}
@@ -128,9 +133,13 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
         {errors.interests && <p className="text-xs text-destructive mt-1">{errors.interests}</p>}
       </div>
 
-      {/* Job Interests */}
       <div>
-        <p className="text-sm text-muted-foreground mb-2">Job interests</p>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-sm text-muted-foreground">Job interests</p>
+          <button type="button" onClick={() => setJobInterests(jobInterests.length === JOB_INTERESTS.length ? [] : [...JOB_INTERESTS])} className="text-xs text-primary hover:underline">
+            {jobInterests.length === JOB_INTERESTS.length ? 'Deselect all' : 'Select all'}
+          </button>
+        </div>
         <div className="flex flex-wrap gap-2">
           {JOB_INTERESTS.map((interest) => (
             <button key={interest} type="button" onClick={() => toggleJobInterest(interest)}
