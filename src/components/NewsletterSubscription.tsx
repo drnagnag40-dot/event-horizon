@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast';
 
 const ROLES = ['Dentist', 'Dental Hygienist', 'Practice Manager', 'Dental Student', 'Industry Professional', 'Other'];
 const INTERESTS = ['Conferences & Summits', 'Hands-on Workshops', 'Webinars & Online Events', 'Trade Shows & Exhibitions', 'CE/CPD Courses'];
+const JOB_INTERESTS = ['Clinical Positions', 'Academic & Research', 'Practice Management', 'Dental Industry', 'Equipment & Sales', 'Locum / Temporary'];
 const REGIONS = ['Global Events', 'North America', 'Europe', 'Middle East & Africa', 'Asia Pacific', 'Latin America'];
 const FREQUENCIES = [
   { value: 'weekly', label: 'Weekly Digest', desc: 'Recommended' },
@@ -24,6 +25,7 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('');
   const [interests, setInterests] = useState<string[]>([]);
+  const [jobInterests, setJobInterests] = useState<string[]>([]);
   const [region, setRegion] = useState('Global Events');
   const [frequency, setFrequency] = useState('weekly');
   const [consent, setConsent] = useState(false);
@@ -51,7 +53,7 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
     setLoading(false);
     if (result.success) {
       toast({ title: '🎉 Subscribed!', description: 'You\'ll receive curated dental event updates.' });
-      setEmail(''); setFirstName(''); setLastName(''); setRole(''); setInterests([]); setRegion('Global Events'); setFrequency('weekly'); setConsent(false); setErrors({});
+      setEmail(''); setFirstName(''); setLastName(''); setRole(''); setInterests([]); setJobInterests([]); setRegion('Global Events'); setFrequency('weekly'); setConsent(false); setErrors({});
       onSuccess?.();
     } else {
       toast({ title: 'Already subscribed', description: result.message, variant: 'destructive' });
@@ -60,6 +62,10 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
 
   const toggleInterest = (interest: string) => {
     setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]);
+  };
+
+  const toggleJobInterest = (interest: string) => {
+    setJobInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]);
   };
 
   const inputClass = (field: string) =>
@@ -122,7 +128,20 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
         {errors.interests && <p className="text-xs text-destructive mt-1">{errors.interests}</p>}
       </div>
 
-      {/* Region */}
+      {/* Job Interests */}
+      <div>
+        <p className="text-sm text-muted-foreground mb-2">Job interests</p>
+        <div className="flex flex-wrap gap-2">
+          {JOB_INTERESTS.map((interest) => (
+            <button key={interest} type="button" onClick={() => toggleJobInterest(interest)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${jobInterests.includes(interest) ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}
+            >
+              {jobInterests.includes(interest) && <Check className="w-3 h-3 inline mr-1" />}{interest}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <select value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass('region')} aria-label="Geographic interest">
         {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
       </select>
