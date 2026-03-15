@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast';
 
 const ROLES = ['Dentist', 'Dental Hygienist', 'Practice Manager', 'Dental Student', 'Industry Professional', 'Other'];
 const INTERESTS = ['Conferences & Summits', 'Hands-on Workshops', 'Webinars & Online Events', 'Trade Shows & Exhibitions', 'CE/CPD Courses'];
+const JOB_INTERESTS = ['Clinical Positions', 'Academic & Research', 'Practice Management', 'Dental Industry', 'Equipment & Sales', 'Locum / Temporary'];
 const REGIONS = ['Global Events', 'North America', 'Europe', 'Middle East & Africa', 'Asia Pacific', 'Latin America'];
 const FREQUENCIES = [
   { value: 'weekly', label: 'Weekly Digest', desc: 'Recommended' },
