@@ -25,6 +25,7 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('');
   const [interests, setInterests] = useState<string[]>([]);
+  const [jobInterests, setJobInterests] = useState<string[]>([]);
   const [region, setRegion] = useState('Global Events');
   const [frequency, setFrequency] = useState('weekly');
   const [consent, setConsent] = useState(false);
