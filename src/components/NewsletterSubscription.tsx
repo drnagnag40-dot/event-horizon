@@ -128,7 +128,20 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
         {errors.interests && <p className="text-xs text-destructive mt-1">{errors.interests}</p>}
       </div>
 
-      {/* Region */}
+      {/* Job Interests */}
+      <div>
+        <p className="text-sm text-muted-foreground mb-2">Job interests</p>
+        <div className="flex flex-wrap gap-2">
+          {JOB_INTERESTS.map((interest) => (
+            <button key={interest} type="button" onClick={() => toggleJobInterest(interest)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${jobInterests.includes(interest) ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}
+            >
+              {jobInterests.includes(interest) && <Check className="w-3 h-3 inline mr-1" />}{interest}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <select value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass('region')} aria-label="Geographic interest">
         {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
       </select>
