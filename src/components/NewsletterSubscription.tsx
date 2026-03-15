@@ -64,6 +64,10 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
     setInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]);
   };
 
+  const toggleJobInterest = (interest: string) => {
+    setJobInterests((prev) => prev.includes(interest) ? prev.filter((i) => i !== interest) : [...prev, interest]);
+  };
+
   const inputClass = (field: string) =>
     `w-full px-4 py-3 rounded-xl bg-card border text-foreground text-sm placeholder:text-muted-foreground outline-none transition-colors ${errors[field] ? 'border-destructive' : 'border-border focus:border-primary/50'}`;
 
