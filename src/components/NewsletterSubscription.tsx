@@ -53,7 +53,7 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
     setLoading(false);
     if (result.success) {
       toast({ title: '🎉 Subscribed!', description: 'You\'ll receive curated dental event updates.' });
-      setEmail(''); setFirstName(''); setLastName(''); setRole(''); setInterests([]); setRegion('Global Events'); setFrequency('weekly'); setConsent(false); setErrors({});
+      setEmail(''); setFirstName(''); setLastName(''); setRole(''); setInterests([]); setJobInterests([]); setRegion('Global Events'); setFrequency('weekly'); setConsent(false); setErrors({});
       onSuccess?.();
     } else {
       toast({ title: 'Already subscribed', description: result.message, variant: 'destructive' });
