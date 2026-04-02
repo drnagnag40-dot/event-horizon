@@ -78,14 +78,21 @@ const Blog = () => {
         <SEO
           title={selectedArticle.title}
           description={selectedArticle.excerpt}
-          jsonLd={{
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: selectedArticle.title,
-            description: selectedArticle.excerpt,
-            author: { '@type': 'Person', name: selectedArticle.author },
-            datePublished: selectedArticle.publishedAt,
-          }}
+          canonical={`https://eventadent.com/blog?article=${selectedArticle.slug}`}
+          ogType="article"
+          ogImage={selectedArticle.coverImage}
+          publishedTime={selectedArticle.publishedAt}
+          modifiedTime={selectedArticle.updatedAt}
+          author={selectedArticle.author}
+          section={selectedArticle.category}
+          jsonLd={[
+            articleJsonLd(selectedArticle),
+            breadcrumbJsonLd([
+              { name: 'Home', url: 'https://eventadent.com' },
+              { name: 'Blog', url: 'https://eventadent.com/blog' },
+              { name: selectedArticle.title, url: `https://eventadent.com/blog?article=${selectedArticle.slug}` },
+            ]),
+          ]}
         />
         <BlogArticleView
           article={selectedArticle}

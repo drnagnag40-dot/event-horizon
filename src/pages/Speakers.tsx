@@ -182,7 +182,17 @@ export default function Speakers() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title={t('speakers.pageTitle')} description={t('speakers.pageDescription')} />
+      <SEO
+        title={t('speakers.pageTitle')}
+        description={t('speakers.pageDescription')}
+        canonical="https://eventadent.com/speakers"
+        keywords="dental speakers, keynote dentists, dental conference speakers, dental professionals, dental thought leaders"
+        jsonLd={[
+          collectionPageJsonLd({ name: 'Dental Speakers Directory', description: t('speakers.pageDescription'), url: 'https://eventadent.com/speakers', itemCount: allSpeakers.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Speakers', url: 'https://eventadent.com/speakers' }]),
+          ...allSpeakers.filter(s => s.isFeatured).slice(0, 5).map(s => speakerJsonLd(s)),
+        ]}
+      />
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-16">
