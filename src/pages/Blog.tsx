@@ -9,7 +9,7 @@ import BlogArticleView from '@/components/BlogArticleView';
 import Navbar from '@/components/Navbar';
 import AdBanner from '@/components/AdBanner';
 import RotatingAdSlot from '@/components/RotatingAdSlot';
-import SEO from '@/components/SEO';
+import SEO, { articleJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
 
 const categoryColors: Record<string, string> = {
   'Event Coverage': 'hsl(245, 80%, 67%)',
