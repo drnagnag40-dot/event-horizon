@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Search, Users, Linkedin, Twitter, Globe as GlobeIcon, ArrowLeft, ChevronRight, Calendar, MapPin, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Navbar from '@/components/Navbar';
-import SEO from '@/components/SEO';
+import SEO, { speakerJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
 import { SPEAKER_PROFILES, SpeakerProfile, getSpeakerEvents, getAllSpecialties, getStoredSpeakers } from '@/data/speakers';
 import { CATEGORY_COLORS, EventCategory, DentalEvent } from '@/data/events';
 
