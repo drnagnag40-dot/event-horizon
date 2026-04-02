@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft, Globe, Heart } from 'lucide-react';
 import { getStoredJobs, JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { jobPostingJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
 import { JOB_CATEGORY_THUMBNAILS } from '@/data/jobThumbnails';
 import { useJobFavorites } from '@/hooks/useJobFavorites';
 import SavedJobsPanel from '@/components/SavedJobsPanel';
