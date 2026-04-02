@@ -213,6 +213,10 @@ const Index = () => {
               <ArticleSlider />
             </motion.div>
 
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <FAQSection />
+            </motion.div>
+
             <SearchFilter
               events={MOCK_EVENTS}
               onFilter={setSearchFiltered}
