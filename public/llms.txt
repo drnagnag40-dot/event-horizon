@@ -1,0 +1,28 @@
+# EventaDent — Dental Events Reimagined
+
+> EventaDent is the world's leading platform for dental professionals to discover conferences, workshops, summits, jobs, and speakers worldwide.
+
+## Core Pages
+
+- [Home](https://eventadent.com/): Browse 25+ upcoming dental events with interactive search, timeline, calendar, and 3D globe map.
+- [Blog](https://eventadent.com/blog): Dental event coverage, industry news, tips & guides for conference attendees.
+- [Speakers](https://eventadent.com/speakers): Directory of featured dental speakers and keynote presenters across specialties.
+- [Jobs](https://eventadent.com/jobs): 100+ dental job listings — clinical, academic, management, and industry roles in 30+ countries.
+
+## Key Features
+
+- **Event Discovery**: Search and filter dental events by category (implantology, orthodontics, digital dentistry, etc.), location, and date.
+- **Interactive Map**: Explore events on a 3D globe with real-time geographic visualization.
+- **Calendar & Timeline**: View events in calendar and chronological timeline formats.
+- **Job Board**: Find dental careers with filtering by type (full-time, part-time, contract, locum) and category.
+- **Speaker Directory**: Browse dental thought leaders with bios, specialties, and upcoming appearances.
+- **Multilingual**: Available in English, French, Spanish, and Arabic.
+- **Newsletter**: Subscribe for curated dental event updates with customizable interests.
+
+## Event Categories
+
+Conferences & Summits, Implantology, Orthodontics, Digital Dentistry, Pediatric Dentistry, Oral Surgery, Endodontics, Periodontics, Dental Technology, Prosthodontics, Cosmetic Dentistry, General Dentistry
+
+## Target Audience
+
+Dentists, dental hygienists, orthodontists, oral surgeons, dental students, dental practice managers, dental industry professionals, dental researchers, and dental educators.

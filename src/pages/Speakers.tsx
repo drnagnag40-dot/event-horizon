@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Search, Users, Linkedin, Twitter, Globe as GlobeIcon, ArrowLeft, ChevronRight, Calendar, MapPin, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Navbar from '@/components/Navbar';
-import SEO from '@/components/SEO';
+import SEO, { speakerJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
 import { SPEAKER_PROFILES, SpeakerProfile, getSpeakerEvents, getAllSpecialties, getStoredSpeakers } from '@/data/speakers';
 import { CATEGORY_COLORS, EventCategory, DentalEvent } from '@/data/events';
 
@@ -182,7 +182,17 @@ export default function Speakers() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title={t('speakers.pageTitle')} description={t('speakers.pageDescription')} />
+      <SEO
+        title={t('speakers.pageTitle')}
+        description={t('speakers.pageDescription')}
+        canonical="https://eventadent.com/speakers"
+        keywords="dental speakers, keynote dentists, dental conference speakers, dental professionals, dental thought leaders"
+        jsonLd={[
+          collectionPageJsonLd({ name: 'Dental Speakers Directory', description: t('speakers.pageDescription'), url: 'https://eventadent.com/speakers', itemCount: allSpeakers.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Speakers', url: 'https://eventadent.com/speakers' }]),
+          ...allSpeakers.filter(s => s.isFeatured).slice(0, 5).map(s => speakerJsonLd(s)),
+        ]}
+      />
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-16">

@@ -42,8 +42,13 @@
       "@type": "Organization",
       "name": "EventaDent",
       "url": "https://eventadent.com",
-      "logo": "https://eventadent.com/favicon.ico",
+      "logo": "https://eventadent.com/favicon.png",
       "description": "The world's most immersive platform for dental professionals to discover conferences, workshops, and summits.",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "availableLanguage": ["English", "French", "Spanish", "Arabic"]
+      },
       "sameAs": []
     }
     </script>
@@ -55,11 +60,31 @@
       "@type": "WebSite",
       "name": "EventaDent",
       "url": "https://eventadent.com",
+      "description": "Discover dental conferences, workshops, summits, jobs, and speakers worldwide.",
+      "inLanguage": ["en", "fr", "es", "ar"],
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://eventadent.com/?search={search_term_string}",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://eventadent.com/?search={search_term_string}"
+        },
         "query-input": "required name=search_term_string"
       }
+    }
+    </script>
+
+    <!-- Structured Data: SiteNavigationElement for AI crawlers -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SiteNavigationElement",
+      "name": ["Home", "Blog", "Speakers", "Jobs"],
+      "url": [
+        "https://eventadent.com/",
+        "https://eventadent.com/blog",
+        "https://eventadent.com/speakers",
+        "https://eventadent.com/jobs"
+      ]
     }
     </script>
   </head>

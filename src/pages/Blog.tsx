@@ -9,7 +9,7 @@ import BlogArticleView from '@/components/BlogArticleView';
 import Navbar from '@/components/Navbar';
 import AdBanner from '@/components/AdBanner';
 import RotatingAdSlot from '@/components/RotatingAdSlot';
-import SEO from '@/components/SEO';
+import SEO, { articleJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
 
 const categoryColors: Record<string, string> = {
   'Event Coverage': 'hsl(245, 80%, 67%)',
@@ -78,14 +78,21 @@ const Blog = () => {
         <SEO
           title={selectedArticle.title}
           description={selectedArticle.excerpt}
-          jsonLd={{
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: selectedArticle.title,
-            description: selectedArticle.excerpt,
-            author: { '@type': 'Person', name: selectedArticle.author },
-            datePublished: selectedArticle.publishedAt,
-          }}
+          canonical={`https://eventadent.com/blog?article=${selectedArticle.slug}`}
+          ogType="article"
+          ogImage={selectedArticle.coverImage}
+          publishedTime={selectedArticle.publishedAt}
+          modifiedTime={selectedArticle.updatedAt}
+          author={selectedArticle.author}
+          section={selectedArticle.category}
+          jsonLd={[
+            articleJsonLd(selectedArticle),
+            breadcrumbJsonLd([
+              { name: 'Home', url: 'https://eventadent.com' },
+              { name: 'Blog', url: 'https://eventadent.com/blog' },
+              { name: selectedArticle.title, url: `https://eventadent.com/blog?article=${selectedArticle.slug}` },
+            ]),
+          ]}
         />
         <BlogArticleView
           article={selectedArticle}
@@ -99,8 +106,14 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Blog — Event News & Insights"
-        description="In-depth coverage, recommendations, and guides for the dental conference world. Stay informed about the latest dental events."
+        title="Dental Blog — Event News, Tips & Industry Insights"
+        description="In-depth coverage, recommendations, and expert guides for dental conferences and the dental profession. Stay informed about events, CE credits, and industry trends."
+        canonical="https://eventadent.com/blog"
+        keywords="dental blog, dental event news, dental conference tips, dental industry insights, dental CE guides"
+        jsonLd={[
+          collectionPageJsonLd({ name: 'EventaDent Blog', description: 'Dental event news, tips and industry insights', url: 'https://eventadent.com/blog', itemCount: articles.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Blog', url: 'https://eventadent.com/blog' }]),
+        ]}
       />
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 

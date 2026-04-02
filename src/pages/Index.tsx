@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
-import SEO, { eventJsonLd, eventListJsonLd } from '@/components/SEO';
+import SEO, { eventJsonLd, eventListJsonLd, faqJsonLd, breadcrumbJsonLd } from '@/components/SEO';
+import { DENTAL_FAQS } from '@/components/FAQSection';
 import TrackingPixels from '@/components/TrackingPixels';
 import ConferenceSearchBar from '@/components/ConferenceSearchBar';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
@@ -33,6 +34,7 @@ const TrustedPartners = lazy(() => import('@/components/TrustedPartners'));
 const FeaturedSpeakers = lazy(() => import('@/components/FeaturedSpeakers'));
 const FeaturedJobs = lazy(() => import('@/components/FeaturedJobs'));
 const InstallPromptBanner = lazy(() => import('@/components/InstallPromptBanner'));
+const FAQSection = lazy(() => import('@/components/FAQSection'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -133,8 +135,12 @@ const Index = () => {
           <TrackingPixels />
           <SEO
             title={detailEvent ? detailEvent.title : undefined}
-            description={detailEvent ? detailEvent.description : undefined}
-            jsonLd={detailEvent ? eventJsonLd(detailEvent) : eventListJsonLd(MOCK_EVENTS)}
+            description={detailEvent ? detailEvent.description : 'Discover 500+ dental conferences, workshops, and summits worldwide. Compare events, browse speakers, and find dental jobs — all in one platform.'}
+            canonical="https://eventadent.com/"
+            jsonLd={detailEvent
+              ? [eventJsonLd(detailEvent), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: detailEvent.title, url: `https://eventadent.com/?event=${detailEvent.id}` }])]
+              : [eventListJsonLd(MOCK_EVENTS), faqJsonLd(DENTAL_FAQS), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }])]
+            }
           />
           <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} onGetStartedClick={() => setNewsletterOpen(true)} />
 
@@ -205,6 +211,10 @@ const Index = () => {
 
             <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <ArticleSlider />
+            </motion.div>
+
+            <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+              <FAQSection />
             </motion.div>
 
             <SearchFilter
