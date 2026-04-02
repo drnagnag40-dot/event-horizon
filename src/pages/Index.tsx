@@ -34,6 +34,7 @@ const TrustedPartners = lazy(() => import('@/components/TrustedPartners'));
 const FeaturedSpeakers = lazy(() => import('@/components/FeaturedSpeakers'));
 const FeaturedJobs = lazy(() => import('@/components/FeaturedJobs'));
 const InstallPromptBanner = lazy(() => import('@/components/InstallPromptBanner'));
+const FAQSection = lazy(() => import('@/components/FAQSection'));
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 40 },
