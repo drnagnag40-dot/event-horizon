@@ -135,8 +135,12 @@ const Index = () => {
           <TrackingPixels />
           <SEO
             title={detailEvent ? detailEvent.title : undefined}
-            description={detailEvent ? detailEvent.description : undefined}
-            jsonLd={detailEvent ? eventJsonLd(detailEvent) : eventListJsonLd(MOCK_EVENTS)}
+            description={detailEvent ? detailEvent.description : 'Discover 500+ dental conferences, workshops, and summits worldwide. Compare events, browse speakers, and find dental jobs — all in one platform.'}
+            canonical="https://eventadent.com/"
+            jsonLd={detailEvent
+              ? [eventJsonLd(detailEvent), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: detailEvent.title, url: `https://eventadent.com/?event=${detailEvent.id}` }])]
+              : [eventListJsonLd(MOCK_EVENTS), faqJsonLd(DENTAL_FAQS), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }])]
+            }
           />
           <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} onGetStartedClick={() => setNewsletterOpen(true)} />
 
