@@ -106,8 +106,14 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Blog — Event News & Insights"
-        description="In-depth coverage, recommendations, and guides for the dental conference world. Stay informed about the latest dental events."
+        title="Dental Blog — Event News, Tips & Industry Insights"
+        description="In-depth coverage, recommendations, and expert guides for dental conferences and the dental profession. Stay informed about events, CE credits, and industry trends."
+        canonical="https://eventadent.com/blog"
+        keywords="dental blog, dental event news, dental conference tips, dental industry insights, dental CE guides"
+        jsonLd={[
+          collectionPageJsonLd({ name: 'EventaDent Blog', description: 'Dental event news, tips and industry insights', url: 'https://eventadent.com/blog', itemCount: articles.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Blog', url: 'https://eventadent.com/blog' }]),
+        ]}
       />
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
