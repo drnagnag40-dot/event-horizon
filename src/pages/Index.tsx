@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import LoadingSkeleton from '@/components/LoadingSkeleton';
-import SEO, { eventJsonLd, eventListJsonLd } from '@/components/SEO';
+import SEO, { eventJsonLd, eventListJsonLd, faqJsonLd, breadcrumbJsonLd } from '@/components/SEO';
+import { DENTAL_FAQS } from '@/components/FAQSection';
 import TrackingPixels from '@/components/TrackingPixels';
 import ConferenceSearchBar from '@/components/ConferenceSearchBar';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
