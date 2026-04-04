@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Instagram, Twitter, Linkedin, Youtube, ArrowUpRight, Sparkles, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import footerMap from '@/assets/footer-worldmap.jpg';
 import logoImg from '@/assets/logo.png';
