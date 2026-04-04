@@ -10,6 +10,7 @@ import SavedJobsPanel from '@/components/SavedJobsPanel';
 import SEO from '@/components/SEO';
 import Navbar from '@/components/Navbar';
 import CinematicFooter from '@/components/CinematicFooter';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 const JobsGlobeView = lazy(() => import('@/components/JobsGlobeView'));
 
@@ -299,6 +300,16 @@ function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
+
+          {/* Breadcrumb */}
+          <Breadcrumbs
+            items={[
+              { label: 'Jobs', href: '/jobs' },
+              { label: JOB_CATEGORY_LABELS[job.category] },
+              { label: job.title },
+            ]}
+            className="mb-4"
+          />
 
           {/* Header */}
           <div className="flex items-start gap-4 mb-6">

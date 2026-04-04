@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { BlogArticle } from '@/data/blogArticles';
 import { DentalEvent, MOCK_EVENTS } from '@/data/events';
 import Navbar from '@/components/Navbar';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 interface Props {
   article: BlogArticle;
@@ -95,12 +96,14 @@ export default function BlogArticleView({ article, onBack, onEventClick }: Props
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Articles
-        </button>
+        <Breadcrumbs
+          items={[
+            { label: 'Blog', href: '/blog' },
+            { label: article.category, href: `/blog?category=${article.category}` },
+            { label: article.title },
+          ]}
+          className="mb-6"
+        />
 
         {/* Category */}
         <span
