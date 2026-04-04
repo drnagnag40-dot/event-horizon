@@ -17,6 +17,16 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === "development" && componentTagger(),
+    {
+      name: "generate-sitemap",
+      buildStart() {
+        try {
+          execSync("npx tsx scripts/build-sitemap.ts", { stdio: "inherit" });
+        } catch (e) {
+          console.warn("Sitemap generation failed:", e);
+        }
+      },
+    },
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "earth-texture.jpg", "placeholder.svg"],
