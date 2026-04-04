@@ -8,6 +8,7 @@ import { DentalEvent, CATEGORY_COLORS, AgendaItem, DayAgenda } from '@/data/even
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import { BlogArticle, MOCK_ARTICLES } from '@/data/blogArticles';
 import Lightbox from './Lightbox';
+import Breadcrumbs from './Breadcrumbs';
 
 function generateDefaultAgenda(event: DentalEvent): DayAgenda[] {
   const defaultItems: AgendaItem[] = [
