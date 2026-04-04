@@ -109,14 +109,29 @@ export default function CinematicFooter() {
             <div key={section}>
               <h4 className="font-display text-xs font-bold tracking-[0.2em] uppercase text-foreground mb-4">{section}</h4>
               <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300 flex items-center gap-1 group/link">
-                      {link}
-                      <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all duration-300" />
-                    </a>
-                  </li>
-                ))}
+                {links.map((link) => {
+                  const aboutLabel = t('footer.links.aboutUs');
+                  const blogLabel = t('footer.links.blog');
+                  const isAbout = link === aboutLabel;
+                  const isBlog = link === blogLabel;
+                  const linkTo = isAbout ? '/about' : isBlog ? '/blog' : undefined;
+
+                  return (
+                    <li key={link}>
+                      {linkTo ? (
+                        <Link to={linkTo} className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300 flex items-center gap-1 group/link">
+                          {link}
+                          <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all duration-300" />
+                        </Link>
+                      ) : (
+                        <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-300 flex items-center gap-1 group/link">
+                          {link}
+                          <ArrowUpRight className="w-3 h-3 opacity-0 -translate-x-1 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all duration-300" />
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
