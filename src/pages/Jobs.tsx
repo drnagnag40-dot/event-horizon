@@ -10,6 +10,7 @@ import SavedJobsPanel from '@/components/SavedJobsPanel';
 import SEO from '@/components/SEO';
 import Navbar from '@/components/Navbar';
 import CinematicFooter from '@/components/CinematicFooter';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 const JobsGlobeView = lazy(() => import('@/components/JobsGlobeView'));
 
