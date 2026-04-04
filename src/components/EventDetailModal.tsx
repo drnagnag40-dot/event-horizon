@@ -328,6 +328,16 @@ export default function EventDetailModal({
 
           {/* Content */}
           <div className="px-4 sm:px-6 pb-8 -mt-8 relative z-10 space-y-5 sm:space-y-6">
+            {/* Breadcrumb */}
+            <Breadcrumbs
+              items={[
+                { label: 'Events', href: '/' },
+                { label: event.category, href: `/?category=${event.category}` },
+                { label: event.title },
+              ]}
+              className="pt-2"
+            />
+
             {/* Title area */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}

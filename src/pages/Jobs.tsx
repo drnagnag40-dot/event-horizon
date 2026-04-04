@@ -301,6 +301,16 @@ function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
             </button>
           </div>
 
+          {/* Breadcrumb */}
+          <Breadcrumbs
+            items={[
+              { label: 'Jobs', href: '/jobs' },
+              { label: JOB_CATEGORY_LABELS[job.category] },
+              { label: job.title },
+            ]}
+            className="mb-4"
+          />
+
           {/* Header */}
           <div className="flex items-start gap-4 mb-6">
             <div
