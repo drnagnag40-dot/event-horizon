@@ -11,6 +11,7 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Blog = lazy(() => import("./pages/Blog"));
 const Speakers = lazy(() => import("./pages/Speakers"));
 const Jobs = lazy(() => import("./pages/Jobs"));
+const About = lazy(() => import("./pages/About"));
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ const App = () => (
                 <Route path="/speakers" element={<Speakers />} />
                 <Route path="/jobs" element={<Jobs />} />
                 <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/about" element={<About />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
