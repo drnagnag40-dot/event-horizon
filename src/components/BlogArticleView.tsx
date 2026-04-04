@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { BlogArticle } from '@/data/blogArticles';
 import { DentalEvent, MOCK_EVENTS } from '@/data/events';
 import Navbar from '@/components/Navbar';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 interface Props {
   article: BlogArticle;
