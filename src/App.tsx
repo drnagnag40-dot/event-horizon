@@ -12,7 +12,9 @@ const Blog = lazy(() => import("./pages/Blog"));
 const Speakers = lazy(() => import("./pages/Speakers"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const About = lazy(() => import("./pages/About"));
+const AIPage = lazy(() => import("./pages/AI"));
 import NotFound from "./pages/NotFound";
+import { ChatWidget } from "./components/EventaDentAI";
 
 const queryClient = new QueryClient();
 
@@ -33,9 +35,11 @@ const App = () => (
                 <Route path="/jobs" element={<Jobs />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/ai" element={<AIPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            <ChatWidget />
           </BrowserRouter>
         </TooltipProvider>
       </ThemeProvider>
