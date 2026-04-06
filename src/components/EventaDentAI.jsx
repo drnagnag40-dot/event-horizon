@@ -1,0 +1,857 @@
+/**
+ * EventaDentAI.jsx — AI Components for EventaDent (eventadent.com)
+ * "Dental Events Reimagined" — Global search engine for dental events & jobs
+ * Powered by One (withone.ai) Agent Infrastructure
+ *
+ * SETUP IN LOVABLE:
+ * 1. Settings → Environment Variables → Add:
+ *    VITE_ONE_API_KEY   = your key from app.withone.ai/api-keys
+ *    VITE_ONE_AGENT_ID  = your agent ID from app.withone.ai/agents
+ *
+ * 2. In your One dashboard (app.withone.ai/agents), set your agent's system prompt to:
+ *    "You are the EventaDent AI Assistant — the smart layer behind eventadent.com,
+ *     the global search engine for dental events and job opportunities.
+ *     You help dental professionals worldwide — dentists, specialists, hygienists,
+ *     dental nurses, practice managers, and dental students — discover conferences,
+ *     congresses, workshops, CE courses, and career opportunities.
+ *     You understand dental specialties: General Dentistry, Orthodontics, Implantology,
+ *     Oral Surgery, Endodontics, Periodontics, Pediatric Dentistry, Prosthodontics,
+ *     Aesthetic Dentistry, and Dental Technology.
+ *     Always be concise, professional, and encouraging. When recommending events or jobs,
+ *     mention location, date/deadline, and why it's relevant. Refer to the platform as
+ *     EventaDent."
+ *
+ * 3. Import components:
+ *    import { ChatWidget, SmartRecommendations, AutoTagger, ContentGenerator } from './EventaDentAI'
+ *    import EventaDentAIDemoPage from './EventaDentAI'  // full demo
+ */
+
+import { useState, useRef, useEffect } from "react";
+
+// ─── Brand tokens ─────────────────────────────────────────────────────────────
+const BRAND = {
+  primary: "#1a6b4a",       // deep dental green
+  primaryDark: "#134f38",
+  primaryLight: "#e8f5ef",
+  accent: "#f0a500",        // warm gold for highlights
+  accentLight: "#fff8e6",
+  text: "#1a1a2e",
+  textMuted: "#6b7280",
+  border: "#e0ece6",
+  bg: "#f7fbf9",
+  white: "#ffffff",
+};
+
+const ONE_API_KEY = import.meta.env.VITE_ONE_API_KEY || "";
+const ONE_AGENT_ID = import.meta.env.VITE_ONE_AGENT_ID || "";
+
+// ─── EventaDent-specific agent context injected into every prompt ─────────────
+const EVENTADENT_CONTEXT = `
+You are the EventaDent AI — built into eventadent.com, the global search engine for 
+dental events and job opportunities. EventaDent helps dental professionals worldwide 
+discover conferences, congresses, CE courses, hands-on workshops, webinars, and 
+career opportunities across all dental specialties.
+
+Dental specialties covered: General Dentistry, Orthodontics, Implantology, 
+Oral Surgery, Endodontics, Periodontics, Pediatric Dentistry, Prosthodontics, 
+Aesthetic/Cosmetic Dentistry, Dental Hygiene, Dental Technology, Practice Management.
+
+Event types on EventaDent: International Congress, National Conference, 
+Hands-on Workshop, Webinar, CE Course, Masterclass, Study Club, Exhibition, 
+Job Fair, Awards Ceremony.
+
+Job types on EventaDent: Associate Dentist, Principal Dentist, Specialist, 
+Locum, Part-time, Full-time, Academic/Teaching, Corporate DSO, Overseas/International.
+
+Always refer to the platform as "EventaDent". Be professional, concise, and encouraging.
+`.trim();
+
+const callOneAgent = async (message, sessionId = "default") => {
+  const fullMessage = `${EVENTADENT_CONTEXT}\n\n${message}`;
+  const res = await fetch(
+    `https://api.withone.ai/v1/agents/${ONE_AGENT_ID}/chat`,
+    {
+      method: "POST",
+      headers: {
+        "x-one-secret": ONE_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message: fullMessage, sessionId }),
+    }
+  );
+  if (!res.ok) throw new Error(`One API error: ${res.status}`);
+  const data = await res.json();
+  return data.reply || data.message || data.content || "No response received.";
+};
+
+// ─── Shared UI helpers ────────────────────────────────────────────────────────
+const Badge = ({ children, color = "green" }) => {
+  const colors = {
+    green: { bg: BRAND.primaryLight, text: BRAND.primary },
+    gold: { bg: BRAND.accentLight, text: "#92600a" },
+    gray: { bg: "#f3f4f6", text: "#374151" },
+    blue: { bg: "#eff6ff", text: "#1d4ed8" },
+  };
+  const c = colors[color] || colors.gray;
+  return (
+    <span style={{
+      background: c.bg, color: c.text,
+      fontSize: 11, fontWeight: 600, padding: "3px 9px",
+      borderRadius: 99, letterSpacing: "0.04em", textTransform: "uppercase",
+    }}>{children}</span>
+  );
+};
+
+const ErrorBox = ({ msg }) => msg ? (
+  <div style={{
+    color: "#b91c1c", background: "#fef2f2", border: "1px solid #fecaca",
+    borderRadius: 8, padding: "10px 14px", marginBottom: 16, fontSize: 13.5,
+  }}>{msg}</div>
+) : null;
+
+const Spinner = ({ label = "Loading..." }) => (
+  <div style={{ color: BRAND.textMuted, fontSize: 14, padding: "32px 0", textAlign: "center" }}>
+    <span style={{ marginRight: 8, animation: "spin 1s linear infinite", display: "inline-block" }}>⟳</span>
+    {label}
+    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+  </div>
+);
+
+// ─── 1. CHAT WIDGET ───────────────────────────────────────────────────────────
+export function ChatWidget() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState([
+    {
+      role: "assistant",
+      text: "👋 Welcome to EventaDent! I'm your AI assistant.\n\nI can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?",
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef(null);
+  const sessionId = useRef(`evd-${Date.now()}`);
+
+  const QUICK_PROMPTS = [
+    "Find implant congresses in 2025",
+    "Jobs for orthodontists in the Gulf",
+    "Online CE courses this month",
+    "Events in Egypt or Saudi Arabia",
+  ];
+
+  useEffect(() => {
+    if (open) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, open]);
+
+  const send = async (text) => {
+    const msg = (text || input).trim();
+    if (!msg || loading) return;
+    setInput("");
+    setMessages((p) => [...p, { role: "user", text: msg }]);
+    setLoading(true);
+    try {
+      const reply = await callOneAgent(msg, sessionId.current);
+      setMessages((p) => [...p, { role: "assistant", text: reply }]);
+    } catch {
+      setMessages((p) => [...p, { role: "assistant", text: "Something went wrong. Please try again." }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 9999, fontFamily: "system-ui, sans-serif" }}>
+      {open && (
+        <div style={{
+          width: 370, height: 540, background: BRAND.white, borderRadius: 18,
+          boxShadow: "0 12px 48px rgba(26,107,74,0.18), 0 2px 8px rgba(0,0,0,0.08)",
+          display: "flex", flexDirection: "column", marginBottom: 14,
+          border: `1px solid ${BRAND.border}`, overflow: "hidden",
+        }}>
+          {/* Header */}
+          <div style={{
+            background: `linear-gradient(135deg, ${BRAND.primary} 0%, ${BRAND.primaryDark} 100%)`,
+            color: "#fff", padding: "14px 16px",
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10,
+                background: "rgba(255,255,255,0.15)",
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18,
+              }}>🦷</div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: "-0.01em" }}>EventaDent AI</div>
+                <div style={{ fontSize: 11, opacity: 0.75, display: "flex", alignItems: "center", gap: 4 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ade80", display: "inline-block" }} />
+                  Online · Global dental search
+                </div>
+              </div>
+            </div>
+            <button onClick={() => setOpen(false)} style={{
+              background: "rgba(255,255,255,0.15)", border: "none", color: "#fff",
+              cursor: "pointer", width: 28, height: 28, borderRadius: "50%",
+              fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center",
+            }}>×</button>
+          </div>
+
+          {/* Messages */}
+          <div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+            {messages.map((m, i) => (
+              <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
+                {m.role === "assistant" && (
+                  <div style={{
+                    width: 24, height: 24, borderRadius: "50%", background: BRAND.primaryLight,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 12, marginRight: 8, flexShrink: 0, marginTop: 2,
+                  }}>🦷</div>
+                )}
+                <div style={{
+                  maxWidth: "78%", padding: "9px 13px",
+                  borderRadius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                  background: m.role === "user" ? BRAND.primary : BRAND.bg,
+                  color: m.role === "user" ? "#fff" : BRAND.text,
+                  fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap",
+                  border: m.role === "assistant" ? `1px solid ${BRAND.border}` : "none",
+                }}>{m.text}</div>
+              </div>
+            ))}
+            {loading && (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{
+                  width: 24, height: 24, borderRadius: "50%", background: BRAND.primaryLight,
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12,
+                }}>🦷</div>
+                <div style={{
+                  padding: "9px 13px", borderRadius: "16px 16px 16px 4px",
+                  background: BRAND.bg, border: `1px solid ${BRAND.border}`,
+                  fontSize: 13.5, color: BRAND.textMuted,
+                }}>Searching EventaDent...</div>
+              </div>
+            )}
+
+            {/* Quick prompts — only show at start */}
+            {messages.length === 1 && !loading && (
+              <div style={{ marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: BRAND.textMuted, marginBottom: 6, fontWeight: 600 }}>QUICK SEARCHES</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                  {QUICK_PROMPTS.map((q, i) => (
+                    <button key={i} onClick={() => send(q)} style={{
+                      background: BRAND.white, border: `1px solid ${BRAND.border}`,
+                      borderRadius: 8, padding: "7px 11px", fontSize: 12.5,
+                      color: BRAND.primary, cursor: "pointer", textAlign: "left",
+                      fontWeight: 500,
+                    }}>→ {q}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div ref={bottomRef} style={{ height: 8 }} />
+          </div>
+
+          {/* Input */}
+          <div style={{
+            padding: "10px 12px", borderTop: `1px solid ${BRAND.border}`,
+            display: "flex", gap: 8, background: "#fafdfb",
+          }}>
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
+              placeholder="Search events, jobs, courses..."
+              style={{
+                flex: 1, border: `1px solid ${BRAND.border}`, borderRadius: 9,
+                padding: "8px 12px", fontSize: 13.5, outline: "none", background: BRAND.white,
+                color: BRAND.text,
+              }}
+            />
+            <button onClick={() => send()} disabled={loading || !input.trim()} style={{
+              background: BRAND.primary, color: "#fff", border: "none",
+              borderRadius: 9, padding: "8px 14px", cursor: "pointer",
+              fontSize: 13.5, fontWeight: 600,
+              opacity: loading || !input.trim() ? 0.5 : 1,
+            }}>→</button>
+          </div>
+        </div>
+      )}
+
+      {/* FAB */}
+      <button onClick={() => setOpen((v) => !v)} style={{
+        width: 58, height: 58, borderRadius: "50%", background: BRAND.primary,
+        border: "none", color: "#fff", fontSize: open ? 22 : 26, cursor: "pointer",
+        boxShadow: `0 4px 20px rgba(26,107,74,0.45)`,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        transition: "transform 0.2s",
+      }} title="EventaDent AI Assistant">
+        {open ? "×" : "🦷"}
+      </button>
+    </div>
+  );
+}
+
+// ─── 2. SMART RECOMMENDATIONS ─────────────────────────────────────────────────
+export function SmartRecommendations({ listings = [] }) {
+  const [role, setRole] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [location, setLocation] = useState("");
+  const [lookingFor, setLookingFor] = useState("both");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const SPECIALTIES = [
+    "General Dentistry", "Orthodontics", "Implantology", "Oral Surgery",
+    "Endodontics", "Periodontics", "Pediatric Dentistry", "Prosthodontics",
+    "Aesthetic Dentistry", "Dental Hygiene", "Dental Technology", "Practice Management",
+  ];
+
+  const find = async () => {
+    if (!specialty && !location) { setError("Please enter a specialty or location."); return; }
+    setError(""); setLoading(true); setResults([]);
+
+    const data = listings.length > 0 ? listings : DEMO_LISTINGS;
+    const prompt = `
+A dental professional is looking for opportunities on EventaDent.
+
+Profile:
+- Role/Title: ${role || "Dental Professional"}
+- Specialty: ${specialty || "General Dentistry"}
+- Preferred Location: ${location || "Worldwide"}
+- Looking for: ${lookingFor === "both" ? "events AND jobs" : lookingFor === "events" ? "events only" : "jobs only"}
+
+EventaDent Listings (JSON):
+${JSON.stringify(data, null, 2)}
+
+Return ONLY a JSON array of up to 4 best matches. No markdown, no extra text:
+[
+  {
+    "id": "listing_id",
+    "title": "Title",
+    "type": "job" or "event",
+    "subtype": "e.g. International Congress / Associate Dentist / Webinar",
+    "location": "City, Country",
+    "date_or_deadline": "e.g. 15 June 2025 or Open",
+    "match_reason": "One sentence: why this matches this professional on EventaDent",
+    "match_score": 0-100
+  }
+]
+    `.trim();
+
+    try {
+      const raw = await callOneAgent(prompt, "evd-recommendations");
+      const match = raw.match(/\[[\s\S]*\]/);
+      if (!match) throw new Error("Parse error");
+      setResults(JSON.parse(match[0]));
+    } catch {
+      setError("Recommendation failed. Please check your API configuration.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 740, margin: "0 auto", padding: "24px 24px 40px" }}>
+      <div style={{ marginBottom: 22 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 700, color: BRAND.primary, margin: "0 0 4px" }}>
+          Smart Recommendations
+        </h2>
+        <p style={{ color: BRAND.textMuted, fontSize: 14, margin: 0 }}>
+          Tell EventaDent about yourself — AI finds your best matches worldwide
+        </p>
+      </div>
+
+      {/* Filters */}
+      <div style={{
+        background: BRAND.primaryLight, border: `1px solid ${BRAND.border}`,
+        borderRadius: 14, padding: 20, marginBottom: 24,
+      }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+          <div>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>YOUR ROLE</label>
+            <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="e.g. Orthodontist, Dental Student"
+              style={{ width: "100%", padding: "9px 12px", border: `1px solid ${BRAND.border}`, borderRadius: 8, fontSize: 13.5, boxSizing: "border-box", background: BRAND.white }} />
+          </div>
+          <div>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>SPECIALTY</label>
+            <select value={specialty} onChange={(e) => setSpecialty(e.target.value)}
+              style={{ width: "100%", padding: "9px 12px", border: `1px solid ${BRAND.border}`, borderRadius: 8, fontSize: 13.5, background: BRAND.white }}>
+              <option value="">Select specialty...</option>
+              {SPECIALTIES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>LOCATION / REGION</label>
+            <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Cairo, Gulf, Europe, Online"
+              style={{ width: "100%", padding: "9px 12px", border: `1px solid ${BRAND.border}`, borderRadius: 8, fontSize: 13.5, boxSizing: "border-box", background: BRAND.white }} />
+          </div>
+          <div>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>LOOKING FOR</label>
+            <div style={{ display: "flex", gap: 6 }}>
+              {[["both", "Events & Jobs"], ["events", "Events Only"], ["jobs", "Jobs Only"]].map(([val, lbl]) => (
+                <button key={val} onClick={() => setLookingFor(val)} style={{
+                  flex: 1, padding: "9px 0", borderRadius: 8, fontSize: 12.5, fontWeight: 500, cursor: "pointer",
+                  background: lookingFor === val ? BRAND.primary : BRAND.white,
+                  color: lookingFor === val ? "#fff" : BRAND.text,
+                  border: `1px solid ${lookingFor === val ? BRAND.primary : BRAND.border}`,
+                }}>{lbl}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <button onClick={find} disabled={loading} style={{
+          width: "100%", padding: "11px 0", background: BRAND.primary, color: "#fff",
+          border: "none", borderRadius: 9, fontSize: 14, fontWeight: 700, cursor: "pointer",
+          opacity: loading ? 0.6 : 1, letterSpacing: "-0.01em",
+        }}>
+          {loading ? "Finding your matches on EventaDent..." : "✦ Find My Matches"}
+        </button>
+      </div>
+
+      <ErrorBox msg={error} />
+
+      {loading && <Spinner label="AI is searching EventaDent listings for you..." />}
+
+      {results.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: BRAND.textMuted, marginBottom: 2 }}>
+            {results.length} MATCHES FOUND FOR YOU
+          </div>
+          {results.map((r, i) => (
+            <div key={i} style={{
+              background: BRAND.white, border: `1px solid ${BRAND.border}`, borderRadius: 12,
+              padding: "15px 18px", display: "flex", alignItems: "flex-start", gap: 14,
+            }}>
+              <div style={{
+                width: 44, height: 44, borderRadius: 10, flexShrink: 0, fontSize: 20,
+                background: r.type === "event" ? BRAND.accentLight : BRAND.primaryLight,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                {r.type === "event" ? "📅" : "💼"}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7, marginBottom: 5 }}>
+                  <span style={{ fontWeight: 700, fontSize: 15, color: BRAND.text }}>{r.title}</span>
+                  <Badge color={r.type === "event" ? "gold" : "green"}>{r.subtype || r.type}</Badge>
+                </div>
+                <div style={{ display: "flex", gap: 14, marginBottom: 5 }}>
+                  <span style={{ fontSize: 12.5, color: BRAND.textMuted }}>📍 {r.location}</span>
+                  <span style={{ fontSize: 12.5, color: BRAND.textMuted }}>🗓 {r.date_or_deadline}</span>
+                </div>
+                <div style={{ fontSize: 13, color: BRAND.text }}>
+                  <span style={{ color: BRAND.primary, fontWeight: 600 }}>Why this? </span>
+                  {r.match_reason}
+                </div>
+              </div>
+              <div style={{ textAlign: "center", flexShrink: 0 }}>
+                <div style={{
+                  fontSize: 20, fontWeight: 800,
+                  color: r.match_score >= 80 ? BRAND.primary : r.match_score >= 60 ? "#d97706" : BRAND.textMuted,
+                }}>{r.match_score}%</div>
+                <div style={{ fontSize: 10, color: BRAND.textMuted, fontWeight: 600 }}>MATCH</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── 3. AUTO-TAGGER ───────────────────────────────────────────────────────────
+export function AutoTagger({ onTagged }) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [tags, setTags] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const generate = async () => {
+    if (!title.trim()) { setError("Please enter a title."); return; }
+    setError(""); setLoading(true); setTags(null);
+
+    const prompt = `
+Analyze this listing submitted to EventaDent (global dental events & jobs platform) 
+and return structured categorization as JSON only (no markdown, no extra text):
+
+Title: ${title}
+Description: ${description || "Not provided"}
+
+Return EXACTLY this JSON:
+{
+  "listing_type": "event" or "job",
+  "event_subtype": "International Congress | National Conference | Hands-on Workshop | Webinar | CE Course | Masterclass | Study Club | Exhibition | Job Fair | Awards | null",
+  "job_subtype": "Associate Dentist | Specialist | Principal/Owner | Locum | Hygienist | Dental Nurse | Lab Technician | Practice Manager | Academic | null",
+  "specialties": ["e.g. Implantology", "Orthodontics"],
+  "target_audience": ["e.g. General Dentists", "Specialists", "Students", "All Dental Professionals"],
+  "region": "Middle East | Europe | North America | Asia Pacific | Africa | Latin America | Online/Global",
+  "country": "Specific country or null",
+  "experience_level": "Student | Junior (0-3yr) | Mid (3-7yr) | Senior (7+yr) | Any",
+  "ce_credits": true or false,
+  "is_online": true or false,
+  "tags": ["max 5 concise tags relevant to eventadent.com"],
+  "summary": "One engaging sentence for the EventaDent listing card (max 20 words)"
+}
+    `.trim();
+
+    try {
+      const raw = await callOneAgent(prompt, "evd-tagger");
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Parse error");
+      const parsed = JSON.parse(match[0]);
+      setTags(parsed);
+      onTagged?.(parsed);
+    } catch {
+      setError("Tagging failed. Please check your API configuration.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 680, margin: "0 auto", padding: "24px 24px 40px" }}>
+      <div style={{ marginBottom: 22 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 700, color: BRAND.primary, margin: "0 0 4px" }}>
+          EventaDent Auto-Tagger
+        </h2>
+        <p style={{ color: BRAND.textMuted, fontSize: 14, margin: 0 }}>
+          Paste any listing — AI categorizes it for the EventaDent directory instantly
+        </p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 18 }}>
+        <div>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>
+            LISTING TITLE *
+          </label>
+          <input value={title} onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Arab Dental Congress 2025 — Cairo | or | Orthodontist Needed — Dubai Clinic"
+            style={{ width: "100%", padding: "10px 14px", border: `1px solid ${BRAND.border}`, borderRadius: 9, fontSize: 14, boxSizing: "border-box" }} />
+        </div>
+        <div>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>
+            DESCRIPTION <span style={{ fontWeight: 400, color: BRAND.textMuted }}>(optional — improves accuracy)</span>
+          </label>
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)}
+            placeholder="Paste the full event or job description..."
+            rows={4} style={{
+              width: "100%", padding: "10px 14px", border: `1px solid ${BRAND.border}`,
+              borderRadius: 9, fontSize: 14, resize: "vertical", boxSizing: "border-box",
+              fontFamily: "system-ui, sans-serif",
+            }} />
+        </div>
+        <button onClick={generate} disabled={loading} style={{
+          padding: "11px 24px", background: BRAND.primary, color: "#fff",
+          border: "none", borderRadius: 9, fontSize: 14, fontWeight: 700,
+          cursor: "pointer", alignSelf: "flex-start", opacity: loading ? 0.6 : 1,
+        }}>
+          {loading ? "Analyzing..." : "✦ Auto-Tag for EventaDent"}
+        </button>
+      </div>
+
+      <ErrorBox msg={error} />
+      {loading && <Spinner label="AI is categorizing your listing..." />}
+
+      {tags && (
+        <div style={{ background: BRAND.bg, border: `1px solid ${BRAND.border}`, borderRadius: 14, padding: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+            <span style={{ fontSize: 16 }}>✅</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: BRAND.primary }}>Tagged & Ready for EventaDent</span>
+            <Badge color={tags.listing_type === "event" ? "gold" : "green"}>
+              {tags.listing_type === "event" ? (tags.event_subtype || "Event") : (tags.job_subtype || "Job")}
+            </Badge>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
+            {[
+              { label: "Region", value: tags.region },
+              { label: "Country", value: tags.country || "International" },
+              { label: "Experience", value: tags.experience_level },
+              { label: "CE Credits", value: tags.ce_credits ? "Yes" : "No" },
+              { label: "Online", value: tags.is_online ? "Yes — Virtual" : "In-Person" },
+            ].map((f, i) => (
+              <div key={i} style={{ background: BRAND.white, border: `1px solid ${BRAND.border}`, borderRadius: 9, padding: "10px 12px" }}>
+                <div style={{ fontSize: 10, color: BRAND.textMuted, fontWeight: 700, marginBottom: 2 }}>{f.label.toUpperCase()}</div>
+                <div style={{ fontSize: 13.5, color: BRAND.text, fontWeight: 500 }}>{f.value || "—"}</div>
+              </div>
+            ))}
+          </div>
+
+          {tags.specialties?.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 6 }}>DENTAL SPECIALTIES</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {tags.specialties.map((s, i) => <Badge key={i} color="green">{s}</Badge>)}
+              </div>
+            </div>
+          )}
+
+          {tags.target_audience?.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 6 }}>TARGET AUDIENCE</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {tags.target_audience.map((a, i) => <Badge key={i} color="blue">{a}</Badge>)}
+              </div>
+            </div>
+          )}
+
+          {tags.tags?.length > 0 && (
+            <div style={{ marginBottom: 14 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 6 }}>SEARCH TAGS</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {tags.tags.map((t, i) => <Badge key={i} color="gray">{t}</Badge>)}
+              </div>
+            </div>
+          )}
+
+          {tags.summary && (
+            <div style={{ borderTop: `1px solid ${BRAND.border}`, paddingTop: 14 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>LISTING CARD SUMMARY</div>
+              <div style={{ fontSize: 14, color: BRAND.text, lineHeight: 1.55, fontStyle: "italic" }}>"{tags.summary}"</div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── 4. CONTENT GENERATOR ─────────────────────────────────────────────────────
+export function ContentGenerator() {
+  const [type, setType] = useState("event");
+  const [input, setInput] = useState("");
+  const [audience, setAudience] = useState("all");
+  const [output, setOutput] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState("");
+
+  const generate = async () => {
+    if (!input.trim()) { setError("Please enter some details."); return; }
+    setError(""); setLoading(true); setOutput(null);
+
+    const prompt = `
+You are the content writer for EventaDent (eventadent.com) — "Dental Events Reimagined".
+EventaDent is the global search engine for dental events and job opportunities.
+
+Write professional content for this ${type === "event" ? "dental event listing" : "dental job listing"} on EventaDent.
+Target audience: ${audience === "all" ? "All dental professionals worldwide" : audience === "specialists" ? "Dental specialists" : "Early-career dentists and students"}
+Raw details provided: ${input}
+
+Return ONLY valid JSON (no markdown fences):
+{
+  "headline": "Compelling EventaDent listing headline (max 12 words)",
+  "tagline": "Short punchy tagline for the listing card (max 8 words)",
+  "short_summary": "2-sentence description for the EventaDent search results card",
+  "full_description": "3-paragraph description for the full listing page on EventaDent. Paragraph 1: overview. Paragraph 2: what attendees/applicants will gain. Paragraph 3: who should attend/apply and why EventaDent features it.",
+  "highlights": ["3-5 bullet point highlights (each max 10 words)"],
+  "call_to_action": "CTA button text (max 5 words, e.g. Register Now / Apply Today)",
+  "seo_title": "SEO title tag (max 60 characters, include EventaDent)",
+  "seo_meta_description": "SEO meta description (max 155 characters)"
+}
+    `.trim();
+
+    try {
+      const raw = await callOneAgent(prompt, "evd-content-gen");
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Parse error");
+      setOutput(JSON.parse(match[0]));
+    } catch {
+      setError("Content generation failed. Please check your API configuration.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copy = (key, val) => {
+    navigator.clipboard.writeText(Array.isArray(val) ? val.map((v) => `• ${v}`).join("\n") : val);
+    setCopied(key);
+    setTimeout(() => setCopied(""), 1800);
+  };
+
+  const FIELDS = [
+    { key: "headline", label: "Headline" },
+    { key: "tagline", label: "Tagline (card)" },
+    { key: "short_summary", label: "Short Summary (search card)" },
+    { key: "full_description", label: "Full Description (listing page)" },
+    { key: "highlights", label: "Highlights / Bullet Points" },
+    { key: "call_to_action", label: "CTA Button Text" },
+    { key: "seo_title", label: "SEO Title Tag" },
+    { key: "seo_meta_description", label: "SEO Meta Description" },
+  ];
+
+  return (
+    <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 700, margin: "0 auto", padding: "24px 24px 40px" }}>
+      <div style={{ marginBottom: 22 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 700, color: BRAND.primary, margin: "0 0 4px" }}>
+          EventaDent Content Generator
+        </h2>
+        <p style={{ color: BRAND.textMuted, fontSize: 14, margin: 0 }}>
+          Turn raw notes into polished EventaDent listing copy — headline to SEO tags
+        </p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 16 }}>
+        <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>LISTING TYPE</label>
+            <div style={{ display: "flex", gap: 6 }}>
+              {[["event", "📅 Event"], ["job", "💼 Job"]].map(([val, lbl]) => (
+                <button key={val} onClick={() => setType(val)} style={{
+                  flex: 1, padding: "9px 0", borderRadius: 8, fontSize: 13.5, fontWeight: 600,
+                  cursor: "pointer",
+                  background: type === val ? BRAND.primary : BRAND.white,
+                  color: type === val ? "#fff" : BRAND.text,
+                  border: `1px solid ${type === val ? BRAND.primary : BRAND.border}`,
+                }}>{lbl}</button>
+              ))}
+            </div>
+          </div>
+          <div style={{ flex: 1 }}>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>TARGET AUDIENCE</label>
+            <select value={audience} onChange={(e) => setAudience(e.target.value)} style={{
+              width: "100%", padding: "9px 12px", border: `1px solid ${BRAND.border}`,
+              borderRadius: 8, fontSize: 13.5, background: BRAND.white,
+            }}>
+              <option value="all">All Dental Professionals</option>
+              <option value="specialists">Specialists</option>
+              <option value="early">Early-Career / Students</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: BRAND.primary, marginBottom: 5 }}>
+            RAW DETAILS
+          </label>
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={4}
+            placeholder={type === "event"
+              ? "e.g. Arab Orthodontic Society Annual Congress, Cairo Marriott, Sept 12-14 2025, 3 days, 40+ speakers, hands-on sessions, CE credits, implants & clear aligners focus..."
+              : "e.g. Senior Implantologist needed, Dubai, JBR area clinic, full-time, salary AED 35k+bonus, visa+accommodation, 5+ years exp required, Arabic speaker preferred..."}
+            style={{
+              width: "100%", padding: "10px 14px", border: `1px solid ${BRAND.border}`,
+              borderRadius: 9, fontSize: 14, resize: "vertical", boxSizing: "border-box",
+              fontFamily: "system-ui, sans-serif",
+            }} />
+        </div>
+
+        <button onClick={generate} disabled={loading} style={{
+          padding: "11px 24px", background: BRAND.primary, color: "#fff",
+          border: "none", borderRadius: 9, fontSize: 14, fontWeight: 700,
+          cursor: "pointer", alignSelf: "flex-start", opacity: loading ? 0.6 : 1,
+        }}>
+          {loading ? "Writing your EventaDent listing..." : "✦ Generate Listing Content"}
+        </button>
+      </div>
+
+      <ErrorBox msg={error} />
+      {loading && <Spinner label="Writing professional EventaDent copy..." />}
+
+      {output && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: BRAND.textMuted, marginBottom: 2 }}>
+            GENERATED CONTENT — CLICK ANY FIELD TO COPY
+          </div>
+          {FIELDS.map(({ key, label }) => output[key] && (
+            <div key={key} style={{
+              background: BRAND.white, border: `1px solid ${BRAND.border}`,
+              borderRadius: 10, padding: "13px 15px",
+              cursor: "pointer", transition: "border-color 0.15s",
+            }} onClick={() => copy(key, output[key])}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: BRAND.primary }}>{label.toUpperCase()}</span>
+                <span style={{
+                  fontSize: 11, fontWeight: 600, padding: "2px 9px", borderRadius: 99,
+                  background: copied === key ? "#dcfce7" : BRAND.bg,
+                  color: copied === key ? "#15803d" : BRAND.textMuted,
+                  border: `1px solid ${copied === key ? "#86efac" : BRAND.border}`,
+                }}>
+                  {copied === key ? "✓ Copied" : "Copy"}
+                </span>
+              </div>
+              <div style={{ fontSize: 13.5, color: BRAND.text, lineHeight: 1.6 }}>
+                {Array.isArray(output[key])
+                  ? output[key].map((item, i) => (
+                    <div key={i} style={{ display: "flex", gap: 7, marginBottom: 3 }}>
+                      <span style={{ color: BRAND.primary, fontWeight: 700 }}>•</span>
+                      <span>{item}</span>
+                    </div>
+                  ))
+                  : output[key]
+                }
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Demo listings aligned to EventaDent content ──────────────────────────────
+const DEMO_LISTINGS = [
+  { id: "1", title: "Arab Orthodontic Congress 2025", type: "event", subtype: "International Congress", location: "Cairo, Egypt", specialty: "Orthodontics", date: "September 12-14, 2025", ce_credits: true },
+  { id: "2", title: "Gulf Implant Masterclass — Dubai", type: "event", subtype: "Masterclass", location: "Dubai, UAE", specialty: "Implantology", date: "October 5, 2025", ce_credits: true },
+  { id: "3", title: "Associate Dentist — London NHS Practice", type: "job", subtype: "Associate Dentist", location: "London, UK", specialty: "General Dentistry", deadline: "Rolling" },
+  { id: "4", title: "Specialist Orthodontist — Saudi Arabia", type: "job", subtype: "Specialist", location: "Riyadh, Saudi Arabia", specialty: "Orthodontics", deadline: "30 June 2025" },
+  { id: "5", title: "Aesthetic Dentistry Online Bootcamp", type: "event", subtype: "Webinar Series", location: "Online / Global", specialty: "Aesthetic Dentistry", date: "Monthly", ce_credits: true },
+  { id: "6", title: "Senior Implantologist — Dubai JBR Clinic", type: "job", subtype: "Specialist", location: "Dubai, UAE", specialty: "Implantology", deadline: "Open" },
+  { id: "7", title: "European Endodontics Congress 2025", type: "event", subtype: "National Conference", location: "Istanbul, Turkey", specialty: "Endodontics", date: "November 2025", ce_credits: true },
+  { id: "8", title: "Pediatric Dentist — Cairo Private Clinic", type: "job", subtype: "Specialist", location: "Cairo, Egypt", specialty: "Pediatric Dentistry", deadline: "Open" },
+];
+
+// ─── DEFAULT EXPORT: Full demo page ──────────────────────────────────────────
+export default function EventaDentAIDemoPage() {
+  const [tab, setTab] = useState("recommendations");
+
+  const TABS = [
+    { id: "recommendations", label: "Smart Recommendations" },
+    { id: "tagger", label: "Auto-Tagger" },
+    { id: "content", label: "Content Generator" },
+    { id: "chat", label: "AI Chatbot" },
+  ];
+
+  return (
+    <div style={{ fontFamily: "system-ui, sans-serif", minHeight: "100vh", background: BRAND.bg }}>
+      {/* Header */}
+      <div style={{ background: BRAND.primary, color: "#fff", padding: "0 32px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 0 0" }}>
+          <span style={{ fontSize: 28 }}>🦷</span>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em" }}>EventaDent</div>
+            <div style={{ fontSize: 11, opacity: 0.7, letterSpacing: "0.06em" }}>DENTAL EVENTS REIMAGINED · AI SUITE</div>
+          </div>
+        </div>
+        {/* Tabs */}
+        <div style={{ display: "flex", gap: 2, marginTop: 12 }}>
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)} style={{
+              padding: "10px 18px", border: "none", background: "none", cursor: "pointer",
+              fontSize: 13.5, fontWeight: tab === t.id ? 700 : 400,
+              color: tab === t.id ? "#fff" : "rgba(255,255,255,0.65)",
+              borderBottom: tab === t.id ? "2px solid #fff" : "2px solid transparent",
+            }}>{t.label}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div>
+        {tab === "recommendations" && <SmartRecommendations listings={DEMO_LISTINGS} />}
+        {tab === "tagger" && <AutoTagger />}
+        {tab === "content" && <ContentGenerator />}
+        {tab === "chat" && (
+          <div style={{ padding: "60px 24px", textAlign: "center", color: BRAND.textMuted }}>
+            <div style={{ fontSize: 52, marginBottom: 14 }}>🦷</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: BRAND.primary, marginBottom: 8 }}>EventaDent AI Assistant</div>
+            <div style={{ fontSize: 14, maxWidth: 400, margin: "0 auto" }}>
+              The chat widget is always visible as a floating button in the bottom-right corner of your site.
+              Click the green 🦷 button to try it.
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Chat always visible */}
+      <ChatWidget />
+    </div>
+  );
+}
