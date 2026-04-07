@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bot, Sparkles, Tags, FileText, MessageCircle, Search, MapPin, Briefcase, Calendar, ChevronRight, Zap, Globe, Brain, Wand2 } from "lucide-react";
 import { SmartRecommendations, AutoTagger, ContentGenerator } from "@/components/EventaDentAI";
@@ -24,14 +24,20 @@ const DEMO_LISTINGS = [
 ];
 
 const FEATURES = [
-  { icon: Brain, title: "Smart Matching", desc: "AI analyzes your profile to find the most relevant events and jobs worldwide" },
-  { icon: Wand2, title: "Auto-Categorize", desc: "Paste any listing and get instant categorization with specialties, tags, and SEO" },
-  { icon: FileText, title: "Content Writing", desc: "Generate professional listing copy from raw notes — headline to meta description" },
-  { icon: MessageCircle, title: "AI Assistant", desc: "Chat with our AI to discover conferences, courses, and career opportunities" },
+  { icon: Brain, title: "Smart Matching", desc: "AI analyzes your profile to find the most relevant events and jobs worldwide", tabId: "recommendations" },
+  { icon: Wand2, title: "Auto-Categorize", desc: "Paste any listing and get instant categorization with specialties, tags, and SEO", tabId: "tagger" },
+  { icon: FileText, title: "Content Writing", desc: "Generate professional listing copy from raw notes — headline to meta description", tabId: "content" },
+  { icon: MessageCircle, title: "AI Assistant", desc: "Chat with our AI to discover conferences, courses, and career opportunities", tabId: "chat" },
 ];
 
 export default function AI() {
   const [activeTab, setActiveTab] = useState<string>("recommendations");
+  const tabsSectionRef = useRef<HTMLDivElement>(null);
+
+  const handleFeatureClick = (tabId: string) => {
+    setActiveTab(tabId);
+    tabsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <>
@@ -104,9 +110,11 @@ export default function AI() {
                 key={f.title}
                 className="glass rounded-xl p-4 text-center group cursor-pointer hover:bg-primary/5 transition-all duration-300"
                 whileHover={{ y: -4, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 + i * 0.1 }}
+                onClick={() => handleFeatureClick(f.tabId)}
               >
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-3 group-hover:bg-primary/20 transition-colors">
                   <f.icon className="w-5 h-5 text-primary" />
