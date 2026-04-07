@@ -128,7 +128,7 @@ export default function AI() {
       </section>
 
       {/* Tabs Section */}
-      <section className="container max-w-5xl mx-auto px-4 pb-24">
+      <section ref={tabsSectionRef} className="container max-w-5xl mx-auto px-4 pb-24 scroll-mt-20">
         {/* Tab Navigation */}
         <motion.div
           className="flex flex-wrap justify-center gap-2 mb-8"
