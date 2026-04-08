@@ -237,15 +237,26 @@ export function ChatWidget() {
       )}
 
       {/* FAB — Glowing animated button */}
-      <button onClick={() => setOpen((v) => !v)} className="group relative w-[60px] h-[60px] rounded-full border-none cursor-pointer flex items-center justify-center transition-transform duration-300 hover:scale-110 active:scale-95" title="EventaDent AI Assistant">
-        {/* Outer glow rings */}
-        <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping [animation-duration:2s]" />
-        <span className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-glow-primary/40 via-glow-accent/30 to-glow-cyan/40 animate-glow-pulse blur-md" />
-        <span className="absolute -inset-0.5 rounded-full holo-border opacity-60" />
-        {/* Main button */}
-        <span className="relative z-10 w-full h-full rounded-full bg-gradient-to-br from-primary via-primary to-glow-primary flex items-center justify-center shadow-[0_4px_24px_hsl(var(--glow-primary)/0.5)] transition-shadow group-hover:shadow-[0_6px_32px_hsl(var(--glow-primary)/0.7)]">
-          <span className={`transition-all duration-300 ${open ? "text-xl" : "text-2xl animate-float-slow"}`}>
-            {open ? "×" : "🦷"}
+      <button onClick={() => setOpen((v) => !v)} className="group relative w-16 h-16 rounded-full border-none cursor-pointer flex items-center justify-center" title="EventaDent AI Assistant">
+        {/* Animated pulse rings */}
+        <span className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" style={{ animationDuration: '2.5s' }} />
+        <span className="absolute -inset-2 rounded-full animate-spin-slow" style={{
+          background: 'conic-gradient(from 0deg, hsl(var(--glow-primary)), hsl(var(--glow-cyan)), hsl(var(--glow-accent)), hsl(var(--glow-gold)), hsl(var(--glow-primary)))',
+          opacity: 0.5,
+          filter: 'blur(8px)',
+        }} />
+        <span className="absolute -inset-1 rounded-full animate-glow-pulse" style={{
+          background: 'radial-gradient(circle, hsl(var(--glow-primary) / 0.6) 0%, transparent 70%)',
+          filter: 'blur(6px)',
+        }} />
+        {/* Main circle */}
+        <span className="relative z-10 w-14 h-14 rounded-full flex items-center justify-center shadow-[0_0_30px_hsl(var(--glow-primary)/0.5)] group-hover:shadow-[0_0_50px_hsl(var(--glow-primary)/0.8)] transition-all duration-500 group-hover:scale-110 active:scale-95" style={{
+          background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--glow-primary)), hsl(var(--primary)))',
+          backgroundSize: '200% 200%',
+          animation: 'gradient-shift 4s ease infinite',
+        }}>
+          <span className={`text-primary-foreground drop-shadow-lg transition-all duration-300 ${open ? "text-2xl rotate-90" : "text-[28px]"}`} style={!open ? { animation: 'float 3s ease-in-out infinite' } : {}}>
+            {open ? "✕" : "🦷"}
           </span>
         </span>
       </button>
