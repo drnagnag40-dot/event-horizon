@@ -162,58 +162,116 @@ export function ChatWidget() {
     <div className="fixed bottom-6 right-6 z-[9999] font-body">
       {/* Chat panel */}
       {open && (
-        <div className="w-[370px] h-[540px] mb-3.5 rounded-2xl overflow-hidden flex flex-col glass-heavy border border-glass-border shadow-[0_12px_48px_hsl(var(--glow-primary)/0.25),0_2px_12px_rgba(0,0,0,0.15)] animate-scale-in">
-          {/* Header */}
-          <div className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground px-4 py-3.5 flex items-center justify-between relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(var(--glow-accent)/0.15),transparent_70%)]" />
-            <div className="flex items-center gap-2.5 relative z-10">
-              <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-lg animate-float-slow">🦷</div>
-              <div>
-                <div className="font-display font-bold text-sm tracking-tight">EventaDent AI</div>
-                <div className="text-[11px] opacity-75 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-glow-accent inline-block animate-glow-pulse" />
-                  Online · Global dental search
+        <div className="w-[380px] h-[560px] mb-4 rounded-2xl overflow-hidden flex flex-col border border-white/10 backdrop-blur-2xl" style={{
+          background: 'linear-gradient(135deg, hsl(var(--background) / 0.85) 0%, hsl(var(--background) / 0.92) 100%)',
+          boxShadow: '0 0 60px hsl(var(--glow-primary) / 0.2), 0 0 120px hsl(var(--glow-cyan) / 0.08), 0 25px 50px -12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06)',
+        }}>
+          {/* Header with prismatic gradient */}
+          <div className="relative overflow-hidden px-4 py-4" style={{
+            background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--glow-primary)) 50%, hsl(var(--primary)) 100%)',
+            backgroundSize: '200% 200%',
+            animation: 'gradient-shift 6s ease infinite',
+          }}>
+            <div className="absolute inset-0 opacity-30" style={{
+              background: 'radial-gradient(circle at 20% 50%, hsl(var(--glow-cyan) / 0.4), transparent 60%), radial-gradient(circle at 80% 50%, hsl(var(--glow-gold) / 0.3), transparent 60%)',
+            }} />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            <div className="flex items-center justify-between relative z-10">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style={{
+                  background: 'rgba(255,255,255,0.12)',
+                  backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  boxShadow: '0 0 20px hsl(var(--glow-cyan) / 0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+                  animation: 'float 4s ease-in-out infinite',
+                }}>🦷</div>
+                <div>
+                  <div className="font-display font-bold text-[15px] tracking-tight text-white drop-shadow-sm">EventaDent AI</div>
+                  <div className="text-[11px] text-white/70 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full inline-block" style={{
+                      background: 'hsl(var(--glow-accent))',
+                      boxShadow: '0 0 8px hsl(var(--glow-accent)), 0 0 16px hsl(var(--glow-accent) / 0.5)',
+                      animation: 'glow-pulse 2s ease-in-out infinite',
+                    }} />
+                    Online · Global dental search
+                  </div>
                 </div>
               </div>
+              <button onClick={() => setOpen(false)} className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white cursor-pointer border-none transition-all duration-200 hover:rotate-90" style={{
+                background: 'rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(4px)',
+              }}>✕</button>
             </div>
-            <button onClick={() => setOpen(false)} className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-sm border-none text-primary-foreground cursor-pointer text-base flex items-center justify-center hover:bg-white/25 transition-colors">×</button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-3.5 pb-0 flex flex-col gap-2.5 bg-background/80 backdrop-blur-md scrollbar-hide">
+          <div className="flex-1 overflow-y-auto px-4 pt-4 pb-1 flex flex-col gap-3 scrollbar-hide" style={{
+            background: 'linear-gradient(180deg, hsl(var(--background) / 0.6) 0%, hsl(var(--background) / 0.9) 100%)',
+          }}>
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 {m.role === "assistant" && (
-                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs mr-2 flex-shrink-0 mt-0.5">🦷</div>
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs mr-2 flex-shrink-0 mt-0.5" style={{
+                    background: 'hsl(var(--primary) / 0.15)',
+                    border: '1px solid hsl(var(--primary) / 0.2)',
+                    boxShadow: '0 0 10px hsl(var(--glow-primary) / 0.15)',
+                  }}>🦷</div>
                 )}
                 <div className={`max-w-[78%] px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap ${
                   m.role === "user"
-                    ? "rounded-[16px_16px_4px_16px] bg-primary text-primary-foreground"
-                    : "rounded-[16px_16px_16px_4px] glass border border-glass-border text-foreground"
-                }`}>{m.text}</div>
+                    ? "rounded-[18px_18px_4px_18px] text-white"
+                    : "rounded-[18px_18px_18px_4px] text-foreground"
+                }`} style={m.role === "user" ? {
+                  background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--glow-primary)))',
+                  boxShadow: '0 4px 15px hsl(var(--primary) / 0.3)',
+                } : {
+                  background: 'hsl(var(--background) / 0.6)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid hsl(var(--border) / 0.5)',
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
+                }}>{m.text}</div>
               </div>
             ))}
             {loading && (
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs animate-glow-pulse">🦷</div>
-                <div className="px-3.5 py-2.5 rounded-[16px_16px_16px_4px] glass border border-glass-border text-[13.5px] text-muted-foreground">
-                  <span className="inline-flex gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:0ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:150ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:300ms]" />
-                  </span>
+                <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs" style={{
+                  background: 'hsl(var(--primary) / 0.15)',
+                  border: '1px solid hsl(var(--primary) / 0.2)',
+                  animation: 'glow-pulse 1.5s ease-in-out infinite',
+                  boxShadow: '0 0 12px hsl(var(--glow-primary) / 0.2)',
+                }}>🦷</div>
+                <div className="px-4 py-3 rounded-[18px_18px_18px_4px] flex items-center gap-1.5" style={{
+                  background: 'hsl(var(--background) / 0.6)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid hsl(var(--border) / 0.5)',
+                }}>
+                  <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             )}
 
             {/* Quick prompts */}
             {messages.length === 1 && !loading && (
-              <div className="mt-1">
-                <div className="text-[11px] text-muted-foreground mb-1.5 font-semibold tracking-wider uppercase">Quick Searches</div>
-                <div className="flex flex-col gap-1.5">
+              <div className="mt-2">
+                <div className="text-[11px] text-muted-foreground mb-2 font-semibold tracking-[0.1em] uppercase">Quick Searches</div>
+                <div className="flex flex-col gap-2">
                   {QUICK_PROMPTS.map((q, i) => (
-                    <button key={i} onClick={() => send(q)} className="glass border border-glass-border rounded-lg px-3 py-2 text-[12.5px] text-primary cursor-pointer text-left font-medium hover:bg-primary/5 hover:border-primary/30 transition-all duration-200 group">
-                      <span className="mr-1.5 opacity-50 group-hover:opacity-100 transition-opacity">→</span>{q}
+                    <button key={i} onClick={() => send(q)} className="group rounded-xl px-3.5 py-2.5 text-[12.5px] text-left font-medium cursor-pointer text-primary transition-all duration-300 hover:scale-[1.02]" style={{
+                      background: 'hsl(var(--background) / 0.5)',
+                      backdropFilter: 'blur(8px)',
+                      border: '1px solid hsl(var(--border) / 0.4)',
+                    }} onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';
+                      e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.3)';
+                      e.currentTarget.style.boxShadow = '0 0 20px hsl(var(--glow-primary) / 0.15)';
+                    }} onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'hsl(var(--background) / 0.5)';
+                      e.currentTarget.style.borderColor = 'hsl(var(--border) / 0.4)';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }}>
+                      <span className="mr-2 opacity-40 group-hover:opacity-100 transition-opacity">→</span>{q}
                     </button>
                   ))}
                 </div>
@@ -222,40 +280,62 @@ export function ChatWidget() {
             <div ref={bottomRef} className="h-2" />
           </div>
 
-          {/* Input */}
-          <div className="px-3 py-2.5 border-t border-glass-border flex gap-2 bg-background/60 backdrop-blur-xl">
+          {/* Input area */}
+          <div className="px-3 py-3 flex gap-2" style={{
+            borderTop: '1px solid hsl(var(--border) / 0.3)',
+            background: 'hsl(var(--background) / 0.7)',
+            backdropFilter: 'blur(20px)',
+          }}>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
               placeholder="Search events, jobs, courses..."
-              className="flex-1 border border-border rounded-lg px-3 py-2 text-[13.5px] outline-none bg-background text-foreground focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all placeholder:text-muted-foreground"
+              className="flex-1 rounded-xl px-3.5 py-2.5 text-[13.5px] outline-none text-foreground placeholder:text-muted-foreground transition-all duration-300 focus:ring-1 focus:ring-primary/30"
+              style={{
+                background: 'hsl(var(--background) / 0.6)',
+                border: '1px solid hsl(var(--border) / 0.4)',
+              }}
             />
-            <button onClick={() => send()} disabled={loading || !input.trim()} className="bg-primary text-primary-foreground border-none rounded-lg px-3.5 py-2 cursor-pointer text-[13.5px] font-semibold disabled:opacity-40 hover:bg-primary/90 transition-colors">→</button>
+            <button onClick={() => send()} disabled={loading || !input.trim()} className="rounded-xl px-4 py-2.5 cursor-pointer text-[14px] font-bold text-white border-none disabled:opacity-30 transition-all duration-300 hover:scale-105 active:scale-95" style={{
+              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--glow-primary)))',
+              boxShadow: '0 0 15px hsl(var(--glow-primary) / 0.3)',
+            }}>→</button>
           </div>
         </div>
       )}
 
-      {/* FAB — Glowing animated button */}
-      <button onClick={() => setOpen((v) => !v)} className="group relative w-16 h-16 rounded-full border-none cursor-pointer flex items-center justify-center" title="EventaDent AI Assistant">
-        {/* Animated pulse rings */}
-        <span className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" style={{ animationDuration: '2.5s' }} />
-        <span className="absolute -inset-2 rounded-full animate-spin-slow" style={{
-          background: 'conic-gradient(from 0deg, hsl(var(--glow-primary)), hsl(var(--glow-cyan)), hsl(var(--glow-accent)), hsl(var(--glow-gold)), hsl(var(--glow-primary)))',
-          opacity: 0.5,
-          filter: 'blur(8px)',
+      {/* FAB — Large glowing animated button */}
+      <button onClick={() => setOpen((v) => !v)} className="group relative w-[72px] h-[72px] rounded-full border-none cursor-pointer flex items-center justify-center" title="EventaDent AI Assistant">
+        {/* Outer pulsing ring */}
+        <span className="absolute -inset-3 rounded-full animate-ping opacity-20" style={{
+          background: 'hsl(var(--primary))',
+          animationDuration: '3s',
         }} />
-        <span className="absolute -inset-1 rounded-full animate-glow-pulse" style={{
-          background: 'radial-gradient(circle, hsl(var(--glow-primary) / 0.6) 0%, transparent 70%)',
-          filter: 'blur(6px)',
+        {/* Spinning rainbow glow */}
+        <span className="absolute -inset-3 rounded-full animate-spin-slow" style={{
+          background: 'conic-gradient(from 0deg, hsl(var(--glow-primary)), hsl(var(--glow-cyan)), hsl(var(--glow-accent)), hsl(var(--glow-gold)), hsl(var(--glow-primary)))',
+          opacity: 0.6,
+          filter: 'blur(12px)',
+        }} />
+        {/* Breathing glow */}
+        <span className="absolute -inset-2 rounded-full animate-glow-pulse" style={{
+          background: 'radial-gradient(circle, hsl(var(--glow-primary) / 0.7) 0%, hsl(var(--glow-cyan) / 0.3) 50%, transparent 70%)',
+          filter: 'blur(10px)',
+        }} />
+        {/* Glass border ring */}
+        <span className="absolute -inset-0.5 rounded-full" style={{
+          background: 'conic-gradient(from 0deg, hsl(var(--glow-primary) / 0.6), hsl(var(--glow-cyan) / 0.4), hsl(var(--glow-accent) / 0.5), hsl(var(--glow-gold) / 0.4), hsl(var(--glow-primary) / 0.6))',
+          animation: 'spin-slow 8s linear infinite',
         }} />
         {/* Main circle */}
-        <span className="relative z-10 w-14 h-14 rounded-full flex items-center justify-center shadow-[0_0_30px_hsl(var(--glow-primary)/0.5)] group-hover:shadow-[0_0_50px_hsl(var(--glow-primary)/0.8)] transition-all duration-500 group-hover:scale-110 active:scale-95" style={{
-          background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--glow-primary)), hsl(var(--primary)))',
+        <span className="relative z-10 w-[66px] h-[66px] rounded-full flex items-center justify-center transition-all duration-500 group-hover:scale-110 active:scale-90" style={{
+          background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--glow-primary)) 50%, hsl(var(--primary)))',
           backgroundSize: '200% 200%',
           animation: 'gradient-shift 4s ease infinite',
+          boxShadow: '0 0 40px hsl(var(--glow-primary) / 0.5), inset 0 2px 4px rgba(255,255,255,0.15), inset 0 -2px 4px rgba(0,0,0,0.2)',
         }}>
-          <span className={`text-primary-foreground drop-shadow-lg transition-all duration-300 ${open ? "text-2xl rotate-90" : "text-[28px]"}`} style={!open ? { animation: 'float 3s ease-in-out infinite' } : {}}>
+          <span className={`text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)] transition-all duration-500 ${open ? "text-2xl rotate-180" : "text-[32px]"}`} style={!open ? { animation: 'float 3s ease-in-out infinite' } : {}}>
             {open ? "✕" : "🦷"}
           </span>
         </span>
