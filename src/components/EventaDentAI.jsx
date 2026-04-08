@@ -159,130 +159,95 @@ export function ChatWidget() {
   };
 
   return (
-    <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 9999, fontFamily: "system-ui, sans-serif" }}>
+    <div className="fixed bottom-6 right-6 z-[9999] font-body">
+      {/* Chat panel */}
       {open && (
-        <div style={{
-          width: 370, height: 540, background: BRAND.white, borderRadius: 18,
-          boxShadow: "0 12px 48px rgba(26,107,74,0.18), 0 2px 8px rgba(0,0,0,0.08)",
-          display: "flex", flexDirection: "column", marginBottom: 14,
-          border: `1px solid ${BRAND.border}`, overflow: "hidden",
-        }}>
+        <div className="w-[370px] h-[540px] mb-3.5 rounded-2xl overflow-hidden flex flex-col glass-heavy border border-glass-border shadow-[0_12px_48px_hsl(var(--glow-primary)/0.25),0_2px_12px_rgba(0,0,0,0.15)] animate-scale-in">
           {/* Header */}
-          <div style={{
-            background: `linear-gradient(135deg, ${BRAND.primary} 0%, ${BRAND.primaryDark} 100%)`,
-            color: "#fff", padding: "14px 16px",
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{
-                width: 36, height: 36, borderRadius: 10,
-                background: "rgba(255,255,255,0.15)",
-                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18,
-              }}>🦷</div>
+          <div className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground px-4 py-3.5 flex items-center justify-between relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(var(--glow-accent)/0.15),transparent_70%)]" />
+            <div className="flex items-center gap-2.5 relative z-10">
+              <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-lg animate-float-slow">🦷</div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 14, letterSpacing: "-0.01em" }}>EventaDent AI</div>
-                <div style={{ fontSize: 11, opacity: 0.75, display: "flex", alignItems: "center", gap: 4 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ade80", display: "inline-block" }} />
+                <div className="font-display font-bold text-sm tracking-tight">EventaDent AI</div>
+                <div className="text-[11px] opacity-75 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-glow-accent inline-block animate-glow-pulse" />
                   Online · Global dental search
                 </div>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} style={{
-              background: "rgba(255,255,255,0.15)", border: "none", color: "#fff",
-              cursor: "pointer", width: 28, height: 28, borderRadius: "50%",
-              fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center",
-            }}>×</button>
+            <button onClick={() => setOpen(false)} className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-sm border-none text-primary-foreground cursor-pointer text-base flex items-center justify-center hover:bg-white/25 transition-colors">×</button>
           </div>
 
           {/* Messages */}
-          <div style={{ flex: 1, overflowY: "auto", padding: "14px 14px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="flex-1 overflow-y-auto p-3.5 pb-0 flex flex-col gap-2.5 bg-background/80 backdrop-blur-md scrollbar-hide">
             {messages.map((m, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
+              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 {m.role === "assistant" && (
-                  <div style={{
-                    width: 24, height: 24, borderRadius: "50%", background: BRAND.primaryLight,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 12, marginRight: 8, flexShrink: 0, marginTop: 2,
-                  }}>🦷</div>
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs mr-2 flex-shrink-0 mt-0.5">🦷</div>
                 )}
-                <div style={{
-                  maxWidth: "78%", padding: "9px 13px",
-                  borderRadius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
-                  background: m.role === "user" ? BRAND.primary : BRAND.bg,
-                  color: m.role === "user" ? "#fff" : BRAND.text,
-                  fontSize: 13.5, lineHeight: 1.55, whiteSpace: "pre-wrap",
-                  border: m.role === "assistant" ? `1px solid ${BRAND.border}` : "none",
-                }}>{m.text}</div>
+                <div className={`max-w-[78%] px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap ${
+                  m.role === "user"
+                    ? "rounded-[16px_16px_4px_16px] bg-primary text-primary-foreground"
+                    : "rounded-[16px_16px_16px_4px] glass border border-glass-border text-foreground"
+                }`}>{m.text}</div>
               </div>
             ))}
             {loading && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <div style={{
-                  width: 24, height: 24, borderRadius: "50%", background: BRAND.primaryLight,
-                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12,
-                }}>🦷</div>
-                <div style={{
-                  padding: "9px 13px", borderRadius: "16px 16px 16px 4px",
-                  background: BRAND.bg, border: `1px solid ${BRAND.border}`,
-                  fontSize: 13.5, color: BRAND.textMuted,
-                }}>Searching EventaDent...</div>
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs animate-glow-pulse">🦷</div>
+                <div className="px-3.5 py-2.5 rounded-[16px_16px_16px_4px] glass border border-glass-border text-[13.5px] text-muted-foreground">
+                  <span className="inline-flex gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:0ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:150ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:300ms]" />
+                  </span>
+                </div>
               </div>
             )}
 
-            {/* Quick prompts — only show at start */}
+            {/* Quick prompts */}
             {messages.length === 1 && !loading && (
-              <div style={{ marginTop: 4 }}>
-                <div style={{ fontSize: 11, color: BRAND.textMuted, marginBottom: 6, fontWeight: 600 }}>QUICK SEARCHES</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+              <div className="mt-1">
+                <div className="text-[11px] text-muted-foreground mb-1.5 font-semibold tracking-wider uppercase">Quick Searches</div>
+                <div className="flex flex-col gap-1.5">
                   {QUICK_PROMPTS.map((q, i) => (
-                    <button key={i} onClick={() => send(q)} style={{
-                      background: BRAND.white, border: `1px solid ${BRAND.border}`,
-                      borderRadius: 8, padding: "7px 11px", fontSize: 12.5,
-                      color: BRAND.primary, cursor: "pointer", textAlign: "left",
-                      fontWeight: 500,
-                    }}>→ {q}</button>
+                    <button key={i} onClick={() => send(q)} className="glass border border-glass-border rounded-lg px-3 py-2 text-[12.5px] text-primary cursor-pointer text-left font-medium hover:bg-primary/5 hover:border-primary/30 transition-all duration-200 group">
+                      <span className="mr-1.5 opacity-50 group-hover:opacity-100 transition-opacity">→</span>{q}
+                    </button>
                   ))}
                 </div>
               </div>
             )}
-            <div ref={bottomRef} style={{ height: 8 }} />
+            <div ref={bottomRef} className="h-2" />
           </div>
 
           {/* Input */}
-          <div style={{
-            padding: "10px 12px", borderTop: `1px solid ${BRAND.border}`,
-            display: "flex", gap: 8, background: "#fafdfb",
-          }}>
+          <div className="px-3 py-2.5 border-t border-glass-border flex gap-2 bg-background/60 backdrop-blur-xl">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
               placeholder="Search events, jobs, courses..."
-              style={{
-                flex: 1, border: `1px solid ${BRAND.border}`, borderRadius: 9,
-                padding: "8px 12px", fontSize: 13.5, outline: "none", background: BRAND.white,
-                color: BRAND.text,
-              }}
+              className="flex-1 border border-border rounded-lg px-3 py-2 text-[13.5px] outline-none bg-background text-foreground focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all placeholder:text-muted-foreground"
             />
-            <button onClick={() => send()} disabled={loading || !input.trim()} style={{
-              background: BRAND.primary, color: "#fff", border: "none",
-              borderRadius: 9, padding: "8px 14px", cursor: "pointer",
-              fontSize: 13.5, fontWeight: 600,
-              opacity: loading || !input.trim() ? 0.5 : 1,
-            }}>→</button>
+            <button onClick={() => send()} disabled={loading || !input.trim()} className="bg-primary text-primary-foreground border-none rounded-lg px-3.5 py-2 cursor-pointer text-[13.5px] font-semibold disabled:opacity-40 hover:bg-primary/90 transition-colors">→</button>
           </div>
         </div>
       )}
 
-      {/* FAB */}
-      <button onClick={() => setOpen((v) => !v)} style={{
-        width: 58, height: 58, borderRadius: "50%", background: BRAND.primary,
-        border: "none", color: "#fff", fontSize: open ? 22 : 26, cursor: "pointer",
-        boxShadow: `0 4px 20px rgba(26,107,74,0.45)`,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        transition: "transform 0.2s",
-      }} title="EventaDent AI Assistant">
-        {open ? "×" : "🦷"}
+      {/* FAB — Glowing animated button */}
+      <button onClick={() => setOpen((v) => !v)} className="group relative w-[60px] h-[60px] rounded-full border-none cursor-pointer flex items-center justify-center transition-transform duration-300 hover:scale-110 active:scale-95" title="EventaDent AI Assistant">
+        {/* Outer glow rings */}
+        <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping [animation-duration:2s]" />
+        <span className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-glow-primary/40 via-glow-accent/30 to-glow-cyan/40 animate-glow-pulse blur-md" />
+        <span className="absolute -inset-0.5 rounded-full holo-border opacity-60" />
+        {/* Main button */}
+        <span className="relative z-10 w-full h-full rounded-full bg-gradient-to-br from-primary via-primary to-glow-primary flex items-center justify-center shadow-[0_4px_24px_hsl(var(--glow-primary)/0.5)] transition-shadow group-hover:shadow-[0_6px_32px_hsl(var(--glow-primary)/0.7)]">
+          <span className={`transition-all duration-300 ${open ? "text-xl" : "text-2xl animate-float-slow"}`}>
+            {open ? "×" : "🦷"}
+          </span>
+        </span>
       </button>
     </div>
   );
