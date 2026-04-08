@@ -159,7 +159,7 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] font-body">
+    <div className="fixed bottom-6 right-6 z-[9999] font-body" style={{ overflow: 'visible' }}>
       {/* Chat panel */}
       {open && (
         <div className="w-[380px] h-[560px] mb-4 rounded-2xl overflow-hidden flex flex-col border border-white/10 backdrop-blur-2xl" style={{
