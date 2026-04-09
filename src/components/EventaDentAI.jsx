@@ -340,6 +340,12 @@ export function ChatWidget() {
             border-radius: 9999px;
             overflow: hidden;
             animation: siri-breathe 3s ease-in-out infinite;
+            transition: filter 0.4s ease, inset 0.4s ease;
+          }
+          .group:hover .siri-orb-container {
+            inset: -6px;
+            filter: brightness(1.4) saturate(1.3);
+            animation: siri-breathe 1.5s ease-in-out infinite;
           }
           .siri-orb-container::before {
             content: '';
@@ -352,17 +358,35 @@ export function ChatWidget() {
                         radial-gradient(circle at 40% 70%, #4fa, transparent 50%);
             filter: blur(8px);
             animation: siri-rotate 6s linear infinite;
+            transition: animation-duration 0.4s ease;
+          }
+          .group:hover .siri-orb-container::before {
+            animation: siri-rotate 2s linear infinite;
+            filter: blur(6px);
           }
           .siri-blob {
             position: absolute;
             border-radius: 50%;
             filter: blur(10px);
             mix-blend-mode: screen;
+            transition: filter 0.4s ease;
+          }
+          .group:hover .siri-blob {
+            filter: blur(8px) brightness(1.5);
+            animation-duration: 1.5s !important;
+          }
+          .siri-ambient {
+            transition: opacity 0.4s ease, inset 0.4s ease, filter 0.4s ease;
+          }
+          .group:hover .siri-ambient {
+            opacity: 0.7 !important;
+            inset: -20px !important;
+            filter: blur(18px) !important;
           }
         `}</style>
         
         {/* Outer ambient glow */}
-        <span className="absolute -inset-4 rounded-full opacity-40" style={{
+        <span className="siri-ambient absolute -inset-4 rounded-full opacity-40" style={{
           background: 'radial-gradient(circle, rgba(100, 180, 255, 0.5) 0%, rgba(200, 100, 255, 0.3) 40%, transparent 70%)',
           filter: 'blur(14px)',
           animation: 'siri-breathe 3s ease-in-out infinite',
@@ -397,6 +421,7 @@ export function ChatWidget() {
         <span className="relative z-10 w-[54px] h-[54px] rounded-full flex items-center justify-center transition-all duration-500 group-hover:scale-110 active:scale-95" style={{
           background: 'radial-gradient(circle at 40% 35%, rgba(30,30,50,0.7) 0%, rgba(10,10,25,0.92) 100%)',
           boxShadow: 'inset 0 2px 6px rgba(255,255,255,0.08), 0 0 20px rgba(100,180,255,0.2)',
+          transition: 'box-shadow 0.4s ease, transform 0.5s ease',
         }}>
           <span className={`drop-shadow-[0_0_10px_rgba(150,200,255,0.6)] transition-all duration-500 ${open ? "text-xl rotate-180 text-white/90" : "text-[26px]"}`} style={!open ? { animation: 'siri-breathe 3s ease-in-out infinite' } : {}}>
             {open ? "✕" : "🦷"}
