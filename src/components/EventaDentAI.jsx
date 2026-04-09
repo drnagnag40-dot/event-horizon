@@ -280,11 +280,8 @@ export function ChatWidget() {
           </div>
         </div>
       )}
-            background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--glow-primary)) 50%, hsl(var(--primary)) 100%)',
-            backgroundSize: '200% 200%',
-            animation: 'gradient-shift 6s ease infinite',
-          }}>
-            <div className="absolute inset-0 opacity-30" style={{
+
+
               background: 'radial-gradient(circle at 20% 50%, hsl(var(--glow-cyan) / 0.4), transparent 60%), radial-gradient(circle at 80% 50%, hsl(var(--glow-gold) / 0.3), transparent 60%)',
             }} />
             <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
