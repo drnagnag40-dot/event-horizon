@@ -282,13 +282,6 @@ export function ChatWidget() {
       )}
 
 
-              background: 'radial-gradient(circle at 20% 50%, hsl(var(--glow-cyan) / 0.4), transparent 60%), radial-gradient(circle at 80% 50%, hsl(var(--glow-gold) / 0.3), transparent 60%)',
-            }} />
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-            <div className="flex items-center justify-between relative z-10">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style={{
-                  background: 'rgba(255,255,255,0.12)',
                   backdropFilter: 'blur(8px)',
                   border: '1px solid rgba(255,255,255,0.15)',
                   boxShadow: '0 0 20px hsl(var(--glow-cyan) / 0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
