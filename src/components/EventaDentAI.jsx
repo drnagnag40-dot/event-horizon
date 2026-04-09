@@ -404,20 +404,6 @@ export function ChatWidget() {
 }
 
 
-            background: 'linear-gradient(160deg, rgba(30,30,45,0.88) 0%, rgba(18,18,30,0.95) 100%)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            boxShadow: '0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05)',
-            maxHeight: '480px',
-          }}>
-            {/* Mini Siri orb header */}
-            <div className="flex items-center gap-3 px-4 py-3" style={{
-              borderBottom: '1px solid rgba(255,255,255,0.06)',
-            }}>
-              <div className="relative w-8 h-8 rounded-full flex-shrink-0">
-                <div className="absolute inset-0 rounded-full overflow-hidden" style={{
-                  background: 'radial-gradient(circle at 30% 40%, #4af, transparent 60%), radial-gradient(circle at 70% 60%, #f4a, transparent 60%), radial-gradient(circle at 50% 30%, #a6f, transparent 60%)',
-                  filter: 'blur(4px)',
-                  animation: 'siri-orb-spin 4s linear infinite',
                 }} />
                 <div className="absolute inset-[3px] rounded-full flex items-center justify-center text-xs" style={{
                   background: 'radial-gradient(circle, rgba(20,20,35,0.85), rgba(10,10,25,0.95))',
