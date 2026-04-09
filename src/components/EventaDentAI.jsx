@@ -402,24 +402,8 @@ export function ChatWidget() {
     </div>
   );
 }
-          animation: 'siri-panel-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}>
-          <style>{`
-            @keyframes siri-panel-in {
-              from { opacity: 0; transform: translateY(20px) scale(0.92); }
-              to { opacity: 1; transform: translateY(0) scale(1); }
-            }
-            @keyframes siri-orb-spin {
-              from { transform: rotate(0deg); }
-              to { transform: rotate(360deg); }
-            }
-            .siri-panel-card {
-              backdrop-filter: blur(40px) saturate(1.8);
-              -webkit-backdrop-filter: blur(40px) saturate(1.8);
-            }
-          `}</style>
 
-          <div className="siri-panel-card w-[340px] rounded-[22px] overflow-hidden flex flex-col" style={{
+
             background: 'linear-gradient(160deg, rgba(30,30,45,0.88) 0%, rgba(18,18,30,0.95) 100%)',
             border: '1px solid rgba(255,255,255,0.08)',
             boxShadow: '0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05)',
