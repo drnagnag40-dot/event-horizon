@@ -160,9 +160,248 @@ export function ChatWidget() {
 
   return (
     <div className="fixed bottom-6 right-6 z-[9999] font-body" style={{ overflow: 'visible' }}>
-      {/* Chat panel */}
+      {/* Siri-inspired compact chat panel */}
       {open && (
         <div className="mb-4 flex flex-col items-end" style={{
+          animation: 'siri-panel-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+        }}>
+          <style>{`
+            @keyframes siri-panel-in {
+              from { opacity: 0; transform: translateY(20px) scale(0.92); }
+              to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes siri-orb-spin {
+              from { transform: rotate(0deg); }
+              to { transform: rotate(360deg); }
+            }
+            .siri-panel-card {
+              backdrop-filter: blur(40px) saturate(1.8);
+              -webkit-backdrop-filter: blur(40px) saturate(1.8);
+            }
+          `}</style>
+
+          <div className="siri-panel-card w-[340px] rounded-[22px] overflow-hidden flex flex-col" style={{
+            background: 'linear-gradient(160deg, rgba(30,30,45,0.88) 0%, rgba(18,18,30,0.95) 100%)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            boxShadow: '0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05)',
+            maxHeight: '480px',
+          }}>
+            {/* Mini Siri orb header */}
+            <div className="flex items-center gap-3 px-4 py-3" style={{
+              borderBottom: '1px solid rgba(255,255,255,0.06)',
+            }}>
+              <div className="relative w-8 h-8 rounded-full flex-shrink-0">
+                <div className="absolute inset-0 rounded-full overflow-hidden" style={{
+                  background: 'radial-gradient(circle at 30% 40%, #4af, transparent 60%), radial-gradient(circle at 70% 60%, #f4a, transparent 60%), radial-gradient(circle at 50% 30%, #a6f, transparent 60%)',
+                  filter: 'blur(4px)',
+                  animation: 'siri-orb-spin 4s linear infinite',
+                }} />
+                <div className="absolute inset-[3px] rounded-full flex items-center justify-center text-xs" style={{
+                  background: 'radial-gradient(circle, rgba(20,20,35,0.85), rgba(10,10,25,0.95))',
+                }}>🦷</div>
+              </div>
+              <div className="font-display font-semibold text-[13px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+              <button onClick={() => setOpen(false)} className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-xs" style={{
+                background: 'rgba(255,255,255,0.06)',
+              }}>✕</button>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 scrollbar-hide" style={{ maxHeight: '340px' }}>
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[85%] px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap ${
+                    m.role === "user" ? "rounded-[16px_16px_4px_16px]" : "rounded-[16px_16px_16px_4px]"
+                  }`} style={m.role === "user" ? {
+                    background: 'linear-gradient(135deg, rgba(80,140,255,0.9), rgba(130,90,255,0.9))',
+                    color: '#fff',
+                  } : {
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.06)',
+                    color: 'rgba(255,255,255,0.85)',
+                  }}>{m.text}</div>
+                </div>
+              ))}
+              {loading && (
+                <div className="flex justify-start">
+                  <div className="px-4 py-2.5 rounded-[16px_16px_16px_4px] flex items-center gap-1.5" style={{
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.06)',
+                  }}>
+                    {[0, 150, 300].map((d) => (
+                      <span key={d} className="w-1.5 h-1.5 rounded-full animate-bounce" style={{
+                        background: 'linear-gradient(135deg, #4af, #a6f)',
+                        animationDelay: `${d}ms`,
+                      }} />
+                    ))}
+                  </div>
+                </div>
+              )}
+              {messages.length === 1 && !loading && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {QUICK_PROMPTS.map((q, i) => (
+                    <button key={i} onClick={() => send(q)} className="rounded-full px-3 py-1.5 text-[11.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95" style={{
+                      background: 'rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      color: 'rgba(255,255,255,0.6)',
+                    }} onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(100,160,255,0.15)';
+                      e.currentTarget.style.borderColor = 'rgba(100,160,255,0.3)';
+                      e.currentTarget.style.color = 'rgba(255,255,255,0.9)';
+                    }} onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+                      e.currentTarget.style.color = 'rgba(255,255,255,0.6)';
+                    }}>{q}</button>
+                  ))}
+                </div>
+              )}
+              <div ref={bottomRef} className="h-1" />
+            </div>
+
+            {/* Compact input */}
+            <div className="px-3 py-2.5 flex gap-2" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
+                placeholder="Ask anything..."
+                className="flex-1 rounded-full px-3.5 py-2 text-[13px] outline-none transition-all duration-200"
+                style={{
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  color: 'rgba(255,255,255,0.9)',
+                }}
+              />
+              <button onClick={() => send()} disabled={loading || !input.trim()} className="w-8 h-8 rounded-full cursor-pointer text-sm font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0" style={{
+                background: 'linear-gradient(135deg, #4af, #a6f)',
+              }}>↑</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Siri-inspired FAB */}
+      <button onClick={() => setOpen((v) => !v)} className="group relative w-[64px] h-[64px] rounded-full border-none cursor-pointer flex items-center justify-center" title="EventaDent AI Assistant">
+        <style>{`
+          @keyframes siri-blob-1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(6px, -8px) scale(1.15); }
+            50% { transform: translate(-4px, 4px) scale(0.9); }
+            75% { transform: translate(8px, 6px) scale(1.1); }
+          }
+          @keyframes siri-blob-2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(-8px, 6px) scale(1.1); }
+            50% { transform: translate(6px, -6px) scale(0.95); }
+            75% { transform: translate(-4px, -8px) scale(1.15); }
+          }
+          @keyframes siri-blob-3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(8px, 4px) scale(1.2); }
+            66% { transform: translate(-6px, -4px) scale(0.85); }
+          }
+          @keyframes siri-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          @keyframes siri-breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.08); opacity: 1; }
+          }
+          .siri-orb-container {
+            position: absolute;
+            inset: -2px;
+            border-radius: 9999px;
+            overflow: hidden;
+            animation: siri-breathe 3s ease-in-out infinite;
+            transition: filter 0.4s ease, inset 0.4s ease;
+          }
+          .group:hover .siri-orb-container {
+            inset: -6px;
+            filter: brightness(1.4) saturate(1.3);
+            animation: siri-breathe 1.5s ease-in-out infinite;
+          }
+          .siri-orb-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 40%, #4af, transparent 50%),
+                        radial-gradient(circle at 70% 60%, #f4a, transparent 50%),
+                        radial-gradient(circle at 50% 30%, #a4f, transparent 50%),
+                        radial-gradient(circle at 40% 70%, #4fa, transparent 50%);
+            filter: blur(8px);
+            animation: siri-rotate 6s linear infinite;
+            transition: animation-duration 0.4s ease;
+          }
+          .group:hover .siri-orb-container::before {
+            animation: siri-rotate 2s linear infinite;
+            filter: blur(6px);
+          }
+          .siri-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(10px);
+            mix-blend-mode: screen;
+            transition: filter 0.4s ease;
+          }
+          .group:hover .siri-blob {
+            filter: blur(8px) brightness(1.5);
+            animation-duration: 1.5s !important;
+          }
+          .siri-ambient {
+            transition: opacity 0.4s ease, inset 0.4s ease, filter 0.4s ease;
+          }
+          .group:hover .siri-ambient {
+            opacity: 0.7 !important;
+            inset: -20px !important;
+            filter: blur(18px) !important;
+          }
+        `}</style>
+        
+        <span className="siri-ambient absolute -inset-4 rounded-full opacity-40" style={{
+          background: 'radial-gradient(circle, rgba(100, 180, 255, 0.5) 0%, rgba(200, 100, 255, 0.3) 40%, transparent 70%)',
+          filter: 'blur(14px)',
+          animation: 'siri-breathe 3s ease-in-out infinite',
+        }} />
+        
+        <div className="siri-orb-container">
+          <div className="siri-blob" style={{
+            width: '70%', height: '70%', top: '10%', left: '5%',
+            background: 'radial-gradient(circle, #6cf 0%, transparent 70%)',
+            animation: 'siri-blob-1 4s ease-in-out infinite',
+          }} />
+          <div className="siri-blob" style={{
+            width: '65%', height: '65%', bottom: '5%', right: '5%',
+            background: 'radial-gradient(circle, #f6a 0%, transparent 70%)',
+            animation: 'siri-blob-2 5s ease-in-out infinite',
+          }} />
+          <div className="siri-blob" style={{
+            width: '60%', height: '60%', top: '20%', right: '10%',
+            background: 'radial-gradient(circle, #a6f 0%, transparent 70%)',
+            animation: 'siri-blob-3 4.5s ease-in-out infinite',
+          }} />
+          <div className="siri-blob" style={{
+            width: '50%', height: '50%', bottom: '15%', left: '15%',
+            background: 'radial-gradient(circle, #6fa 0%, transparent 70%)',
+            animation: 'siri-blob-1 5.5s ease-in-out infinite reverse',
+          }} />
+        </div>
+        
+        <span className="relative z-10 w-[54px] h-[54px] rounded-full flex items-center justify-center transition-all duration-500 group-hover:scale-110 active:scale-95" style={{
+          background: 'radial-gradient(circle at 40% 35%, rgba(30,30,50,0.7) 0%, rgba(10,10,25,0.92) 100%)',
+          boxShadow: 'inset 0 2px 6px rgba(255,255,255,0.08), 0 0 20px rgba(100,180,255,0.2)',
+          transition: 'box-shadow 0.4s ease, transform 0.5s ease',
+        }}>
+          <span className={`drop-shadow-[0_0_10px_rgba(150,200,255,0.6)] transition-all duration-500 ${open ? "text-xl rotate-180 text-white/90" : "text-[26px]"}`} style={!open ? { animation: 'siri-breathe 3s ease-in-out infinite' } : {}}>
+            {open ? "✕" : "🦷"}
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
           animation: 'siri-panel-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}>
           <style>{`
