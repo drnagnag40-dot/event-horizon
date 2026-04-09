@@ -162,12 +162,124 @@ export function ChatWidget() {
     <div className="fixed bottom-6 right-6 z-[9999] font-body" style={{ overflow: 'visible' }}>
       {/* Chat panel */}
       {open && (
-        <div className="w-[380px] h-[560px] mb-4 rounded-2xl overflow-hidden flex flex-col border border-white/10 backdrop-blur-2xl" style={{
-          background: 'linear-gradient(135deg, hsl(var(--background) / 0.85) 0%, hsl(var(--background) / 0.92) 100%)',
-          boxShadow: '0 0 60px hsl(var(--glow-primary) / 0.2), 0 0 120px hsl(var(--glow-cyan) / 0.08), 0 25px 50px -12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06)',
+        <div className="mb-4 flex flex-col items-end" style={{
+          animation: 'siri-panel-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
         }}>
-          {/* Header with prismatic gradient */}
-          <div className="relative overflow-hidden px-4 py-4" style={{
+          <style>{`
+            @keyframes siri-panel-in {
+              from { opacity: 0; transform: translateY(20px) scale(0.92); }
+              to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes siri-orb-spin {
+              from { transform: rotate(0deg); }
+              to { transform: rotate(360deg); }
+            }
+            .siri-panel-card {
+              backdrop-filter: blur(40px) saturate(1.8);
+              -webkit-backdrop-filter: blur(40px) saturate(1.8);
+            }
+          `}</style>
+
+          <div className="siri-panel-card w-[340px] rounded-[22px] overflow-hidden flex flex-col" style={{
+            background: 'linear-gradient(160deg, rgba(30,30,45,0.88) 0%, rgba(18,18,30,0.95) 100%)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            boxShadow: '0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05)',
+            maxHeight: '480px',
+          }}>
+            {/* Mini Siri orb header */}
+            <div className="flex items-center gap-3 px-4 py-3" style={{
+              borderBottom: '1px solid rgba(255,255,255,0.06)',
+            }}>
+              <div className="relative w-8 h-8 rounded-full flex-shrink-0">
+                <div className="absolute inset-0 rounded-full overflow-hidden" style={{
+                  background: 'radial-gradient(circle at 30% 40%, #4af, transparent 60%), radial-gradient(circle at 70% 60%, #f4a, transparent 60%), radial-gradient(circle at 50% 30%, #a6f, transparent 60%)',
+                  filter: 'blur(4px)',
+                  animation: 'siri-orb-spin 4s linear infinite',
+                }} />
+                <div className="absolute inset-[3px] rounded-full flex items-center justify-center text-xs" style={{
+                  background: 'radial-gradient(circle, rgba(20,20,35,0.85), rgba(10,10,25,0.95))',
+                }}>🦷</div>
+              </div>
+              <div className="font-display font-semibold text-[13px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+              <button onClick={() => setOpen(false)} className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-xs" style={{
+                background: 'rgba(255,255,255,0.06)',
+              }}>✕</button>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 scrollbar-hide" style={{ maxHeight: '340px' }}>
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[85%] px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap ${
+                    m.role === "user" ? "rounded-[16px_16px_4px_16px]" : "rounded-[16px_16px_16px_4px]"
+                  }`} style={m.role === "user" ? {
+                    background: 'linear-gradient(135deg, rgba(80,140,255,0.9), rgba(130,90,255,0.9))',
+                    color: '#fff',
+                  } : {
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.06)',
+                    color: 'rgba(255,255,255,0.85)',
+                  }}>{m.text}</div>
+                </div>
+              ))}
+              {loading && (
+                <div className="flex justify-start">
+                  <div className="px-4 py-2.5 rounded-[16px_16px_16px_4px] flex items-center gap-1.5" style={{
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.06)',
+                  }}>
+                    {[0, 150, 300].map((d) => (
+                      <span key={d} className="w-1.5 h-1.5 rounded-full animate-bounce" style={{
+                        background: 'linear-gradient(135deg, #4af, #a6f)',
+                        animationDelay: `${d}ms`,
+                      }} />
+                    ))}
+                  </div>
+                </div>
+              )}
+              {messages.length === 1 && !loading && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {QUICK_PROMPTS.map((q, i) => (
+                    <button key={i} onClick={() => send(q)} className="rounded-full px-3 py-1.5 text-[11.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95" style={{
+                      background: 'rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      color: 'rgba(255,255,255,0.6)',
+                    }} onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(100,160,255,0.15)';
+                      e.currentTarget.style.borderColor = 'rgba(100,160,255,0.3)';
+                      e.currentTarget.style.color = 'rgba(255,255,255,0.9)';
+                    }} onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+                      e.currentTarget.style.color = 'rgba(255,255,255,0.6)';
+                    }}>{q}</button>
+                  ))}
+                </div>
+              )}
+              <div ref={bottomRef} className="h-1" />
+            </div>
+
+            {/* Compact input */}
+            <div className="px-3 py-2.5 flex gap-2" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
+                placeholder="Ask anything..."
+                className="flex-1 rounded-full px-3.5 py-2 text-[13px] outline-none transition-all duration-200"
+                style={{
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  color: 'rgba(255,255,255,0.9)',
+                }}
+              />
+              <button onClick={() => send()} disabled={loading || !input.trim()} className="w-8 h-8 rounded-full cursor-pointer text-sm font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0" style={{
+                background: 'linear-gradient(135deg, #4af, #a6f)',
+              }}>↑</button>
+            </div>
+          </div>
+        </div>
+      )}
             background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--glow-primary)) 50%, hsl(var(--primary)) 100%)',
             backgroundSize: '200% 200%',
             animation: 'gradient-shift 6s ease infinite',
