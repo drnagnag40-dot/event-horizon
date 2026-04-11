@@ -180,17 +180,17 @@ export function ChatWidget() {
             }
           `}</style>
 
-          <div className="siri-panel-card w-[340px] rounded-[22px] overflow-hidden flex flex-col" style={{
+          <div className="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style={{
             background: 'linear-gradient(160deg, rgba(30,30,45,0.88) 0%, rgba(18,18,30,0.95) 100%)',
             border: '1px solid rgba(255,255,255,0.08)',
             boxShadow: '0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05)',
-            maxHeight: '480px',
+            maxHeight: '380px',
           }}>
             {/* Mini Siri orb header */}
-            <div className="flex items-center gap-3 px-4 py-3" style={{
+            <div className="flex items-center gap-2 px-3 py-2" style={{
               borderBottom: '1px solid rgba(255,255,255,0.06)',
             }}>
-              <div className="relative w-8 h-8 rounded-full flex-shrink-0">
+              <div className="relative w-6 h-6 rounded-full flex-shrink-0">
                 <div className="absolute inset-0 rounded-full overflow-hidden" style={{
                   background: 'radial-gradient(circle at 30% 40%, #4af, transparent 60%), radial-gradient(circle at 70% 60%, #f4a, transparent 60%), radial-gradient(circle at 50% 30%, #a6f, transparent 60%)',
                   filter: 'blur(4px)',
@@ -200,17 +200,17 @@ export function ChatWidget() {
                   background: 'radial-gradient(circle, rgba(20,20,35,0.85), rgba(10,10,25,0.95))',
                 }}>🦷</div>
               </div>
-              <div className="font-display font-semibold text-[13px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
-              <button onClick={() => setOpen(false)} className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-xs" style={{
+              <div className="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+              <button onClick={() => setOpen(false)} className="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style={{
                 background: 'rgba(255,255,255,0.06)',
               }}>✕</button>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 scrollbar-hide" style={{ maxHeight: '340px' }}>
+            <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style={{ maxHeight: '260px' }}>
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] px-3 py-2 text-[13px] leading-[1.5] whitespace-pre-wrap ${
+                  <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap ${
                     m.role === "user" ? "rounded-[16px_16px_4px_16px]" : "rounded-[16px_16px_16px_4px]"
                   }`} style={m.role === "user" ? {
                     background: 'linear-gradient(135deg, rgba(80,140,255,0.9), rgba(130,90,255,0.9))',
@@ -240,7 +240,7 @@ export function ChatWidget() {
               {messages.length === 1 && !loading && (
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {QUICK_PROMPTS.map((q, i) => (
-                    <button key={i} onClick={() => send(q)} className="rounded-full px-3 py-1.5 text-[11.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95" style={{
+                    <button key={i} onClick={() => send(q)} className="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95" style={{
                       background: 'rgba(255,255,255,0.06)',
                       border: '1px solid rgba(255,255,255,0.08)',
                       color: 'rgba(255,255,255,0.6)',
@@ -260,20 +260,20 @@ export function ChatWidget() {
             </div>
 
             {/* Compact input */}
-            <div className="px-3 py-2.5 flex gap-2" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+            <div className="px-2.5 py-2 flex gap-1.5" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
                 placeholder="Ask anything..."
-                className="flex-1 rounded-full px-3.5 py-2 text-[13px] outline-none transition-all duration-200"
+                className="flex-1 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200"
                 style={{
                   background: 'rgba(255,255,255,0.06)',
                   border: '1px solid rgba(255,255,255,0.08)',
                   color: 'rgba(255,255,255,0.9)',
                 }}
               />
-              <button onClick={() => send()} disabled={loading || !input.trim()} className="w-8 h-8 rounded-full cursor-pointer text-sm font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0" style={{
+              <button onClick={() => send()} disabled={loading || !input.trim()} className="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0" style={{
                 background: 'linear-gradient(135deg, #4af, #a6f)',
               }}>↑</button>
             </div>
