@@ -210,7 +210,7 @@ export function ChatWidget() {
             <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style={{ maxHeight: '260px' }}>
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap ${
+                  <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${
                     m.role === "user" ? "rounded-[16px_16px_4px_16px]" : "rounded-[16px_16px_16px_4px]"
                   }`} style={m.role === "user" ? {
                     background: 'linear-gradient(135deg, rgba(80,140,255,0.9), rgba(130,90,255,0.9))',
@@ -240,7 +240,7 @@ export function ChatWidget() {
               {messages.length === 1 && !loading && (
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {QUICK_PROMPTS.map((q, i) => (
-                    <button key={i} onClick={() => send(q)} className="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95" style={{
+                    <button key={i} onClick={() => send(q)} className="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style={{
                       background: 'rgba(255,255,255,0.06)',
                       border: '1px solid rgba(255,255,255,0.08)',
                       color: 'rgba(255,255,255,0.6)',
@@ -266,7 +266,7 @@ export function ChatWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), send())}
                 placeholder="Ask anything..."
-                className="flex-1 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200"
+                className="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200"
                 style={{
                   background: 'rgba(255,255,255,0.06)',
                   border: '1px solid rgba(255,255,255,0.08)',
