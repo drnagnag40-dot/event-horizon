@@ -210,15 +210,19 @@ export function ChatWidget() {
             <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style={{ maxHeight: '260px' }}>
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${
+                 <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap ${
                     m.role === "user" ? "rounded-[16px_16px_4px_16px]" : "rounded-[16px_16px_16px_4px]"
                   }`} style={m.role === "user" ? {
                     background: 'linear-gradient(135deg, rgba(80,140,255,0.9), rgba(130,90,255,0.9))',
                     color: '#fff',
+                    overflowWrap: 'anywhere',
+                    wordBreak: 'break-word',
                   } : {
                     background: 'rgba(255,255,255,0.06)',
                     border: '1px solid rgba(255,255,255,0.06)',
                     color: 'rgba(255,255,255,0.85)',
+                    overflowWrap: 'anywhere',
+                    wordBreak: 'break-word',
                   }}>{m.text}</div>
                 </div>
               ))}
