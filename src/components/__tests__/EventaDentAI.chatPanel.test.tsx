@@ -15,7 +15,8 @@
  * the same regression we just fixed manually in the browser.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, cleanup } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/dom";
 import { ChatWidget } from "../EventaDentAI";
 
 const WIDTHS = [260, 280, 320];
