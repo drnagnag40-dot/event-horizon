@@ -19,7 +19,7 @@ import { render, cleanup } from "@testing-library/react";
 import { screen, fireEvent } from "@testing-library/dom";
 import { ChatWidget } from "../EventaDentAI";
 
-const WIDTHS = [260, 280, 320];
+const WIDTHS = [240, 260, 280, 300, 320, 360];
 
 const openPanel = () => {
   // The FAB is the only <button> rendered initially.
