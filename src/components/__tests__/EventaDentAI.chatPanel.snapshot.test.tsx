@@ -9,16 +9,19 @@
  * — every Tailwind class, every inline style, every text node — at each
  * supported width.
  *
- * Any subtle readability regression (font shrinks from text-[12px] to
- * text-[11px], padding drops from py-1.5 to py-0.5, a max-w cap is removed,
- * a flex-wrap is dropped, etc.) will produce a different serialized tree
- * and fail the snapshot. That gives us coverage well beyond the explicit
- * class-name assertions in `EventaDentAI.chatPanel.test.tsx`.
+ * Coverage matrix (4 widths × 3 states = 12 snapshots + 1 determinism):
+ *   widths : 240px, 280px, 320px, 360px
+ *   states : default, input-focused, prompt-pill-hovered
  *
- * Coverage: 240px, 280px, 320px, 360px (the four canonical widths).
+ * The input has no onFocus inline-style mutation, so its focus snapshot
+ * primarily protects against accidental focus-related re-renders, focus
+ * ring class changes, or auto-injected focus-visible attrs. The pills DO
+ * mutate inline `background` / `borderColor` / `color` on `mouseenter`,
+ * so the hover snapshot captures those exact rgba triplets — any palette
+ * tweak (or accidental removal of the hover handler) will diff cleanly.
  *
- * To intentionally update the baseline after a deliberate design change,
- * run: `bunx vitest run -u src/components/__tests__/EventaDentAI.chatPanel.snapshot.test.tsx`
+ * To intentionally update the baseline after a deliberate design change:
+ *   bunx vitest run -u src/components/__tests__/EventaDentAI.chatPanel.snapshot.test.tsx
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
@@ -58,45 +61,90 @@ const serializePanel = (root: HTMLElement): string => {
   ];
   const walk = (el: Element) => {
     for (const attr of VOLATILE_ATTRS) el.removeAttribute(attr);
-    // Drop empty class="" artifacts so diffs stay focused.
     if (el.getAttribute("class") === "") el.removeAttribute("class");
     for (const child of Array.from(el.children)) walk(child);
   };
   walk(clone);
 
-  // Pretty-print: each tag on its own line for readable snapshot diffs.
-  // We use outerHTML and inject newlines between tags so vitest's diff
-  // viewer highlights exactly which class/style changed.
   return clone.outerHTML.replace(/></g, ">\n<");
+};
+
+const setupPanel = (width: number) => {
+  const host = document.createElement("div");
+  host.style.width = `${width}px`;
+  document.body.appendChild(host);
+  render(<ChatWidget />, { container: host });
+  openPanel(host);
+  return host;
 };
 
 describe("EventaDent chat panel — DOM snapshot regression", () => {
   beforeEach(() => cleanup());
 
+  // --------------------------------------------------------------------
+  // Default (resting) state
+  // --------------------------------------------------------------------
   for (const width of WIDTHS) {
-    it(`matches snapshot at ${width}px`, () => {
-      const host = document.createElement("div");
-      host.style.width = `${width}px`;
-      document.body.appendChild(host);
-      render(<ChatWidget />, { container: host });
-      openPanel(host);
-
-      const serialized = serializePanel(host);
-      expect(serialized).toMatchSnapshot();
+    it(`matches default snapshot at ${width}px`, () => {
+      const host = setupPanel(width);
+      expect(serializePanel(host)).toMatchSnapshot();
     });
   }
 
+  // --------------------------------------------------------------------
+  // Input focused state
+  //
+  // Captures the panel after the user tabs/clicks into the input.
+  // jsdom honors `.focus()` and `:focus` matching, and any focus-driven
+  // attribute (autofocus, focus ring class toggles, aria-activedescendant
+  // wiring, etc.) will be reflected in the serialized tree.
+  // --------------------------------------------------------------------
+  for (const width of WIDTHS) {
+    it(`matches input-focused snapshot at ${width}px`, () => {
+      const host = setupPanel(width);
+      const input = host.querySelector(
+        "input[placeholder='Ask anything...']"
+      ) as HTMLInputElement;
+      expect(input).toBeTruthy();
+      input.focus();
+      // Sanity: focus actually landed where we expect.
+      expect(document.activeElement).toBe(input);
+      expect(serializePanel(host)).toMatchSnapshot();
+    });
+  }
+
+  // --------------------------------------------------------------------
+  // Prompt-pill hover state
+  //
+  // Pills mutate inline `background` / `borderColor` / `color` via
+  // onMouseEnter. We fire `mouseenter` on the first pill and snapshot
+  // the whole panel — this captures the exact rgba values used for the
+  // hover treatment so any palette drift (or accidental removal of the
+  // handler) shows up as a clean diff against this baseline.
+  // --------------------------------------------------------------------
+  for (const width of WIDTHS) {
+    it(`matches pill-hovered snapshot at ${width}px`, () => {
+      const host = setupPanel(width);
+      const pills = Array.from(
+        host.querySelectorAll("button")
+      ).filter((b) =>
+        /max-w-full/.test(b.className) && /whitespace-normal/.test(b.className)
+      ) as HTMLButtonElement[];
+      expect(pills.length).toBeGreaterThan(0);
+      // Hover the first pill only — snapshotting the full panel proves
+      // sibling pills retain their resting state (no leaked hover style).
+      fireEvent.mouseEnter(pills[0]);
+      expect(serializePanel(host)).toMatchSnapshot();
+    });
+  }
+
+  // --------------------------------------------------------------------
+  // Determinism guard — cheap insurance against flaky snapshots.
+  // --------------------------------------------------------------------
   it("snapshots are stable across renders (determinism check)", () => {
-    // Render the panel twice at the same width and ensure the serialized
-    // output is byte-identical. If this ever fails, our serializer is
-    // capturing volatile state and snapshot tests will be flaky.
     const renderOnce = () => {
       cleanup();
-      const host = document.createElement("div");
-      host.style.width = "280px";
-      document.body.appendChild(host);
-      render(<ChatWidget />, { container: host });
-      openPanel(host);
+      const host = setupPanel(280);
       return serializePanel(host);
     };
     expect(renderOnce()).toBe(renderOnce());

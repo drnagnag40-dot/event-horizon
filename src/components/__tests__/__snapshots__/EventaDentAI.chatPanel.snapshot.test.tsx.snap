@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`EventaDent chat panel — DOM snapshot regression > matches snapshot at 240px 1`] = `
+exports[`EventaDent chat panel — DOM snapshot regression > matches default snapshot at 240px 1`] = `
 "<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
 <div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
 <div class="relative w-6 h-6 rounded-full flex-shrink-0">
@@ -33,7 +33,7 @@ I can help you find dental events, conferences, CE courses, and job opportunitie
 </div>"
 `;
 
-exports[`EventaDent chat panel — DOM snapshot regression > matches snapshot at 280px 1`] = `
+exports[`EventaDent chat panel — DOM snapshot regression > matches default snapshot at 280px 1`] = `
 "<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
 <div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
 <div class="relative w-6 h-6 rounded-full flex-shrink-0">
@@ -66,7 +66,7 @@ I can help you find dental events, conferences, CE courses, and job opportunitie
 </div>"
 `;
 
-exports[`EventaDent chat panel — DOM snapshot regression > matches snapshot at 320px 1`] = `
+exports[`EventaDent chat panel — DOM snapshot regression > matches default snapshot at 320px 1`] = `
 "<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
 <div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
 <div class="relative w-6 h-6 rounded-full flex-shrink-0">
@@ -99,7 +99,271 @@ I can help you find dental events, conferences, CE courses, and job opportunitie
 </div>"
 `;
 
-exports[`EventaDent chat panel — DOM snapshot regression > matches snapshot at 360px 1`] = `
+exports[`EventaDent chat panel — DOM snapshot regression > matches default snapshot at 360px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches input-focused snapshot at 240px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches input-focused snapshot at 280px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches input-focused snapshot at 320px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches input-focused snapshot at 360px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches pill-hovered snapshot at 240px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches pill-hovered snapshot at 280px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches pill-hovered snapshot at 320px 1`] = `
+"<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
+<div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="relative w-6 h-6 rounded-full flex-shrink-0">
+<div class="absolute inset-0 rounded-full overflow-hidden" style="filter: blur(4px); animation: siri-orb-spin 4s linear infinite;">
+</div>
+<div class="absolute inset-[3px] rounded-full flex items-center justify-center text-xs">🦷</div>
+</div>
+<div class="font-display font-semibold text-[11px] text-white/90 tracking-tight flex-1">EventaDent AI</div>
+<button class="w-6 h-6 rounded-full flex items-center justify-center text-white/40 hover:text-white/80 cursor-pointer border-none transition-all duration-200 text-[10px]" style="background: rgba(255, 255, 255, 0.06);">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2 scrollbar-hide" style="max-height: 260px;">
+<div class="flex justify-start">
+<div class="max-w-[85%] px-2.5 py-1.5 text-[12px] leading-[1.45] whitespace-pre-wrap rounded-[16px_16px_16px_4px]" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.06); color: rgba(255, 255, 255, 0.85); overflow-wrap: anywhere; word-break: break-word;">👋 Welcome to EventaDent! I'm your AI assistant.
+
+I can help you find dental events, conferences, CE courses, and job opportunities worldwide. What are you looking for today?</div>
+</div>
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Find implant congresses in 2025</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Jobs for orthodontists in the Gulf</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Online CE courses this month</button>
+<button class="rounded-full px-2.5 py-1 text-[10.5px] font-medium cursor-pointer transition-all duration-200 hover:scale-[1.03] active:scale-95 max-w-full break-words text-left whitespace-normal leading-tight" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.6);">Events in Egypt or Saudi Arabia</button>
+</div>
+<div class="h-1">
+</div>
+</div>
+<div class="px-2.5 py-2 flex gap-1.5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+<input placeholder="Ask anything..." class="flex-1 min-w-0 rounded-full px-3 py-1.5 text-[12px] outline-none transition-all duration-200" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.08); color: rgba(255, 255, 255, 0.9);" value="">
+<button disabled="" class="w-7 h-7 rounded-full cursor-pointer text-xs font-bold text-white border-none disabled:opacity-20 transition-all duration-200 hover:scale-110 active:scale-90 flex items-center justify-center flex-shrink-0">↑</button>
+</div>
+</div>"
+`;
+
+exports[`EventaDent chat panel — DOM snapshot regression > matches pill-hovered snapshot at 360px 1`] = `
 "<div class="siri-panel-card w-[280px] rounded-[18px] overflow-hidden flex flex-col" style="border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5), 0 0 40px rgba(100,160,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05); max-height: 380px;">
 <div class="flex items-center gap-2 px-3 py-2" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
 <div class="relative w-6 h-6 rounded-full flex-shrink-0">
