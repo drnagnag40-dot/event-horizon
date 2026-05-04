@@ -185,55 +185,44 @@
      Real glass: subtle, context-aware, specular top edge,
      legible content, physical depth via layered shadows. */
   .glass {
-    background: hsl(var(--glass) / 0.6);
-    backdrop-filter: blur(40px) saturate(1.8);
-    -webkit-backdrop-filter: blur(40px) saturate(1.8);
-    border: 1px solid hsl(var(--glass-border) / 0.32);
+    background-color: hsl(var(--glass) / var(--glass-opacity));
+    background-image: var(--glass-sheen);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid hsl(var(--glass-border) / var(--glass-border-opacity));
     box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.06),
-      0 4px 16px hsl(0 0% 0% / 0.18),
-      0 2px 4px hsl(0 0% 0% / 0.10);
+      inset 0 1px 0 hsl(var(--glass-highlight)),
+      var(--glass-shadow-md);
   }
 
   .glass-heavy {
-    background: hsl(var(--glass) / 0.82);
-    backdrop-filter: blur(60px) saturate(2);
-    -webkit-backdrop-filter: blur(60px) saturate(2);
-    border: 1px solid hsl(var(--glass-border) / 0.22);
+    background-color: hsl(var(--glass) / var(--glass-opacity-thick));
+    background-image: var(--glass-sheen);
+    backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate-thick));
+    -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(var(--glass-saturate-thick));
+    border: 1px solid hsl(var(--glass-border) / var(--glass-border-opacity-thick));
     box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.08),
-      0 20px 60px hsl(0 0% 0% / 0.35),
-      0 8px 16px hsl(0 0% 0% / 0.18);
+      inset 0 1px 0 hsl(var(--glass-highlight-thick)),
+      var(--glass-shadow-lg);
   }
 
-  .light .glass {
-    background: hsl(0 0% 100% / 0.72);
-    backdrop-filter: blur(40px) saturate(1.8);
-    -webkit-backdrop-filter: blur(40px) saturate(1.8);
-    border: 1px solid hsl(0 0% 100% / 0.6);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.9),
-      0 1px 3px hsl(230 25% 10% / 0.06),
-      0 4px 16px hsl(230 25% 10% / 0.08);
-  }
-
+  .light .glass,
   .light .glass-heavy {
-    background: hsl(0 0% 100% / 0.88);
-    backdrop-filter: blur(60px) saturate(2);
-    -webkit-backdrop-filter: blur(60px) saturate(2);
-    border: 1px solid hsl(0 0% 100% / 0.7);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.95),
-      0 1px 4px hsl(230 25% 10% / 0.08),
-      0 20px 60px hsl(230 25% 10% / 0.12);
+    /* In light mode the glass tint is white-on-content rather than the dark token */
+    background-color: hsl(0 0% 100% / var(--glass-opacity));
+    border-color: hsl(0 0% 100% / var(--glass-border-opacity));
+  }
+  .light .glass-heavy {
+    background-color: hsl(0 0% 100% / var(--glass-opacity-thick));
+    border-color: hsl(0 0% 100% / var(--glass-border-opacity-thick));
   }
 
-  /* Solid-color fallback when backdrop-filter unsupported */
+  /* Solid-color fallback when backdrop-filter is unsupported */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass { background: hsl(var(--glass) / 0.95); }
-    .glass-heavy { background: hsl(var(--glass) / 0.98); }
-    .light .glass { background: hsl(0 0% 100% / 0.96); }
-    .light .glass-heavy { background: hsl(0 0% 100% / 0.99); }
+    .glass { background-color: hsl(var(--glass) / 0.95); }
+    .glass-heavy { background-color: hsl(var(--glass) / 0.98); }
+    .light .glass { background-color: hsl(0 0% 100% / 0.96); }
+    .light .glass-heavy { background-color: hsl(0 0% 100% / 0.99); }
   }
 
   /* Apple-style spring & press utilities (opt-in) */
