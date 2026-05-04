@@ -64,7 +64,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           </h1>
 
           <motion.p
-            className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-8 sm:mb-10 font-light px-4 py-3 rounded-xl bg-background/40 backdrop-blur-md border border-border/20"
+            className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-8 sm:mb-10 font-light px-4 py-3 rounded-xl glass"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 1 }}
