@@ -121,6 +121,21 @@
     --glass: 220 14% 92%;
     --glass-border: 220 14% 78%;
 
+    /* ── Liquid Glass design tokens (light) ── */
+    --glass-opacity: 0.72;
+    --glass-opacity-thick: 0.88;
+    --glass-blur: 40px;
+    --glass-blur-thick: 60px;
+    --glass-saturate: 1.8;
+    --glass-saturate-thick: 2;
+    --glass-border-opacity: 0.6;
+    --glass-border-opacity-thick: 0.7;
+    --glass-highlight: 0 0% 100% / 0.9;
+    --glass-highlight-thick: 0 0% 100% / 0.95;
+    --glass-shadow-md: 0 1px 3px hsl(230 25% 10% / 0.06), 0 4px 16px hsl(230 25% 10% / 0.08);
+    --glass-shadow-lg: 0 1px 4px hsl(230 25% 10% / 0.08), 0 20px 60px hsl(230 25% 10% / 0.12);
+    --glass-sheen: linear-gradient(135deg, hsl(0 0% 100% / 0.5) 0%, transparent 45%);
+
     --sidebar-background: 220 16% 90%;
     --sidebar-foreground: 220 30% 10%;
     --sidebar-primary: 217 48% 39%;
