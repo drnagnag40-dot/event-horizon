@@ -159,7 +159,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQ
         <div className="holo-border rounded-2xl overflow-hidden h-full">
           <div className="relative bg-card p-6 rounded-2xl h-full flex flex-col">
             {/* Frosted glass header strip */}
-            <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-glass/80 to-transparent backdrop-blur-sm rounded-t-2xl pointer-events-none z-[1]" />
+            <div className="absolute top-0 left-0 right-0 h-16 glass rounded-t-2xl pointer-events-none z-[1] border-0" style={{ borderRadius: 0, borderTopLeftRadius: '1rem', borderTopRightRadius: '1rem' }} />
             <div className="flex items-center justify-between mb-4 relative z-[2]">
               <span
                 className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full backdrop-blur-md"
