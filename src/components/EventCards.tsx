@@ -237,7 +237,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden bg-card/80 backdrop-blur-lg border border-glass-border/40 hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
+        <div className="relative rounded-2xl overflow-hidden glass hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
           <div className="absolute inset-0 overflow-hidden">
             <div
               className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full animate-morph opacity-20 blur-3xl"
