@@ -88,7 +88,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
 
             <button
               onClick={onMapClick}
-              className="glass-refract px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-foreground hover:bg-muted/30 transition-colors text-sm sm:text-base flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center refract-border"
+              className="glass spring press px-6 sm:px-8 py-3 sm:py-4 rounded-full font-medium text-foreground hover:bg-muted/30 text-sm sm:text-base flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center"
             >
               <Map className="w-5 h-5 relative z-10" />
               <span className="relative z-10">{t('hero.viewGlobe')}</span>
