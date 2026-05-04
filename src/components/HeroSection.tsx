@@ -111,7 +111,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           ].map((stat, i) => (
             <motion.div
               key={stat.label}
-              className="text-center glass-refract glass-prismatic rounded-2xl px-4 py-5 refract-border"
+              className="text-center glass rounded-2xl px-4 py-5 spring"
               initial={{ opacity: 0, y: 30, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ delay: 1.3 + i * 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
