@@ -159,7 +159,7 @@ function HolographicCard({ event, index, onClick, isSaved, onToggleSave, searchQ
         <div className="holo-border rounded-2xl overflow-hidden h-full">
           <div className="relative bg-card p-6 rounded-2xl h-full flex flex-col">
             {/* Frosted glass header strip */}
-            <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-glass/80 to-transparent backdrop-blur-sm rounded-t-2xl pointer-events-none z-[1]" />
+            <div className="absolute top-0 left-0 right-0 h-16 glass rounded-t-2xl pointer-events-none z-[1] border-0" style={{ borderRadius: 0, borderTopLeftRadius: '1rem', borderTopRightRadius: '1rem' }} />
             <div className="flex items-center justify-between mb-4 relative z-[2]">
               <span
                 className="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full backdrop-blur-md"
@@ -237,7 +237,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden bg-card/80 backdrop-blur-lg border border-glass-border/40 hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
+        <div className="relative rounded-2xl overflow-hidden glass hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
           <div className="absolute inset-0 overflow-hidden">
             <div
               className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full animate-morph opacity-20 blur-3xl"
