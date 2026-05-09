@@ -62,6 +62,14 @@
     --glass-shadow-lg: 0 20px 60px hsl(0 0% 0% / 0.35), 0 8px 16px hsl(0 0% 0% / 0.18);
     --glass-sheen: linear-gradient(135deg, hsl(0 0% 100% / 0.05) 0%, transparent 45%);
 
+    /* ── Card glass depth tokens (dark) ── */
+    --glass-surface: linear-gradient(180deg, hsl(220 25% 14% / 0.55) 0%, hsl(220 30% 7% / 0.65) 100%);
+    --glass-overlay: radial-gradient(120% 80% at 0% 0%, hsl(0 0% 100% / 0.08) 0%, transparent 60%);
+    --glass-specular: linear-gradient(180deg, hsl(0 0% 100% / 0.10) 0%, hsl(0 0% 100% / 0) 38%);
+    --glass-border-glow: 0 0 0 1px hsl(0 0% 100% / 0.04), inset 0 1px 0 hsl(0 0% 100% / 0.08), inset 0 -1px 0 hsl(0 0% 0% / 0.25);
+    --glass-edge-light: hsl(0 0% 100% / 0.10);
+    --glass-edge-dark:  hsl(0 0% 0% / 0.28);
+
     --sidebar-background: 220 30% 6%;
     --sidebar-foreground: 220 15% 93%;
     --sidebar-primary: 217 65% 55%;
@@ -135,6 +143,14 @@
     --glass-shadow-md: 0 1px 3px hsl(230 25% 10% / 0.06), 0 4px 16px hsl(230 25% 10% / 0.08);
     --glass-shadow-lg: 0 1px 4px hsl(230 25% 10% / 0.08), 0 20px 60px hsl(230 25% 10% / 0.12);
     --glass-sheen: linear-gradient(135deg, hsl(0 0% 100% / 0.5) 0%, transparent 45%);
+
+    /* ── Card glass depth tokens (light) ── */
+    --glass-surface: linear-gradient(180deg, hsl(0 0% 100% / 0.85) 0%, hsl(220 14% 96% / 0.75) 100%);
+    --glass-overlay: radial-gradient(120% 80% at 0% 0%, hsl(0 0% 100% / 0.7) 0%, transparent 60%);
+    --glass-specular: linear-gradient(180deg, hsl(0 0% 100% / 0.65) 0%, hsl(0 0% 100% / 0) 38%);
+    --glass-border-glow: 0 0 0 1px hsl(0 0% 100% / 0.6), inset 0 1px 0 hsl(0 0% 100% / 0.95), inset 0 -1px 0 hsl(230 25% 10% / 0.08);
+    --glass-edge-light: hsl(0 0% 100% / 0.95);
+    --glass-edge-dark:  hsl(230 25% 10% / 0.10);
 
     --sidebar-background: 220 16% 90%;
     --sidebar-foreground: 220 30% 10%;
@@ -217,7 +233,28 @@
     border-color: hsl(0 0% 100% / var(--glass-border-opacity-thick));
   }
 
-  /* Solid-color fallback when backdrop-filter is unsupported */
+  /* ── Layered card glass (uses depth tokens above) ──
+     Stacks: specular top sheen → soft corner overlay → surface gradient.
+     Combine with .glass or .glass-heavy for blur + base tint. */
+  .glass-card {
+    position: relative;
+    background-image:
+      var(--glass-specular),
+      var(--glass-overlay),
+      var(--glass-surface);
+    background-blend-mode: normal, normal, normal;
+    border: 1px solid transparent;
+    box-shadow:
+      var(--glass-border-glow),
+      var(--glass-shadow-md);
+    isolation: isolate;
+  }
+  .glass-card.glass-heavy,
+  .glass-heavy.glass-card {
+    box-shadow:
+      var(--glass-border-glow),
+      var(--glass-shadow-lg);
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass { background-color: hsl(var(--glass) / 0.95); }
     .glass-heavy { background-color: hsl(var(--glass) / 0.98); }

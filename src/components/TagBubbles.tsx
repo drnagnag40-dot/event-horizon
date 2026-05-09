@@ -240,7 +240,7 @@ export default function TagBubbles({ onTagSelect }: { onTagSelect?: (tags: strin
 
         <div
           ref={containerRef}
-          className="relative w-full h-[240px] sm:h-[320px] rounded-2xl glass overflow-hidden cursor-none touch-pan-x"
+          className="relative w-full h-[240px] sm:h-[320px] rounded-2xl glass glass-card overflow-hidden cursor-none touch-pan-x"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >

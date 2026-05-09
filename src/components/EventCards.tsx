@@ -237,7 +237,7 @@ function LiquidCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden glass hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
+        <div className="relative rounded-2xl overflow-hidden glass glass-card hover:border-primary/30 transition-all duration-500 h-full flex flex-col">
           <div className="absolute inset-0 overflow-hidden">
             <div
               className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full animate-morph opacity-20 blur-3xl"
@@ -326,7 +326,7 @@ function PortalCard({ event, index, onClick, isSaved, onToggleSave, searchQuery 
       onClick={onClick}
     >
       <NetflixHoverWrapper>
-        <div className="relative rounded-2xl overflow-hidden glass transition-all duration-500 h-full flex flex-col border border-glass-border/30">
+        <div className="relative rounded-2xl overflow-hidden glass glass-card transition-all duration-500 h-full flex flex-col border border-glass-border/30">
           <div className="absolute top-4 right-4 w-24 h-24 rounded-full overflow-hidden opacity-60 group-hover/netflix:opacity-100 group-hover/netflix:scale-110 transition-all duration-500 z-20">
             <div className="w-full h-full animate-spin-slow" style={{ background: `conic-gradient(from 0deg, ${categoryColor}, transparent, ${categoryColor})` }} />
           </div>
