@@ -64,7 +64,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           </h1>
 
           <motion.p
-            className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-8 sm:mb-10 font-light px-4 py-3 rounded-xl glass"
+            className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-8 sm:mb-10 font-light px-4 py-3 rounded-xl glass glass-card"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 1 }}
@@ -111,7 +111,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
           ].map((stat, i) => (
             <motion.div
               key={stat.label}
-              className="text-center glass rounded-2xl px-4 py-5 spring"
+              className="text-center glass glass-card rounded-2xl px-4 py-5 spring"
               initial={{ opacity: 0, y: 30, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ delay: 1.3 + i * 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -129,7 +129,7 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         {showNewsletter && (
           <motion.div className="fixed inset-0 z-[9998] flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-background/60 backdrop-blur-sm" onClick={() => setShowNewsletter(false)} />
-            <motion.div className="relative w-full max-w-md glass-heavy rounded-2xl border border-border/50 p-6 sm:p-8 shadow-2xl" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 30 }}>
+            <motion.div className="relative w-full max-w-md glass-heavy glass-card rounded-2xl border border-border/50 p-6 sm:p-8 shadow-2xl" initial={{ scale: 0.9, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 30 }}>
               <button onClick={() => setShowNewsletter(false)} className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
