@@ -233,7 +233,28 @@
     border-color: hsl(0 0% 100% / var(--glass-border-opacity-thick));
   }
 
-  /* Solid-color fallback when backdrop-filter is unsupported */
+  /* ── Layered card glass (uses depth tokens above) ──
+     Stacks: specular top sheen → soft corner overlay → surface gradient.
+     Combine with .glass or .glass-heavy for blur + base tint. */
+  .glass-card {
+    position: relative;
+    background-image:
+      var(--glass-specular),
+      var(--glass-overlay),
+      var(--glass-surface);
+    background-blend-mode: normal, normal, normal;
+    border: 1px solid transparent;
+    box-shadow:
+      var(--glass-border-glow),
+      var(--glass-shadow-md);
+    isolation: isolate;
+  }
+  .glass-card.glass-heavy,
+  .glass-heavy.glass-card {
+    box-shadow:
+      var(--glass-border-glow),
+      var(--glass-shadow-lg);
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass { background-color: hsl(var(--glass) / 0.95); }
     .glass-heavy { background-color: hsl(var(--glass) / 0.98); }
