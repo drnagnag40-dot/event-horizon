@@ -29,6 +29,7 @@ import { Partner, DEFAULT_PARTNERS } from '@/data/partners';
 import { SpeakerProfile, SPEAKER_PROFILES } from '@/data/speakers';
 import { JobListing, MOCK_JOBS } from '@/data/jobs';
 import JobsManager from '@/components/admin/JobsManager';
+import AutomationManager from '@/components/admin/AutomationManager';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -279,6 +280,14 @@ const AdminDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <AutomationManager />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.22 }}
         >
           <AdminEventTable
             events={events}
