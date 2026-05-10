@@ -1,1 +1,4 @@
 project_id = "snjjaprtsyfnhkgkxjdq"
+
+[functions.auto-discover]
+verify_jwt = false

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Search, MapPin, Briefcase, Clock, Star, X, ExternalLink, Mail, Building2, DollarSign, ChevronRight, ArrowLeft, Globe, Heart } from 'lucide-react';
 import { getStoredJobs, JobListing, JobType, JobCategory, JOB_TYPE_LABELS, JOB_CATEGORY_LABELS, JOB_CATEGORY_COLORS } from '@/data/jobs';
+import { useDiscoveredJobs } from '@/hooks/useDiscoveredContent';
 import { jobPostingJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
 import { JOB_CATEGORY_THUMBNAILS } from '@/data/jobThumbnails';
 import { useJobFavorites } from '@/hooks/useJobFavorites';
@@ -15,7 +16,8 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 const JobsGlobeView = lazy(() => import('@/components/JobsGlobeView'));
 
 export default function Jobs() {
-  const jobs = useMemo(() => getStoredJobs().filter(j => j.isActive), []);
+  const discovered = useDiscoveredJobs();
+  const jobs = useMemo(() => [...getStoredJobs(), ...discovered].filter(j => j.isActive), [discovered]);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<JobCategory | 'all'>('all');
   const [selectedType, setSelectedType] = useState<JobType | 'all'>('all');

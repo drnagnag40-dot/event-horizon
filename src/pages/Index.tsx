@@ -7,6 +7,7 @@ import { DENTAL_FAQS } from '@/components/FAQSection';
 import TrackingPixels from '@/components/TrackingPixels';
 import ConferenceSearchBar from '@/components/ConferenceSearchBar';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
+import { useDiscoveredEvents } from '@/hooks/useDiscoveredContent';
 import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 
 // Fallback ad images (used when no custom image uploaded)
@@ -47,7 +48,10 @@ const Index = () => {
   const [mapOpen, setMapOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const discovered = useDiscoveredEvents();
+  const allEvents = useMemo(() => [...MOCK_EVENTS, ...discovered], [discovered]);
   const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
+  useEffect(() => { setSearchFiltered(allEvents); }, [allEvents]);
   const [detailEvent, setDetailEvent] = useState<DentalEvent | null>(null);
   const [newsletterOpen, setNewsletterOpen] = useState(false);
 
@@ -139,7 +143,7 @@ const Index = () => {
             canonical="https://eventadent.com/"
             jsonLd={detailEvent
               ? [eventJsonLd(detailEvent), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: detailEvent.title, url: `https://eventadent.com/?event=${detailEvent.id}` }])]
-              : [eventListJsonLd(MOCK_EVENTS), faqJsonLd(DENTAL_FAQS), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }])]
+              : [eventListJsonLd(allEvents), faqJsonLd(DENTAL_FAQS), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }])]
             }
           />
           <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} onGetStartedClick={() => setNewsletterOpen(true)} />
@@ -154,7 +158,7 @@ const Index = () => {
               onChange={setSearchQuery}
               previewEvents={filteredEvents}
               resultCount={filteredEvents.length}
-              totalCount={MOCK_EVENTS.length}
+              totalCount={allEvents.length}
               onEventClick={setDetailEvent}
             />
 
@@ -218,7 +222,7 @@ const Index = () => {
             </motion.div>
 
             <SearchFilter
-              events={MOCK_EVENTS}
+              events={allEvents}
               onFilter={setSearchFiltered}
               isOpen={searchOpen}
               onClose={() => setSearchOpen(false)}
