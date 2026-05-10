@@ -48,7 +48,10 @@ const Index = () => {
   const [mapOpen, setMapOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const discovered = useDiscoveredEvents();
+  const allEvents = useMemo(() => [...MOCK_EVENTS, ...discovered], [discovered]);
   const [searchFiltered, setSearchFiltered] = useState<DentalEvent[]>(MOCK_EVENTS);
+  useEffect(() => { setSearchFiltered(allEvents); }, [allEvents]);
   const [detailEvent, setDetailEvent] = useState<DentalEvent | null>(null);
   const [newsletterOpen, setNewsletterOpen] = useState(false);
 
