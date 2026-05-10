@@ -143,7 +143,7 @@ const Index = () => {
             canonical="https://eventadent.com/"
             jsonLd={detailEvent
               ? [eventJsonLd(detailEvent), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: detailEvent.title, url: `https://eventadent.com/?event=${detailEvent.id}` }])]
-              : [eventListJsonLd(MOCK_EVENTS), faqJsonLd(DENTAL_FAQS), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }])]
+              : [eventListJsonLd(allEvents), faqJsonLd(DENTAL_FAQS), breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }])]
             }
           />
           <Navbar onSearchClick={() => setSearchOpen(true)} onMapClick={() => setMapOpen(true)} onLogoClick={() => { setMapOpen(false); setDetailEvent(null); }} onGetStartedClick={() => setNewsletterOpen(true)} />
@@ -158,7 +158,7 @@ const Index = () => {
               onChange={setSearchQuery}
               previewEvents={filteredEvents}
               resultCount={filteredEvents.length}
-              totalCount={MOCK_EVENTS.length}
+              totalCount={allEvents.length}
               onEventClick={setDetailEvent}
             />
 
@@ -222,7 +222,7 @@ const Index = () => {
             </motion.div>
 
             <SearchFilter
-              events={MOCK_EVENTS}
+              events={allEvents}
               onFilter={setSearchFiltered}
               isOpen={searchOpen}
               onClose={() => setSearchOpen(false)}
