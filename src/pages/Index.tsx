@@ -7,6 +7,7 @@ import { DENTAL_FAQS } from '@/components/FAQSection';
 import TrackingPixels from '@/components/TrackingPixels';
 import ConferenceSearchBar from '@/components/ConferenceSearchBar';
 import { MOCK_EVENTS, DentalEvent } from '@/data/events';
+import { useDiscoveredEvents } from '@/hooks/useDiscoveredContent';
 import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
 
 // Fallback ad images (used when no custom image uploaded)
