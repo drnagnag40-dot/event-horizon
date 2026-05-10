@@ -14,7 +14,201 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      automation_runs: {
+        Row: {
+          created_at: string
+          error: string | null
+          events_found: number | null
+          events_published: number | null
+          events_queued: number | null
+          finished_at: string | null
+          id: string
+          jobs_found: number | null
+          jobs_published: number | null
+          jobs_queued: number | null
+          log: Json | null
+          started_at: string
+          status: string
+          trigger: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          events_found?: number | null
+          events_published?: number | null
+          events_queued?: number | null
+          finished_at?: string | null
+          id?: string
+          jobs_found?: number | null
+          jobs_published?: number | null
+          jobs_queued?: number | null
+          log?: Json | null
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          events_found?: number | null
+          events_published?: number | null
+          events_queued?: number | null
+          finished_at?: string | null
+          id?: string
+          jobs_found?: number | null
+          jobs_published?: number | null
+          jobs_queued?: number | null
+          log?: Json | null
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: []
+      }
+      automation_settings: {
+        Row: {
+          enabled: boolean
+          id: number
+          max_per_run: number
+          moderation_required: boolean
+          sources: Json
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: number
+          max_per_run?: number
+          moderation_required?: boolean
+          sources?: Json
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          max_per_run?: number
+          moderation_required?: boolean
+          sources?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      discovered_events: {
+        Row: {
+          category: string | null
+          city: string | null
+          confidence: number | null
+          country: string | null
+          created_at: string
+          description: string | null
+          end_date: string | null
+          id: string
+          image_url: string | null
+          location: string | null
+          raw: Json | null
+          registration_url: string | null
+          source_url: string | null
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          city?: string | null
+          confidence?: number | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          raw?: Json | null
+          registration_url?: string | null
+          source_url?: string | null
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          city?: string | null
+          confidence?: number | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          image_url?: string | null
+          location?: string | null
+          raw?: Json | null
+          registration_url?: string | null
+          source_url?: string | null
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      discovered_jobs: {
+        Row: {
+          apply_url: string | null
+          category: string | null
+          city: string | null
+          company: string | null
+          confidence: number | null
+          country: string | null
+          created_at: string
+          description: string | null
+          id: string
+          job_type: string | null
+          location: string | null
+          raw: Json | null
+          source_url: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          apply_url?: string | null
+          category?: string | null
+          city?: string | null
+          company?: string | null
+          confidence?: number | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_type?: string | null
+          location?: string | null
+          raw?: Json | null
+          source_url?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          apply_url?: string | null
+          category?: string | null
+          city?: string | null
+          company?: string | null
+          confidence?: number | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          job_type?: string | null
+          location?: string | null
+          raw?: Json | null
+          source_url?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
