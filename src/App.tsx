@@ -13,6 +13,7 @@ const Speakers = lazy(() => import("./pages/Speakers"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const About = lazy(() => import("./pages/About"));
 const AIPage = lazy(() => import("./pages/AI"));
+const Auth = lazy(() => import("./pages/Auth"));
 import NotFound from "./pages/NotFound";
 import { ChatWidget } from "./components/EventaDentAI";
 
