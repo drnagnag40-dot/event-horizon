@@ -13,6 +13,7 @@ const Speakers = lazy(() => import("./pages/Speakers"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const About = lazy(() => import("./pages/About"));
 const AIPage = lazy(() => import("./pages/AI"));
+const Auth = lazy(() => import("./pages/Auth"));
 import NotFound from "./pages/NotFound";
 import { ChatWidget } from "./components/EventaDentAI";
 
@@ -34,6 +35,7 @@ const App = () => (
                 <Route path="/speakers" element={<Speakers />} />
                 <Route path="/jobs" element={<Jobs />} />
                 <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/auth" element={<Auth />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/ai" element={<AIPage />} />
                 <Route path="*" element={<NotFound />} />

@@ -1,170 +1,152 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lock, Eye, EyeOff, Shield } from 'lucide-react';
+import { Shield, LogOut, Loader2, Sparkles } from 'lucide-react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { toast } from '@/hooks/use-toast';
 
-const ADMIN_CREDENTIALS = {
-  username: 'admin',
-  password: 'EventaDent2024!',
-};
-
-const SESSION_KEY = 'admin-authenticated';
-const REMEMBER_KEY = 'admin-remember-me';
-
-export const isAdminAuthenticated = (): boolean => {
-  return sessionStorage.getItem(SESSION_KEY) === 'true' || localStorage.getItem(SESSION_KEY) === 'true';
-};
-
-export const logoutAdmin = () => {
-  sessionStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(REMEMBER_KEY);
+export const logoutAdmin = async () => {
+  await supabase.auth.signOut();
 };
 
 interface AdminLoginGateProps {
   children: React.ReactNode;
 }
 
+type AccessState = 'loading' | 'unauthenticated' | 'not_admin' | 'admin';
+
 const AdminLoginGate = ({ children }: AdminLoginGateProps) => {
-  const [authenticated, setAuthenticated] = useState(isAdminAuthenticated);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(localStorage.getItem(REMEMBER_KEY) === 'true');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const [state, setState] = useState<AccessState>('loading');
+  const [session, setSession] = useState<Session | null>(null);
+  const [claiming, setClaiming] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    // Simulate slight delay for UX
-    await new Promise((r) => setTimeout(r, 400));
-
-    if (
-      username === ADMIN_CREDENTIALS.username &&
-      password === ADMIN_CREDENTIALS.password
-    ) {
-      if (rememberMe) {
-        localStorage.setItem(SESSION_KEY, 'true');
-        localStorage.setItem(REMEMBER_KEY, 'true');
-      } else {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-      }
-      setAuthenticated(true);
-    } else {
-      setError('Invalid username or password');
+  const checkAdmin = async (currentSession: Session | null) => {
+    if (!currentSession) {
+      setState('unauthenticated');
+      return;
     }
-    setLoading(false);
+    const { data, error } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', currentSession.user.id)
+      .eq('role', 'admin')
+      .maybeSingle();
+    if (error) {
+      console.error('role check failed', error);
+      setState('not_admin');
+      return;
+    }
+    setState(data ? 'admin' : 'not_admin');
   };
 
-  if (authenticated) {
-    return <>{children}</>;
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+      // Defer DB call to avoid auth callback deadlock
+      setTimeout(() => checkAdmin(newSession), 0);
+    });
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
+      setSession(s);
+      checkAdmin(s);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const claimAdmin = async () => {
+    setClaiming(true);
+    try {
+      const { data, error } = await supabase.rpc('claim_first_admin');
+      if (error) throw error;
+      if (data === true) {
+        toast({ title: 'You are now the admin', description: 'Welcome.' });
+        await checkAdmin(session);
+      } else {
+        toast({
+          title: 'Admin already exists',
+          description: 'Ask an existing admin to grant you access.',
+          variant: 'destructive',
+        });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to claim admin';
+      toast({ title: 'Error', description: msg, variant: 'destructive' });
+    } finally {
+      setClaiming(false);
+    }
+  };
+
+  if (state === 'loading') {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
 
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <div className="rounded-2xl border border-border bg-card p-8 shadow-xl">
-          <div className="flex flex-col items-center gap-3 mb-8">
-            <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center">
+  if (state === 'unauthenticated') {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md"
+        >
+          <div className="glass glass-card rounded-2xl p-8 text-center">
+            <div className="mx-auto h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Shield className="h-7 w-7 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground">Admin Access</h1>
-            <p className="text-sm text-muted-foreground text-center">
-              Enter your credentials to access the dashboard
+            <h1 className="font-display text-2xl mb-2">Admin access</h1>
+            <p className="text-sm text-muted-foreground mb-6">
+              You need to sign in to view the dashboard.
+            </p>
+            <Button className="w-full" onClick={() => navigate('/auth')}>
+              Go to sign in
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (state === 'not_admin') {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md"
+        >
+          <div className="glass glass-card rounded-2xl p-8 text-center">
+            <div className="mx-auto h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <Sparkles className="h-7 w-7 text-primary" />
+            </div>
+            <h1 className="font-display text-2xl mb-2">Not an admin</h1>
+            <p className="text-sm text-muted-foreground mb-6">
+              Signed in as <span className="font-medium">{session?.user.email}</span>. If you are the
+              project owner setting this up for the first time, you can claim the admin role now.
+            </p>
+            <div className="flex flex-col gap-2">
+              <Button onClick={claimAdmin} disabled={claiming}>
+                {claiming ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Claim admin role'}
+              </Button>
+              <Button variant="outline" onClick={logoutAdmin}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Sign out
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-4">
+              The claim is only available until the first admin exists.
             </p>
           </div>
+        </motion.div>
+      </div>
+    );
+  }
 
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <div className="relative">
-                <Input
-                  id="username"
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter username"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  autoComplete="current-password"
-                  className="pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="remember-me"
-                checked={rememberMe}
-                onCheckedChange={(checked) => setRememberMe(checked === true)}
-              />
-              <Label htmlFor="remember-me" className="text-sm font-normal text-muted-foreground cursor-pointer">
-                Remember me
-              </Label>
-            </div>
-
-            {error && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-sm text-destructive text-center"
-              >
-                {error}
-              </motion.p>
-            )}
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? (
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                >
-                  <Lock className="h-4 w-4" />
-                </motion.div>
-              ) : (
-                <>
-                  <Lock className="h-4 w-4 mr-2" />
-                  Sign In
-                </>
-              )}
-            </Button>
-          </form>
-        </div>
-      </motion.div>
-    </div>
-  );
+  return <>{children}</>;
 };
 
 export default AdminLoginGate;
