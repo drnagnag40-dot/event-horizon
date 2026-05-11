@@ -99,6 +99,7 @@ export type Database = {
           confidence: number | null
           country: string | null
           created_at: string
+          dedup_key: string | null
           description: string | null
           end_date: string | null
           id: string
@@ -118,6 +119,7 @@ export type Database = {
           confidence?: number | null
           country?: string | null
           created_at?: string
+          dedup_key?: string | null
           description?: string | null
           end_date?: string | null
           id?: string
@@ -137,6 +139,7 @@ export type Database = {
           confidence?: number | null
           country?: string | null
           created_at?: string
+          dedup_key?: string | null
           description?: string | null
           end_date?: string | null
           id?: string
@@ -161,6 +164,7 @@ export type Database = {
           confidence: number | null
           country: string | null
           created_at: string
+          dedup_key: string | null
           description: string | null
           id: string
           job_type: string | null
@@ -179,6 +183,7 @@ export type Database = {
           confidence?: number | null
           country?: string | null
           created_at?: string
+          dedup_key?: string | null
           description?: string | null
           id?: string
           job_type?: string | null
@@ -197,6 +202,7 @@ export type Database = {
           confidence?: number | null
           country?: string | null
           created_at?: string
+          dedup_key?: string | null
           description?: string | null
           id?: string
           job_type?: string | null
