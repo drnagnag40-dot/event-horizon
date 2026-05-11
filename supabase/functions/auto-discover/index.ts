@@ -251,13 +251,46 @@ ${scrapeContext || "(no scrape results)"}`;
     const jobs: DiscoveredJob[] = jobResult?.jobs ?? [];
     log.push({ step: "ai_jobs", count: jobs.length });
 
-    // 4. Insert events
+    // Normalization helpers for dedup
+    const normalize = (s?: string | null) =>
+      (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const normalizeUrl = (u?: string | null) => {
+      if (!u) return null;
+      try {
+        const url = new URL(u);
+        return (url.host + url.pathname).toLowerCase().replace(/\/+$/, "");
+      } catch {
+        return u.toLowerCase().replace(/\/+$/, "");
+      }
+    };
+    const eventKey = (e: DiscoveredEvent) =>
+      normalize(e.title) + "|" + normalize(e.city || e.location || e.country || "");
+    const jobKey = (j: DiscoveredJob) =>
+      normalize(j.title) + "|" + normalize(j.company || "") + "|" +
+      normalize(j.city || j.location || j.country || "");
+
+    // 4. Upsert events with dedup (source_url OR dedup_key)
     let eventsPublished = 0;
     let eventsQueued = 0;
+    let eventsDuped = 0;
+    const seenEventKeys = new Set<string>();
     for (const ev of events) {
       if (!ev.title) continue;
+      const key = eventKey(ev);
+      if (seenEventKeys.has(key)) { eventsDuped++; continue; }
+      seenEventKeys.add(key);
+
+      const normSource = normalizeUrl(ev.source_url);
+      // Look up existing match by dedup_key or source_url
+      const { data: existing } = await supabase
+        .from("discovered_events")
+        .select("id, description, start_date, end_date, city, country, location, category, registration_url, source_url, image_url")
+        .or(`dedup_key.eq.${key},source_url.eq.${ev.source_url ?? "__none__"}`)
+        .limit(1)
+        .maybeSingle();
+
       const status = moderationRequired || (ev.confidence ?? 0.7) < 0.55 ? "queued" : "published";
-      const { error } = await supabase.from("discovered_events").insert({
+      const payload = {
         title: ev.title,
         description: ev.description ?? null,
         start_date: ev.start_date && /^\d{4}-\d{2}-\d{2}$/.test(ev.start_date) ? ev.start_date : null,
@@ -269,22 +302,51 @@ ${scrapeContext || "(no scrape results)"}`;
         registration_url: ev.registration_url ?? null,
         source_url: ev.source_url ?? null,
         confidence: ev.confidence ?? null,
+        dedup_key: key,
         status,
         raw: ev,
-      });
-      if (!error) {
-        if (status === "published") eventsPublished++;
-        else eventsQueued++;
+      };
+
+      if (existing) {
+        // Merge: fill in any null fields from existing with new data
+        const merged: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(payload)) {
+          if (v !== null && v !== undefined && v !== "") merged[k] = v;
+        }
+        await supabase.from("discovered_events").update(merged).eq("id", existing.id);
+        eventsDuped++;
+      } else {
+        const { error } = await supabase.from("discovered_events").insert(payload);
+        if (!error) {
+          if (status === "published") eventsPublished++;
+          else eventsQueued++;
+        } else if (error.code === "23505") {
+          eventsDuped++;
+        }
       }
+      void normSource;
     }
 
-    // 5. Insert jobs
+    // 5. Upsert jobs with dedup
     let jobsPublished = 0;
     let jobsQueued = 0;
+    let jobsDuped = 0;
+    const seenJobKeys = new Set<string>();
     for (const job of jobs) {
       if (!job.title) continue;
+      const key = jobKey(job);
+      if (seenJobKeys.has(key)) { jobsDuped++; continue; }
+      seenJobKeys.add(key);
+
+      const { data: existing } = await supabase
+        .from("discovered_jobs")
+        .select("id")
+        .or(`dedup_key.eq.${key},source_url.eq.${job.source_url ?? "__none__"}`)
+        .limit(1)
+        .maybeSingle();
+
       const status = moderationRequired || (job.confidence ?? 0.7) < 0.55 ? "queued" : "published";
-      const { error } = await supabase.from("discovered_jobs").insert({
+      const payload = {
         title: job.title,
         company: job.company ?? null,
         city: job.city ?? null,
@@ -296,14 +358,30 @@ ${scrapeContext || "(no scrape results)"}`;
         apply_url: job.apply_url ?? null,
         source_url: job.source_url ?? null,
         confidence: job.confidence ?? null,
+        dedup_key: key,
         status,
         raw: job,
-      });
-      if (!error) {
-        if (status === "published") jobsPublished++;
-        else jobsQueued++;
+      };
+
+      if (existing) {
+        const merged: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(payload)) {
+          if (v !== null && v !== undefined && v !== "") merged[k] = v;
+        }
+        await supabase.from("discovered_jobs").update(merged).eq("id", existing.id);
+        jobsDuped++;
+      } else {
+        const { error } = await supabase.from("discovered_jobs").insert(payload);
+        if (!error) {
+          if (status === "published") jobsPublished++;
+          else jobsQueued++;
+        } else if (error.code === "23505") {
+          jobsDuped++;
+        }
       }
     }
+
+    log.push({ step: "dedup", events_duped: eventsDuped, jobs_duped: jobsDuped });
 
     await supabase
       .from("automation_runs")
