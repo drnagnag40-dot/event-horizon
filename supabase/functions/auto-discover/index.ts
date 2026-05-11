@@ -171,9 +171,59 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const triggerSource = req.method === "POST"
-    ? (await req.clone().json().catch(() => ({}))).trigger ?? "manual"
-    : "cron";
+  // ===== Authorization: accept cron secret OR admin user JWT =====
+  const cronHeader = req.headers.get("x-cron-secret");
+  let authorized = false;
+  let triggerSource = "manual";
+
+  if (cronHeader) {
+    const { data: cfg } = await supabase
+      .from("internal_config")
+      .select("cron_secret")
+      .eq("id", 1)
+      .maybeSingle();
+    if (cfg?.cron_secret && cronHeader === cfg.cron_secret) {
+      authorized = true;
+      triggerSource = "cron";
+    }
+  }
+
+  if (!authorized) {
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.slice(7);
+      const userClient = createClient(
+        SUPABASE_URL,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const { data: userData } = await userClient.auth.getUser(token);
+      const uid = userData?.user?.id;
+      if (uid) {
+        const { data: isAdmin } = await supabase.rpc("has_role", {
+          _user_id: uid,
+          _role: "admin",
+        });
+        if (isAdmin === true) {
+          authorized = true;
+        }
+      }
+    }
+  }
+
+  if (!authorized) {
+    return new Response(
+      JSON.stringify({ success: false, error: "Unauthorized" }),
+      { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+
+  if (req.method === "POST") {
+    try {
+      const body = await req.clone().json().catch(() => ({}));
+      if (body?.trigger) triggerSource = String(body.trigger);
+    } catch { /* ignore */ }
+  }
 
   // Create run row
   const { data: runRow } = await supabase
