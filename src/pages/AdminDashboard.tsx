@@ -186,9 +186,9 @@ const AdminDashboard = () => {
     setEditingEvent(null);
   };
 
-  const handleLogout = () => {
-    logoutAdmin();
-    window.location.reload();
+  const handleLogout = async () => {
+    await logoutAdmin();
+    window.location.href = '/auth';
   };
 
   return (
