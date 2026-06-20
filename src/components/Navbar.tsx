@@ -60,6 +60,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <LanguageSwitcher />
           <motion.button
             onClick={(e) => toggleTheme(e)}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             className="p-2 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
             transition={{ duration: 0.3 }}
