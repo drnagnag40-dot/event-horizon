@@ -185,11 +185,11 @@ export default function Speakers() {
       <SEO
         title={t('speakers.pageTitle')}
         description={t('speakers.pageDescription')}
-        canonical="https://eventadent.com/speakers"
+        canonical="https://eventadent.lovable.app/speakers"
         keywords="dental speakers, keynote dentists, dental conference speakers, dental professionals, dental thought leaders"
         jsonLd={[
-          collectionPageJsonLd({ name: 'Dental Speakers Directory', description: t('speakers.pageDescription'), url: 'https://eventadent.com/speakers', itemCount: allSpeakers.length }),
-          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Speakers', url: 'https://eventadent.com/speakers' }]),
+          collectionPageJsonLd({ name: 'Dental Speakers Directory', description: t('speakers.pageDescription'), url: 'https://eventadent.lovable.app/speakers', itemCount: allSpeakers.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.lovable.app' }, { name: 'Speakers', url: 'https://eventadent.lovable.app/speakers' }]),
           ...allSpeakers.filter(s => s.isFeatured).slice(0, 5).map(s => speakerJsonLd(s)),
         ]}
       />
@@ -247,6 +247,10 @@ export default function Speakers() {
         </div>
 
         {/* Grid */}
+        <h2 className="font-display text-xl font-semibold text-foreground mb-4">
+          {selectedSpecialty === 'All' ? 'All speakers' : `${selectedSpecialty} speakers`}
+          <span className="ml-2 text-sm font-normal text-muted-foreground">({filtered.length})</span>
+        </h2>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
           layout

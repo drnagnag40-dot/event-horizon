@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-const SITE_URL = "https://eventadent.com";
+const SITE_URL = "https://eventadent.lovable.app";
 const LANGUAGES = ["en", "fr", "es", "ar"];
 const today = new Date().toISOString().split("T")[0];
 
@@ -41,7 +41,9 @@ export function generateSitemap(
     { loc: `${SITE_URL}/`, changefreq: "daily", priority: "1.0", lastmod: today },
     { loc: `${SITE_URL}/blog`, changefreq: "weekly", priority: "0.8", lastmod: today },
     { loc: `${SITE_URL}/jobs`, changefreq: "daily", priority: "0.8", lastmod: today },
-    { loc: `${SITE_URL}/speakers`, changefreq: "weekly", priority: "0.7", lastmod: today }
+    { loc: `${SITE_URL}/speakers`, changefreq: "weekly", priority: "0.7", lastmod: today },
+    { loc: `${SITE_URL}/about`, changefreq: "monthly", priority: "0.6", lastmod: today },
+    { loc: `${SITE_URL}/ai`, changefreq: "monthly", priority: "0.6", lastmod: today }
   );
 
   // Event pages

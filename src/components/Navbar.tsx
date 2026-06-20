@@ -53,13 +53,14 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <Link to="/about" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Info className="w-4 h-4" /> About
           </Link>
-          <button onClick={onSearchClick} className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2">
+          <button onClick={onSearchClick} aria-label="Open search" className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg bg-muted/50 flex items-center gap-2">
             {t('nav.search')}
             <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">⌘K</kbd>
           </button>
           <LanguageSwitcher />
           <motion.button
             onClick={(e) => toggleTheme(e)}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             className="p-2 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
             transition={{ duration: 0.3 }}
@@ -88,6 +89,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <LanguageSwitcher compact />
           <motion.button
             onClick={(e) => toggleTheme(e)}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
             transition={{ duration: 0.3 }}
@@ -104,10 +106,10 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
               </motion.div>
             </AnimatePresence>
           </motion.button>
-          <button onClick={onSearchClick} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
+          <button onClick={onSearchClick} aria-label="Open search" className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
             <Search className="w-4 h-4 text-foreground" />
           </button>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
             {menuOpen ? <X className="w-4 h-4 text-foreground" /> : <Menu className="w-4 h-4 text-foreground" />}
           </button>
         </div>

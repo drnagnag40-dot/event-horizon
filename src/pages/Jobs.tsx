@@ -46,11 +46,11 @@ export default function Jobs() {
       <SEO
         title="Dental Jobs — Find Dental Careers Worldwide"
         description="Browse 100+ dental job opportunities: clinical positions, practice management, academic research, and industry roles across 30+ countries."
-        canonical="https://eventadent.com/jobs"
+        canonical="https://eventadent.lovable.app/jobs"
         keywords="dental jobs, dentist careers, dental hygienist jobs, dental practice manager, dental industry careers, orthodontist positions"
         jsonLd={[
-          collectionPageJsonLd({ name: 'Dental Job Board', description: 'Find dental careers worldwide', url: 'https://eventadent.com/jobs', itemCount: jobs.length }),
-          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Jobs', url: 'https://eventadent.com/jobs' }]),
+          collectionPageJsonLd({ name: 'Dental Job Board', description: 'Find dental careers worldwide', url: 'https://eventadent.lovable.app/jobs', itemCount: jobs.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.lovable.app' }, { name: 'Jobs', url: 'https://eventadent.lovable.app/jobs' }]),
           ...(featuredJobs.slice(0, 5).map(j => jobPostingJsonLd(j))),
         ]}
       />
@@ -106,7 +106,7 @@ export default function Jobs() {
                 className="w-full pl-11 pr-4 py-3 rounded-xl bg-card border border-border text-foreground text-sm placeholder:text-muted-foreground outline-none focus:border-primary/50 transition-colors"
               />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted/50">
+                <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted/50">
                   <X className="w-3.5 h-3.5 text-muted-foreground" />
                 </button>
               )}
@@ -148,9 +148,13 @@ export default function Jobs() {
             </div>
           ) : (
             <div className="space-y-4">
+              {featuredJobs.length > 0 && (
+                <h2 className="font-display text-xl font-semibold text-foreground sr-only">Featured jobs</h2>
+              )}
               {featuredJobs.map((job, i) => (
                 <JobCard key={job.id} job={job} index={i} onSelect={setSelectedJob} featured isFavorite={isFavorite(job.id)} onToggleFavorite={toggleFavorite} />
               ))}
+              <h2 className="font-display text-xl font-semibold text-foreground sr-only">All open positions</h2>
               {regularJobs.map((job, i) => (
                 <JobCard key={job.id} job={job} index={i + featuredJobs.length} onSelect={setSelectedJob} isFavorite={isFavorite(job.id)} onToggleFavorite={toggleFavorite} />
               ))}
@@ -241,6 +245,8 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
                 className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
                 whileTap={{ scale: 0.8 }}
                 title={isFavorite ? 'Remove from saved' : 'Save job'}
+                aria-label={isFavorite ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+                aria-pressed={isFavorite}
               >
                 <Heart
                   className={`w-4 h-4 transition-colors ${isFavorite ? 'text-destructive fill-destructive' : 'text-muted-foreground'}`}
@@ -295,10 +301,12 @@ function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
               className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
               whileTap={{ scale: 0.8 }}
               title={isFavorite ? 'Remove from saved' : 'Save job'}
+              aria-label={isFavorite ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+              aria-pressed={isFavorite}
             >
               <Heart className={`w-5 h-5 transition-colors ${isFavorite ? 'text-destructive fill-destructive' : 'text-muted-foreground'}`} />
             </motion.button>
-            <button onClick={onClose} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+            <button onClick={onClose} aria-label="Close job details" className="p-2 rounded-full hover:bg-muted/50 transition-colors">
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>

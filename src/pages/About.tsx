@@ -49,24 +49,24 @@ export default function About() {
     <>
       <SEO
         title="About EventaDent — Our Mission to Connect Dental Professionals"
-        description="EventaDent is the world's leading platform for discovering dental conferences, workshops, and career opportunities. Learn about our mission, team, and the technology powering dental event discovery."
-        canonical="https://eventadent.com/about"
+        description="EventaDent is the leading platform for discovering dental conferences, workshops, and career opportunities worldwide."
+        canonical="https://eventadent.lovable.app/about"
         keywords="about eventadent, dental conference platform, dental event discovery, dental community, dental careers platform"
         jsonLd={[
           breadcrumbJsonLd([
-            { name: 'Home', url: 'https://eventadent.com' },
-            { name: 'About', url: 'https://eventadent.com/about' },
+            { name: 'Home', url: 'https://eventadent.lovable.app' },
+            { name: 'About', url: 'https://eventadent.lovable.app/about' },
           ]),
           {
             '@context': 'https://schema.org',
             '@type': 'AboutPage',
             name: 'About EventaDent',
             description: 'Learn about EventaDent\'s mission to connect dental professionals with the best conferences, workshops, and career opportunities worldwide.',
-            url: 'https://eventadent.com/about',
+            url: 'https://eventadent.lovable.app/about',
             mainEntity: {
               '@type': 'Organization',
               name: 'EventaDent',
-              url: 'https://eventadent.com',
+              url: 'https://eventadent.lovable.app',
               description: 'The world\'s leading platform for dental event discovery and dental career opportunities.',
               foundingDate: '2024',
               sameAs: ['https://linkedin.com/company/eventadent', 'https://twitter.com/eventadent'],
