@@ -301,10 +301,12 @@ function JobDetailModal({ job, onClose, isFavorite, onToggleFavorite }: {
               className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
               whileTap={{ scale: 0.8 }}
               title={isFavorite ? 'Remove from saved' : 'Save job'}
+              aria-label={isFavorite ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+              aria-pressed={isFavorite}
             >
               <Heart className={`w-5 h-5 transition-colors ${isFavorite ? 'text-destructive fill-destructive' : 'text-muted-foreground'}`} />
             </motion.button>
-            <button onClick={onClose} className="p-2 rounded-full hover:bg-muted/50 transition-colors">
+            <button onClick={onClose} aria-label="Close job details" className="p-2 rounded-full hover:bg-muted/50 transition-colors">
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
