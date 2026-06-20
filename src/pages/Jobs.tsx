@@ -148,9 +148,13 @@ export default function Jobs() {
             </div>
           ) : (
             <div className="space-y-4">
+              {featuredJobs.length > 0 && (
+                <h2 className="font-display text-xl font-semibold text-foreground sr-only">Featured jobs</h2>
+              )}
               {featuredJobs.map((job, i) => (
                 <JobCard key={job.id} job={job} index={i} onSelect={setSelectedJob} featured isFavorite={isFavorite(job.id)} onToggleFavorite={toggleFavorite} />
               ))}
+              <h2 className="font-display text-xl font-semibold text-foreground sr-only">All open positions</h2>
               {regularJobs.map((job, i) => (
                 <JobCard key={job.id} job={job} index={i + featuredJobs.length} onSelect={setSelectedJob} isFavorite={isFavorite(job.id)} onToggleFavorite={toggleFavorite} />
               ))}
