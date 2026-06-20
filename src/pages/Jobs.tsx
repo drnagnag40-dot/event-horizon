@@ -245,6 +245,8 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
                 className="p-2 rounded-full hover:bg-destructive/10 transition-colors"
                 whileTap={{ scale: 0.8 }}
                 title={isFavorite ? 'Remove from saved' : 'Save job'}
+                aria-label={isFavorite ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+                aria-pressed={isFavorite}
               >
                 <Heart
                   className={`w-4 h-4 transition-colors ${isFavorite ? 'text-destructive fill-destructive' : 'text-muted-foreground'}`}
