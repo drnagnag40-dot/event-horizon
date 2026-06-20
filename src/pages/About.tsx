@@ -49,7 +49,7 @@ export default function About() {
     <>
       <SEO
         title="About EventaDent — Our Mission to Connect Dental Professionals"
-        description="EventaDent is the world's leading platform for discovering dental conferences, workshops, and career opportunities. Learn about our mission, team, and the technology powering dental event discovery."
+        description="EventaDent is the leading platform for discovering dental conferences, workshops, and career opportunities worldwide."
         canonical="https://eventadent.lovable.app/about"
         keywords="about eventadent, dental conference platform, dental event discovery, dental community, dental careers platform"
         jsonLd={[
