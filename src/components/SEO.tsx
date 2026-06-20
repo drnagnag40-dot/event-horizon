@@ -19,7 +19,7 @@ interface SEOProps {
 
 const SITE_NAME = 'EventaDent';
 const SITE_URL = 'https://eventadent.lovable.app';
-const DEFAULT_OG_IMAGE = 'https://lovable.dev/opengraph-image-p98pqg.png';
+const DEFAULT_OG_IMAGE: string | undefined = undefined;
 const SUPPORTED_LANGS = ['en', 'fr', 'es', 'ar'];
 
 export default function SEO({
