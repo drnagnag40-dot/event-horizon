@@ -247,6 +247,10 @@ export default function Speakers() {
         </div>
 
         {/* Grid */}
+        <h2 className="font-display text-xl font-semibold text-foreground mb-4">
+          {selectedSpecialty === 'All' ? 'All speakers' : `${selectedSpecialty} speakers`}
+          <span className="ml-2 text-sm font-normal text-muted-foreground">({filtered.length})</span>
+        </h2>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
           layout
