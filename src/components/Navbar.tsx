@@ -89,6 +89,7 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <LanguageSwitcher compact />
           <motion.button
             onClick={(e) => toggleTheme(e)}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors"
             whileTap={{ scale: 0.9, rotate: 180 }}
             transition={{ duration: 0.3 }}
@@ -105,10 +106,10 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
               </motion.div>
             </AnimatePresence>
           </motion.button>
-          <button onClick={onSearchClick} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
+          <button onClick={onSearchClick} aria-label="Open search" className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
             <Search className="w-4 h-4 text-foreground" />
           </button>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} className="p-2.5 rounded-full glass hover:bg-muted/40 transition-colors">
             {menuOpen ? <X className="w-4 h-4 text-foreground" /> : <Menu className="w-4 h-4 text-foreground" />}
           </button>
         </div>
