@@ -42,6 +42,26 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://eventadent.lovable.app/speakers?lang=ar" />
   </url>
   <url>
+    <loc>https://eventadent.lovable.app/about</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/about?lang=en" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eventadent.lovable.app/about?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://eventadent.lovable.app/about?lang=es" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://eventadent.lovable.app/about?lang=ar" />
+  </url>
+  <url>
+    <loc>https://eventadent.lovable.app/ai</loc>
+    <lastmod>2026-06-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/ai?lang=en" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://eventadent.lovable.app/ai?lang=fr" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://eventadent.lovable.app/ai?lang=es" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://eventadent.lovable.app/ai?lang=ar" />
+  </url>
+  <url>
     <loc>https://eventadent.lovable.app/?event=1</loc>
     <lastmod>2026-04-15</lastmod>
     <changefreq>weekly</changefreq>
