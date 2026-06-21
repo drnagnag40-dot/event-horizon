@@ -107,7 +107,7 @@ const Blog = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="Dental Blog — Event News, Tips & Industry Insights"
-        description="In-depth coverage, recommendations, and expert guides for dental conferences and the dental profession. Stay informed about events, CE credits, and industry trends."
+        description="In-depth guides, recommendations, and expert coverage of dental conferences, CE credits, and industry trends for dental professionals."
         canonical="https://eventadent.lovable.app/blog"
         keywords="dental blog, dental event news, dental conference tips, dental industry insights, dental CE guides"
         jsonLd={[
