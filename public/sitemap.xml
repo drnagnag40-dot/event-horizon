@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://eventadent.lovable.app/</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?lang=en" />
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/blog</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/blog?lang=en" />
@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/jobs</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/jobs?lang=en" />
@@ -33,7 +33,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/speakers</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/speakers?lang=en" />
@@ -43,7 +43,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/about</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/about?lang=en" />
@@ -53,7 +53,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/ai</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/ai?lang=en" />
@@ -263,7 +263,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=8</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=8?lang=en" />
@@ -273,7 +273,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s9</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s9?lang=en" />
@@ -283,7 +283,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s10</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s10?lang=en" />
@@ -293,7 +293,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=9</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=9?lang=en" />
@@ -303,7 +303,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s11</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s11?lang=en" />
@@ -313,7 +313,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s11b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s11b?lang=en" />
@@ -323,7 +323,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=10</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=10?lang=en" />
@@ -333,7 +333,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s12</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s12?lang=en" />
@@ -343,7 +343,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s12b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s12b?lang=en" />
@@ -353,7 +353,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=12</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=12?lang=en" />
@@ -363,7 +363,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s15</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s15?lang=en" />
@@ -373,7 +373,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s15b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s15b?lang=en" />
@@ -383,7 +383,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=15</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=15?lang=en" />
@@ -393,7 +393,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s18</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s18?lang=en" />
@@ -403,7 +403,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=16</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=16?lang=en" />
@@ -413,7 +413,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s19</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s19?lang=en" />
@@ -423,7 +423,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s20</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s20?lang=en" />
@@ -433,7 +433,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=17</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=17?lang=en" />
@@ -443,7 +443,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s21</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s21?lang=en" />
@@ -453,7 +453,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s21b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s21b?lang=en" />
@@ -463,7 +463,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=19</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=19?lang=en" />
@@ -473,7 +473,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s23</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s23?lang=en" />
@@ -483,7 +483,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s23b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s23b?lang=en" />
@@ -493,7 +493,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=20</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=20?lang=en" />
@@ -503,7 +503,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s24</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s24?lang=en" />
@@ -513,7 +513,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s24b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s24b?lang=en" />
@@ -523,7 +523,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=21</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=21?lang=en" />
@@ -533,7 +533,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s25</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s25?lang=en" />
@@ -543,7 +543,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s25b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s25b?lang=en" />
@@ -553,7 +553,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=23</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=23?lang=en" />
@@ -563,7 +563,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s27</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s27?lang=en" />
@@ -573,7 +573,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s27b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s27b?lang=en" />
@@ -583,7 +583,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=24</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=24?lang=en" />
@@ -593,7 +593,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s28</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s28?lang=en" />
@@ -603,7 +603,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s28b</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s28b?lang=en" />
@@ -613,7 +613,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=25</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=25?lang=en" />
@@ -623,7 +623,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s29</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s29?lang=en" />
@@ -633,7 +633,7 @@
   </url>
   <url>
     <loc>https://eventadent.lovable.app/?event=s30</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-06-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://eventadent.lovable.app/?event=s30?lang=en" />
