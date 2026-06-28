@@ -1,8 +1,9 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { Search, ArrowDown, Map, Mail, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import NewsletterSubscription from './NewsletterSubscription';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const GlobeScene = lazy(() => import('./GlobeScene'));
 
@@ -10,19 +11,22 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
   const [showNewsletter, setShowNewsletter] = useState(false);
   const { t } = useTranslation();
   const { scrollY } = useScroll();
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useReducedMotion();
+  const lite = isMobile || prefersReducedMotion;
 
-  // Parallax transforms — different speeds create depth
-  const bgY = useTransform(scrollY, [0, 800], [0, 200]);
-  const globeY = useTransform(scrollY, [0, 800], [0, 150]);
-  const globeScale = useTransform(scrollY, [0, 600], [1, 1.15]);
-  const contentY = useTransform(scrollY, [0, 800], [0, -80]);
-  const contentOpacity = useTransform(scrollY, [0, 400], [1, 0]);
-  const statsY = useTransform(scrollY, [0, 800], [0, -40]);
+  // Parallax transforms — disabled on mobile/reduced-motion for performance
+  const bgY = useTransform(scrollY, [0, 800], [0, lite ? 0 : 200]);
+  const globeY = useTransform(scrollY, [0, 800], [0, lite ? 0 : 150]);
+  const globeScale = useTransform(scrollY, [0, 600], [1, lite ? 1 : 1.15]);
+  const contentY = useTransform(scrollY, [0, 800], [0, lite ? 0 : -80]);
+  const contentOpacity = useTransform(scrollY, [0, 400], [1, lite ? 1 : 0]);
+  const statsY = useTransform(scrollY, [0, 800], [0, lite ? 0 : -40]);
   const gradientOpacity = useTransform(scrollY, [0, 500], [0.3, 0.6]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background gradient layers — slowest parallax */}
+      {/* Background gradient layers */}
       <motion.div className="absolute inset-0 bg-background" style={{ y: bgY }} />
       <motion.div
         className="absolute inset-0"
@@ -33,11 +37,26 @@ export default function HeroSection({ onSearchClick, onMapClick }: { onSearchCli
         }}
       />
 
-      {/* Globe — mid-speed parallax */}
+      {/* Globe — full 3D on desktop, lightweight static image on mobile */}
       <motion.div className="absolute inset-0" style={{ y: globeY, scale: globeScale }}>
-        <Suspense fallback={null}>
-          <GlobeScene />
-        </Suspense>
+        {lite ? (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <img
+              src="/earth-texture.jpg"
+              alt=""
+              aria-hidden="true"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              className="w-[90vw] max-w-[480px] aspect-square object-cover rounded-full opacity-40 blur-[1px]"
+              style={{ maskImage: 'radial-gradient(circle, black 55%, transparent 75%)', WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 75%)' }}
+            />
+          </div>
+        ) : (
+          <Suspense fallback={null}>
+            <GlobeScene />
+          </Suspense>
+        )}
       </motion.div>
 
       <motion.div className="relative z-10 text-center px-6 max-w-5xl mx-auto" style={{ y: contentY, opacity: contentOpacity }}>
