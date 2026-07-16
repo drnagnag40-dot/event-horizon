@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "sdk_version": "0.22.2",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://snjjaprtsyfnhkgkxjdq.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "eventadent-mcp",
+      "version": "0.1.0",
+      "title": "EventaDent MCP"
+    },
+    "tools": [
+      {
+        "name": "search_events",
+        "title": "Search dental events",
+        "description": "Search EventaDent's dental conferences, congresses, and workshops by keyword, category, city, country, or date range. Returns published event data — title, dates, location, category, and detail URL.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "Free-text query matched against title, description, and location.",
+              "type": "string"
+            },
+            "category": {
+              "description": "Category filter e.g. 'orthodontics', 'implantology', 'cosmetic'.",
+              "type": "string"
+            },
+            "country": {
+              "description": "Country name filter (case-insensitive).",
+              "type": "string"
+            },
+            "city": {
+              "description": "City name filter (case-insensitive).",
+              "type": "string"
+            },
+            "from": {
+              "description": "ISO date; only include events starting on or after this date.",
+              "type": "string"
+            },
+            "to": {
+              "description": "ISO date; only include events starting on or before this date.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Max results (default 20).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "me",
+        "title": "Who am I",
+        "description": "Return the signed-in EventaDent user's basic profile (id, email) as seen by the MCP server. Useful to verify the OAuth connection is working.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_discovered_jobs",
+        "title": "List discovered dental jobs",
+        "description": "List dental job postings the EventaDent auto-discovery pipeline has surfaced. Filter by status ('queued', 'published', 'rejected') and limit.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "status": {
+              "description": "Filter by moderation status.",
+              "type": "string",
+              "enum": [
+                "queued",
+                "published",
+                "rejected"
+              ]
+            },
+            "limit": {
+              "description": "Max rows (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
