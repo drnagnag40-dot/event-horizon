@@ -14,6 +14,7 @@ const Jobs = lazy(() => import("./pages/Jobs"));
 const About = lazy(() => import("./pages/About"));
 const AIPage = lazy(() => import("./pages/AI"));
 const Auth = lazy(() => import("./pages/Auth"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 import NotFound from "./pages/NotFound";
 import { ChatWidget } from "./components/EventaDentAI";
 
@@ -38,6 +39,7 @@ const App = () => (
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/ai" element={<AIPage />} />
+                <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
