@@ -340,7 +340,7 @@ ${scrapeContext || "(no scrape results)"}`;
         .limit(1)
         .maybeSingle();
 
-      const status = moderationRequired || (ev.confidence ?? 0.7) < 0.55 ? "queued" : "published";
+      const status = moderationRequired || (ev.confidence ?? 0.7) < confidenceThreshold ? "queued" : "published";
       const payload = {
         title: ev.title,
         description: ev.description ?? null,
@@ -396,7 +396,7 @@ ${scrapeContext || "(no scrape results)"}`;
         .limit(1)
         .maybeSingle();
 
-      const status = moderationRequired || (job.confidence ?? 0.7) < 0.55 ? "queued" : "published";
+      const status = moderationRequired || (job.confidence ?? 0.7) < confidenceThreshold ? "queued" : "published";
       const payload = {
         title: job.title,
         company: job.company ?? null,

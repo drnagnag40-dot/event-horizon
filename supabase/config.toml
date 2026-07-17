@@ -2,3 +2,13 @@ project_id = "snjjaprtsyfnhkgkxjdq"
 
 [functions.auto-discover]
 verify_jwt = false
+
+[functions.ai-blog-writer]
+verify_jwt = false
+
+[functions.cleanup-expired]
+verify_jwt = false
+
+[functions.newsletter-digest]
+verify_jwt = false
+
