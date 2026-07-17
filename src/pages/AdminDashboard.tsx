@@ -30,6 +30,7 @@ import { SpeakerProfile, SPEAKER_PROFILES } from '@/data/speakers';
 import { JobListing, MOCK_JOBS } from '@/data/jobs';
 import JobsManager from '@/components/admin/JobsManager';
 import AutomationManager from '@/components/admin/AutomationManager';
+import AutomationInsights from '@/components/admin/AutomationInsights';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -281,6 +282,7 @@ const AdminDashboard = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
+          <AutomationInsights />
           <AutomationManager />
         </motion.div>
 
