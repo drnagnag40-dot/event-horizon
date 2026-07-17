@@ -67,6 +67,10 @@ export type Database = {
       }
       automation_settings: {
         Row: {
+          blog_automation_enabled: boolean
+          cleanup_enabled: boolean
+          confidence_threshold: number
+          digest_enabled: boolean
           enabled: boolean
           id: number
           max_per_run: number
@@ -75,6 +79,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          blog_automation_enabled?: boolean
+          cleanup_enabled?: boolean
+          confidence_threshold?: number
+          digest_enabled?: boolean
           enabled?: boolean
           id?: number
           max_per_run?: number
@@ -83,6 +91,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          blog_automation_enabled?: boolean
+          cleanup_enabled?: boolean
+          confidence_threshold?: number
+          digest_enabled?: boolean
           enabled?: boolean
           id?: number
           max_per_run?: number
@@ -215,6 +227,51 @@ export type Database = {
         }
         Relationships: []
       }
+      generated_blog_posts: {
+        Row: {
+          content_md: string
+          cover_image_url: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          published_at: string | null
+          slug: string
+          source: Json | null
+          status: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content_md: string
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published_at?: string | null
+          slug: string
+          source?: Json | null
+          status?: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content_md?: string
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published_at?: string | null
+          slug?: string
+          source?: Json | null
+          status?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       internal_config: {
         Row: {
           cron_secret: string
@@ -230,6 +287,48 @@ export type Database = {
           cron_secret?: string
           id?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      newsletter_digests: {
+        Row: {
+          content_html: string | null
+          content_md: string
+          created_at: string
+          event_ids: Json | null
+          id: string
+          job_ids: Json | null
+          period_end: string
+          period_start: string
+          sent_at: string | null
+          status: string
+          subject: string
+        }
+        Insert: {
+          content_html?: string | null
+          content_md: string
+          created_at?: string
+          event_ids?: Json | null
+          id?: string
+          job_ids?: Json | null
+          period_end: string
+          period_start: string
+          sent_at?: string | null
+          status?: string
+          subject: string
+        }
+        Update: {
+          content_html?: string | null
+          content_md?: string
+          created_at?: string
+          event_ids?: Json | null
+          id?: string
+          job_ids?: Json | null
+          period_end?: string
+          period_start?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
         }
         Relationships: []
       }
