@@ -284,6 +284,7 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <AutomationInsights />
+          <AutomationControlCenter />
           <AutomationManager />
         </motion.div>
 
