@@ -60,6 +60,7 @@ const AutomationInsights = () => {
   });
   const [avgConf, setAvgConf] = useState({ events: 0, jobs: 0 });
   const [loading, setLoading] = useState(true);
+  const [selectedRun, setSelectedRun] = useState<Run | null>(null);
 
   const load = async () => {
     setLoading(true);
