@@ -246,7 +246,12 @@ const AutomationInsights = () => {
               ? Math.max(1, Math.round((new Date(r.finished_at).getTime() - new Date(r.started_at).getTime()) / 1000))
               : null;
             return (
-              <motion.div key={r.id} layout className="glass rounded-lg p-3 text-sm">
+              <motion.button
+                key={r.id}
+                layout
+                onClick={() => setSelectedRun(r)}
+                className="w-full text-left glass rounded-lg p-3 text-sm press spring hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              >
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
                     <Badge variant={r.status === "success" ? "default" : r.status === "error" ? "destructive" : "secondary"}>
@@ -255,9 +260,12 @@ const AutomationInsights = () => {
                     <span className="font-mono text-xs text-muted-foreground">{r.trigger}</span>
                     <span className="font-medium">{new Date(r.started_at).toLocaleString()}</span>
                   </div>
-                  {duration !== null && (
-                    <span className="text-xs text-muted-foreground tabular-nums">{duration}s</span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {duration !== null && (
+                      <span className="text-xs text-muted-foreground tabular-nums">{duration}s</span>
+                    )}
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2 text-xs">
                   <span><span className="text-muted-foreground">Events found</span> · <b>{r.events_found}</b></span>
@@ -265,13 +273,126 @@ const AutomationInsights = () => {
                   <span className="text-amber-500">Queued · <b>{r.events_queued + r.jobs_queued}</b></span>
                   <span><span className="text-muted-foreground">Jobs found</span> · <b>{r.jobs_found}</b></span>
                 </div>
-                {r.error && <div className="mt-2 text-xs text-destructive">{r.error}</div>}
-              </motion.div>
+                {r.error && <div className="mt-2 text-xs text-destructive line-clamp-1">{r.error}</div>}
+              </motion.button>
             );
           })}
         </div>
       </div>
+
+      <RunDetailDrawer run={selectedRun} onClose={() => setSelectedRun(null)} />
     </section>
+  );
+};
+
+const DetailStat = ({ icon: Icon, label, value, tone }: { icon: any; label: string; value: string | number; tone?: string }) => (
+  <div className="glass rounded-xl p-3">
+    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+      <Icon className={`w-3.5 h-3.5 ${tone ?? "text-primary"}`} />
+      {label}
+    </div>
+    <div className="font-display text-2xl tabular-nums">{value}</div>
+  </div>
+);
+
+const RunDetailDrawer = ({ run, onClose }: { run: Run | null; onClose: () => void }) => {
+  const open = !!run;
+  const duration = run?.finished_at
+    ? Math.max(1, Math.round((new Date(run.finished_at).getTime() - new Date(run.started_at).getTime()) / 1000))
+    : null;
+  const totalFound = (run?.events_found ?? 0) + (run?.jobs_found ?? 0);
+  const totalPublished = (run?.events_published ?? 0) + (run?.jobs_published ?? 0);
+  const totalQueued = (run?.events_queued ?? 0) + (run?.jobs_queued ?? 0);
+  const skipped = totalFound - totalPublished - totalQueued;
+
+  return (
+    <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
+      <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
+        {run && (
+          <>
+            <SheetHeader className="mb-6">
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant={run.status === "success" ? "default" : run.status === "error" ? "destructive" : "secondary"}>
+                  {run.status}
+                </Badge>
+                <Badge variant="outline" className="font-mono text-[10px]">{run.trigger}</Badge>
+              </div>
+              <SheetTitle className="font-display text-2xl">Cron run detail</SheetTitle>
+              <SheetDescription className="font-mono text-[11px] break-all">{run.id}</SheetDescription>
+            </SheetHeader>
+
+            <div className="space-y-6">
+              <div className="glass rounded-xl p-4 space-y-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-muted-foreground"><Clock className="w-3.5 h-3.5" /> Started</span>
+                  <span>{new Date(run.started_at).toLocaleString()}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="w-3.5 h-3.5" /> Finished</span>
+                  <span>{run.finished_at ? new Date(run.finished_at).toLocaleString() : "—"}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-muted-foreground"><Hourglass className="w-3.5 h-3.5" /> Duration</span>
+                  <span className="tabular-nums">{duration !== null ? `${duration}s` : "in progress"}</span>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                  <Calendar className="w-3.5 h-3.5" /> Events
+                </h4>
+                <div className="grid grid-cols-3 gap-2">
+                  <DetailStat icon={Radio} label="Found" value={run.events_found} />
+                  <DetailStat icon={CheckCircle2} label="Published" value={run.events_published} tone="text-emerald-500" />
+                  <DetailStat icon={Clock} label="Queued" value={run.events_queued} tone="text-amber-500" />
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                  <Briefcase className="w-3.5 h-3.5" /> Jobs
+                </h4>
+                <div className="grid grid-cols-3 gap-2">
+                  <DetailStat icon={Radio} label="Found" value={run.jobs_found} />
+                  <DetailStat icon={CheckCircle2} label="Published" value={run.jobs_published} tone="text-emerald-500" />
+                  <DetailStat icon={Clock} label="Queued" value={run.jobs_queued} tone="text-amber-500" />
+                </div>
+              </div>
+
+              <div className="glass rounded-xl p-4 text-sm space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Total found</span>
+                  <span className="tabular-nums font-medium">{totalFound}</span>
+                </div>
+                <div className="flex items-center justify-between text-emerald-500">
+                  <span>Published</span>
+                  <span className="tabular-nums font-medium">{totalPublished}</span>
+                </div>
+                <div className="flex items-center justify-between text-amber-500">
+                  <span>Queued for review</span>
+                  <span className="tabular-nums font-medium">{totalQueued}</span>
+                </div>
+                {skipped > 0 && (
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span>Skipped / deduped</span>
+                    <span className="tabular-nums font-medium">{skipped}</span>
+                  </div>
+                )}
+              </div>
+
+              {run.error && (
+                <div className="glass rounded-xl p-4 border border-destructive/40">
+                  <div className="flex items-center gap-2 text-destructive font-medium text-sm mb-2">
+                    <AlertTriangle className="w-4 h-4" /> Surfaced error
+                  </div>
+                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words font-mono">{run.error}</pre>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 };
 
