@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Activity, CheckCircle2, AlertTriangle, Clock, Zap, TrendingUp, Loader2, PlayCircle } from "lucide-react";
+import { Activity, CheckCircle2, AlertTriangle, Clock, Zap, TrendingUp, Loader2, PlayCircle, ChevronRight, Calendar, Briefcase, Radio, Hourglass } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 type Run = {
   id: string;
