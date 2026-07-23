@@ -1,5 +1,6 @@
 // Auto-discover dental events & jobs using Lovable AI + Firecrawl, insert into DB.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { raiseAlert } from "../_shared/alerts.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
