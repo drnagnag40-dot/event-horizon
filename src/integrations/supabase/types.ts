@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      automation_alerts: {
+        Row: {
+          acknowledged: boolean
+          created_at: string
+          details: Json | null
+          id: string
+          message: string
+          severity: string
+          source: string
+        }
+        Insert: {
+          acknowledged?: boolean
+          created_at?: string
+          details?: Json | null
+          id?: string
+          message: string
+          severity?: string
+          source: string
+        }
+        Update: {
+          acknowledged?: boolean
+          created_at?: string
+          details?: Json | null
+          id?: string
+          message?: string
+          severity?: string
+          source?: string
+        }
+        Relationships: []
+      }
       automation_runs: {
         Row: {
           created_at: string
@@ -67,6 +97,8 @@ export type Database = {
       }
       automation_settings: {
         Row: {
+          alert_email: string | null
+          alerts_enabled: boolean
           blog_automation_enabled: boolean
           cleanup_enabled: boolean
           confidence_threshold: number
@@ -79,6 +111,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          alert_email?: string | null
+          alerts_enabled?: boolean
           blog_automation_enabled?: boolean
           cleanup_enabled?: boolean
           confidence_threshold?: number
@@ -91,6 +125,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          alert_email?: string | null
+          alerts_enabled?: boolean
           blog_automation_enabled?: boolean
           cleanup_enabled?: boolean
           confidence_threshold?: number
@@ -329,6 +365,51 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject?: string
+        }
+        Relationships: []
+      }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          event_interests: string[] | null
+          first_name: string | null
+          geographic_interest: string | null
+          id: string
+          last_name: string | null
+          notification_frequency: string | null
+          professional_role: string | null
+          status: string
+          unsubscribe_token: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          event_interests?: string[] | null
+          first_name?: string | null
+          geographic_interest?: string | null
+          id?: string
+          last_name?: string | null
+          notification_frequency?: string | null
+          professional_role?: string | null
+          status?: string
+          unsubscribe_token?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          event_interests?: string[] | null
+          first_name?: string | null
+          geographic_interest?: string | null
+          id?: string
+          last_name?: string | null
+          notification_frequency?: string | null
+          professional_role?: string | null
+          status?: string
+          unsubscribe_token?: string
+          updated_at?: string
         }
         Relationships: []
       }
