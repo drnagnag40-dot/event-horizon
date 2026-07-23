@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight } from 'lucide-react';
@@ -10,6 +10,7 @@ import Navbar from '@/components/Navbar';
 import AdBanner from '@/components/AdBanner';
 import RotatingAdSlot from '@/components/RotatingAdSlot';
 import SEO, { articleJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/components/SEO';
+import { supabase } from '@/integrations/supabase/client';
 
 const categoryColors: Record<string, string> = {
   'Event Coverage': 'hsl(245, 80%, 67%)',
@@ -24,17 +25,52 @@ const Blog = () => {
   const articleSlug = searchParams.get('article');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [aiArticles, setAiArticles] = useState<BlogArticle[]>([]);
+
+  // Load AI-generated posts from Lovable Cloud so ai-blog-writer output appears in the feed.
+  useEffect(() => {
+    supabase
+      .from('generated_blog_posts')
+      .select('id, title, slug, excerpt, content_md, cover_image_url, tags, published_at, created_at')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .limit(50)
+      .then(({ data }) => {
+        if (!data) return;
+        const mapped: BlogArticle[] = data.map((p: any) => ({
+          id: p.id,
+          title: p.title,
+          slug: p.slug,
+          excerpt: p.excerpt ?? '',
+          content: p.content_md ?? '',
+          coverImage: p.cover_image_url ?? '',
+          author: 'EventaDent AI',
+          authorAvatar: '',
+          publishedAt: p.published_at ?? p.created_at,
+          category: 'Industry News',
+          tags: p.tags ?? [],
+          relatedEventIds: [],
+          isPublished: true,
+          readTimeMinutes: Math.max(3, Math.round((p.content_md?.length ?? 800) / 900)),
+        }));
+        setAiArticles(mapped);
+      });
+  }, []);
 
   const articles = useMemo(() => {
+    let base: BlogArticle[] = MOCK_ARTICLES.filter((a) => a.isPublished);
     try {
       const stored = localStorage.getItem('admin-articles');
       if (stored) {
         const parsed: BlogArticle[] = JSON.parse(stored);
-        return parsed.filter((a) => a.isPublished);
+        base = parsed.filter((a) => a.isPublished);
       }
     } catch {}
-    return MOCK_ARTICLES.filter((a) => a.isPublished);
-  }, []);
+    // Merge AI-generated posts, avoiding slug collisions.
+    const seen = new Set(base.map((a) => a.slug));
+    const merged = [...aiArticles.filter((a) => !seen.has(a.slug)), ...base];
+    return merged.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+  }, [aiArticles]);
 
   // Load sponsored ads for blog slots
   const blogAds = useMemo(() => {

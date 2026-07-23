@@ -31,6 +31,7 @@ import { JobListing, MOCK_JOBS } from '@/data/jobs';
 import JobsManager from '@/components/admin/JobsManager';
 import AutomationManager from '@/components/admin/AutomationManager';
 import AutomationInsights from '@/components/admin/AutomationInsights';
+import AutomationControlCenter from '@/components/admin/AutomationControlCenter';
 import { toast } from '@/hooks/use-toast';
 
 const AdminDashboard = () => {
@@ -283,6 +284,7 @@ const AdminDashboard = () => {
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <AutomationInsights />
+          <AutomationControlCenter />
           <AutomationManager />
         </motion.div>
 

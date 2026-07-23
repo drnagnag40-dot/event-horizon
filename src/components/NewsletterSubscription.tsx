@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, User, ChevronDown, Check, Loader2 } from 'lucide-react';
 import { addSubscriber } from '@/data/subscribers';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
 const ROLES = ['Dentist', 'Dental Hygienist', 'Practice Manager', 'Dental Student', 'Industry Professional', 'Other'];
@@ -47,17 +48,35 @@ export default function NewsletterSubscription({ compact = false, onSuccess }: P
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
-    // Simulate slight delay for UX
-    await new Promise((r) => setTimeout(r, 600));
+
+    // Persist to Lovable Cloud so weekly digests can email the subscriber.
+    const { error: cloudErr } = await supabase.from('newsletter_subscribers').insert({
+      email,
+      first_name: firstName,
+      last_name: lastName || null,
+      professional_role: role,
+      event_interests: interests,
+      geographic_interest: region,
+      notification_frequency: frequency,
+    });
+
+    // Keep local admin list in sync (dedupe handled by localStorage helper).
     const result = addSubscriber({ email, firstName, lastName, professionalRole: role, eventInterests: interests, geographicInterest: region, notificationFrequency: frequency });
     setLoading(false);
-    if (result.success) {
-      toast({ title: '🎉 Subscribed!', description: 'You\'ll receive curated dental event updates.' });
-      setEmail(''); setFirstName(''); setLastName(''); setRole(''); setInterests([]); setJobInterests([]); setRegion('Global Events'); setFrequency('weekly'); setConsent(false); setErrors({});
-      onSuccess?.();
+
+    const alreadyExists = cloudErr?.code === '23505';
+    if (!cloudErr || alreadyExists) {
+      if (alreadyExists) {
+        toast({ title: 'Already subscribed', description: 'This email is already on the list.', variant: 'destructive' });
+      } else {
+        toast({ title: '🎉 Subscribed!', description: 'You\'ll receive curated dental event updates.' });
+        setEmail(''); setFirstName(''); setLastName(''); setRole(''); setInterests([]); setJobInterests([]); setRegion('Global Events'); setFrequency('weekly'); setConsent(false); setErrors({});
+        onSuccess?.();
+      }
     } else {
-      toast({ title: 'Already subscribed', description: result.message, variant: 'destructive' });
+      toast({ title: 'Subscription failed', description: cloudErr.message, variant: 'destructive' });
     }
+    void result;
   };
 
   const toggleInterest = (interest: string) => {
