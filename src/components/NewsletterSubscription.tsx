@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, User, ChevronDown, Check, Loader2 } from 'lucide-react';
 import { addSubscriber } from '@/data/subscribers';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
 const ROLES = ['Dentist', 'Dental Hygienist', 'Practice Manager', 'Dental Student', 'Industry Professional', 'Other'];
