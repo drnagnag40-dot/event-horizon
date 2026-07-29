@@ -23,7 +23,7 @@ type Run = {
 type Bucket = { label: string; count: number; pct: number };
 
 const CRON_JOBS = [
-  { key: "eventadent-auto-discover", label: "Event & job discovery", cadence: "daily · 09:00 UTC" },
+  { key: "eventadent-auto-discover", label: "Event & job discovery", cadence: "daily · custom time" },
   { key: "eventadent-blog-writer", label: "AI blog roundup", cadence: "Mondays · 10:00 UTC" },
   { key: "eventadent-cleanup", label: "Cleanup expired", cadence: "nightly · 03:00 UTC" },
   { key: "eventadent-newsletter-digest", label: "Weekly digest", cadence: "Fridays · 08:00 UTC" },
