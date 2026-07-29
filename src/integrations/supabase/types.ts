@@ -103,6 +103,9 @@ export type Database = {
           cleanup_enabled: boolean
           confidence_threshold: number
           digest_enabled: boolean
+          discovery_hour: number
+          discovery_minute: number
+          discovery_timezone: string
           enabled: boolean
           id: number
           max_per_run: number
@@ -117,6 +120,9 @@ export type Database = {
           cleanup_enabled?: boolean
           confidence_threshold?: number
           digest_enabled?: boolean
+          discovery_hour?: number
+          discovery_minute?: number
+          discovery_timezone?: string
           enabled?: boolean
           id?: number
           max_per_run?: number
@@ -131,6 +137,9 @@ export type Database = {
           cleanup_enabled?: boolean
           confidence_threshold?: number
           digest_enabled?: boolean
+          discovery_hour?: number
+          discovery_minute?: number
+          discovery_timezone?: string
           enabled?: boolean
           id?: number
           max_per_run?: number
@@ -446,6 +455,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      set_discovery_schedule: {
+        Args: { _hour: number; _minute: number; _tz: string }
+        Returns: string
       }
     }
     Enums: {

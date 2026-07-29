@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
+import DiscoverySchedulePicker from "@/components/admin/DiscoverySchedulePicker";
 
 type Settings = {
   enabled: boolean;
@@ -160,7 +161,7 @@ const AutomationManager = () => {
         <label className="flex items-center justify-between glass rounded-xl p-4">
           <div>
             <div className="font-medium">Automation enabled</div>
-            <p className="text-xs text-muted-foreground">Runs daily at 09:00 UTC.</p>
+            <p className="text-xs text-muted-foreground">Runs on the schedule set below.</p>
           </div>
           <Switch checked={settings.enabled} onCheckedChange={(v) => saveSettings({ enabled: v })} disabled={saving} />
         </label>
@@ -181,6 +182,9 @@ const AutomationManager = () => {
             onChange={(e) => saveSettings({ max_per_run: parseInt(e.target.value) || 17 })}
           />
         </label>
+        <div className="md:col-span-3">
+          <DiscoverySchedulePicker />
+        </div>
       </div>
 
       <div className="mb-6">
