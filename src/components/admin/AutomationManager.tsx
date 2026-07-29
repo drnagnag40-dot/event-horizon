@@ -182,6 +182,9 @@ const AutomationManager = () => {
             onChange={(e) => saveSettings({ max_per_run: parseInt(e.target.value) || 17 })}
           />
         </label>
+        <div className="md:col-span-3">
+          <DiscoverySchedulePicker />
+        </div>
       </div>
 
       <div className="mb-6">
