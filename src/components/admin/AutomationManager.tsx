@@ -160,7 +160,7 @@ const AutomationManager = () => {
         <label className="flex items-center justify-between glass rounded-xl p-4">
           <div>
             <div className="font-medium">Automation enabled</div>
-            <p className="text-xs text-muted-foreground">Runs every 3 days at 09:00 UTC.</p>
+            <p className="text-xs text-muted-foreground">Runs daily at 09:00 UTC.</p>
           </div>
           <Switch checked={settings.enabled} onCheckedChange={(v) => saveSettings({ enabled: v })} disabled={saving} />
         </label>
