@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
+import DiscoverySchedulePicker from "@/components/admin/DiscoverySchedulePicker";
 
 type Settings = {
   enabled: boolean;
