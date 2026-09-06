@@ -200,7 +200,7 @@ export default function EventCalendar() {
                             </div>
 
                             <img
-                              src={event.thumbnail || getEventThumbnail(event)}
+                              src={event.thumbnail || event.image || getEventThumbnail(event.id)}
                               alt={`${event.title} preview`}
                               loading="lazy"
                               className="hidden sm:block w-24 h-20 rounded-xl object-cover shrink-0"
