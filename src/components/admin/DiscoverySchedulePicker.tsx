@@ -166,12 +166,33 @@ const DiscoverySchedulePicker = () => {
             </Select>
           </div>
           <p className="text-xs text-muted-foreground">
-            Runs daily at {pad(hour)}:{pad(minute)} {tz} ({utcPreview}).
+            {active === false
+              ? `Paused — schedule kept at ${pad(hour)}:${pad(minute)} ${tz} (${utcPreview}).`
+              : `Runs daily at ${pad(hour)}:${pad(minute)} ${tz} (${utcPreview}).`}
           </p>
-          <Button size="sm" variant="outline" onClick={save} disabled={saving} className="self-start">
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            Save schedule
-          </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button size="sm" variant="outline" onClick={save} disabled={saving}>
+              {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+              Save schedule
+            </Button>
+            {active !== null && (
+              <Button
+                size="sm"
+                variant={active ? "secondary" : "default"}
+                onClick={() => toggleActive(!active)}
+                disabled={toggling}
+              >
+                {toggling ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : active ? (
+                  <Pause className="w-4 h-4 mr-2" />
+                ) : (
+                  <Play className="w-4 h-4 mr-2" />
+                )}
+                {active ? "Pause discovery" : "Resume discovery"}
+              </Button>
+            )}
+          </div>
         </>
       )}
     </div>
