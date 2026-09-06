@@ -449,11 +449,16 @@ export type Database = {
     }
     Functions: {
       claim_first_admin: { Args: never; Returns: boolean }
+      get_discovery_cron_status: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      set_discovery_cron_active: {
+        Args: { _active: boolean }
         Returns: boolean
       }
       set_discovery_schedule: {
