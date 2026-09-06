@@ -40,6 +40,8 @@ const DiscoverySchedulePicker = () => {
   const [tz, setTz] = useState("UTC");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [active, setActive] = useState<boolean | null>(null);
+  const [toggling, setToggling] = useState(false);
 
   const zones = useMemo(() => {
     const supported = (Intl as any).supportedValuesOf?.("timeZone") as string[] | undefined;
