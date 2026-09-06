@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Clock, Loader2, Save } from "lucide-react";
+import { Clock, Loader2, Save, Pause, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
