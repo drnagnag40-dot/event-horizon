@@ -63,9 +63,29 @@ const DiscoverySchedulePicker = () => {
         setMinute(s.discovery_minute ?? 0);
         setTz(s.discovery_timezone ?? "UTC");
       }
+      const { data: status } = await supabase.rpc("get_discovery_cron_status" as any);
+      const st = status as any;
+      if (st?.exists) setActive(!!st.active);
       setLoading(false);
     })();
   }, []);
+
+  const toggleActive = async (next: boolean) => {
+    setToggling(true);
+    const { error } = await supabase.rpc("set_discovery_cron_active" as any, { _active: next });
+    setToggling(false);
+    if (error) {
+      toast({ title: "Could not change it", description: error.message, variant: "destructive" });
+      return;
+    }
+    setActive(next);
+    toast({
+      title: next ? "Discovery resumed" : "Discovery paused",
+      description: next
+        ? `Back on its daily run at ${pad(hour)}:${pad(minute)} (${tz}).`
+        : "The daily run is on hold — your schedule is kept.",
+    });
+  };
 
   const utcPreview = useMemo(() => {
     try {
