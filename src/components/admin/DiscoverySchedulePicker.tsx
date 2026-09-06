@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Clock, Loader2, Save } from "lucide-react";
+import { Clock, Loader2, Save, Pause, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -39,6 +40,8 @@ const DiscoverySchedulePicker = () => {
   const [tz, setTz] = useState("UTC");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [active, setActive] = useState<boolean | null>(null);
+  const [toggling, setToggling] = useState(false);
 
   const zones = useMemo(() => {
     const supported = (Intl as any).supportedValuesOf?.("timeZone") as string[] | undefined;
@@ -60,9 +63,29 @@ const DiscoverySchedulePicker = () => {
         setMinute(s.discovery_minute ?? 0);
         setTz(s.discovery_timezone ?? "UTC");
       }
+      const { data: status } = await supabase.rpc("get_discovery_cron_status" as any);
+      const st = status as any;
+      if (st?.exists) setActive(!!st.active);
       setLoading(false);
     })();
   }, []);
+
+  const toggleActive = async (next: boolean) => {
+    setToggling(true);
+    const { error } = await supabase.rpc("set_discovery_cron_active" as any, { _active: next });
+    setToggling(false);
+    if (error) {
+      toast({ title: "Could not change it", description: error.message, variant: "destructive" });
+      return;
+    }
+    setActive(next);
+    toast({
+      title: next ? "Discovery resumed" : "Discovery paused",
+      description: next
+        ? `Back on its daily run at ${pad(hour)}:${pad(minute)} (${tz}).`
+        : "The daily run is on hold — your schedule is kept.",
+    });
+  };
 
   const utcPreview = useMemo(() => {
     try {
@@ -106,9 +129,12 @@ const DiscoverySchedulePicker = () => {
 
   return (
     <div className="glass rounded-xl p-4 flex flex-col gap-3">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <Clock className="w-4 h-4 text-primary" />
         <span className="font-medium">Discovery schedule</span>
+        {active !== null && (
+          <Badge variant={active ? "default" : "secondary"}>{active ? "Running" : "Paused"}</Badge>
+        )}
       </div>
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin" />
@@ -140,12 +166,33 @@ const DiscoverySchedulePicker = () => {
             </Select>
           </div>
           <p className="text-xs text-muted-foreground">
-            Runs daily at {pad(hour)}:{pad(minute)} {tz} ({utcPreview}).
+            {active === false
+              ? `Paused — schedule kept at ${pad(hour)}:${pad(minute)} ${tz} (${utcPreview}).`
+              : `Runs daily at ${pad(hour)}:${pad(minute)} ${tz} (${utcPreview}).`}
           </p>
-          <Button size="sm" variant="outline" onClick={save} disabled={saving} className="self-start">
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            Save schedule
-          </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button size="sm" variant="outline" onClick={save} disabled={saving}>
+              {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+              Save schedule
+            </Button>
+            {active !== null && (
+              <Button
+                size="sm"
+                variant={active ? "secondary" : "default"}
+                onClick={() => toggleActive(!active)}
+                disabled={toggling}
+              >
+                {toggling ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : active ? (
+                  <Pause className="w-4 h-4 mr-2" />
+                ) : (
+                  <Play className="w-4 h-4 mr-2" />
+                )}
+                {active ? "Pause discovery" : "Resume discovery"}
+              </Button>
+            )}
+          </div>
         </>
       )}
     </div>
