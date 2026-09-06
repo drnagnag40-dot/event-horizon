@@ -129,9 +129,12 @@ const DiscoverySchedulePicker = () => {
 
   return (
     <div className="glass rounded-xl p-4 flex flex-col gap-3">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <Clock className="w-4 h-4 text-primary" />
         <span className="font-medium">Discovery schedule</span>
+        {active !== null && (
+          <Badge variant={active ? "default" : "secondary"}>{active ? "Running" : "Paused"}</Badge>
+        )}
       </div>
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin" />
