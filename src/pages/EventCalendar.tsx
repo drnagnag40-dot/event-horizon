@@ -173,6 +173,55 @@ export default function EventCalendar() {
             </p>
           </motion.div>
 
+          {/* Subscribe to the live feeds */}
+          <motion.section
+            aria-label="Subscribe to the event feed"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card rounded-2xl p-4 sm:p-5 mb-8"
+          >
+            <h2 className="font-display text-base sm:text-lg font-semibold text-foreground mb-1">
+              Subscribe to the calendar
+            </h2>
+            <p className="text-sm text-muted-foreground mb-4 max-w-2xl">
+              Add every upcoming event to Apple Calendar, Google Calendar or Outlook, or follow the feed in your reader.
+              New events appear automatically.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={WEBCAL_FEED_URL}
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/15 px-4 py-2 text-xs font-medium text-foreground hover:bg-primary/25 transition-colors"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" /> Add to calendar
+              </a>
+              <a
+                href={ICAL_FEED_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <CalendarDays className="w-3.5 h-3.5" /> Download .ics file
+              </a>
+              <a
+                href={RSS_FEED_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Rss className="w-3.5 h-3.5" /> RSS feed
+              </a>
+              <button
+                type="button"
+                onClick={copyFeedUrl}
+                aria-label="Copy calendar feed link"
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Link copied' : 'Copy feed link'}
+              </button>
+            </div>
+          </motion.section>
+
           {/* Filters */}
           <div className="glass-card rounded-2xl p-4 mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1 min-w-0">
