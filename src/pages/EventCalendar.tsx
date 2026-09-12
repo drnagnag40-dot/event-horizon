@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Clock, MapPin, ExternalLink, Search } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, MapPin, ExternalLink, Search, CalendarPlus, Rss, Copy, Check } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import { useDiscoveredEvents } from '@/hooks/useDiscoveredContent';
 import { getEventThumbnail } from '@/data/eventThumbnails';
