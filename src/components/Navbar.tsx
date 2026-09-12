@@ -38,9 +38,9 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <button onClick={onMapClick} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Map className="w-4 h-4" /> {t('nav.map')}
           </button>
-          <button onClick={() => scrollTo('calendar-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/calendar" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Calendar className="w-4 h-4" /> {t('nav.calendar')}
-          </button>
+          </Link>
           <Link to="/blog" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <FileText className="w-4 h-4" /> {t('nav.blog')}
           </Link>
