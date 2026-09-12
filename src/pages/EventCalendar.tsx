@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Clock, MapPin, ExternalLink, Search } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, MapPin, ExternalLink, Search, CalendarPlus, Rss, Copy, Check } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import { useDiscoveredEvents } from '@/hooks/useDiscoveredContent';
 import { getEventThumbnail } from '@/data/eventThumbnails';
@@ -14,6 +15,13 @@ const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
+
+/** Public, no-auth feeds served by the event-feed backend function. */
+const FEED_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/event-feed`;
+const ICAL_FEED_URL = `${FEED_BASE}?format=ics`;
+const RSS_FEED_URL = `${FEED_BASE}?format=rss`;
+/** webcal:// makes calendar apps subscribe instead of downloading a one-off file. */
+const WEBCAL_FEED_URL = ICAL_FEED_URL.replace(/^https?:\/\//, 'webcal://');
 
 function startOfToday() {
   const d = new Date();
@@ -68,6 +76,17 @@ export default function EventCalendar() {
   const discovered = useDiscoveredEvents();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<EventCategory | 'all'>('all');
+  const [copied, setCopied] = useState(false);
+
+  const copyFeedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(ICAL_FEED_URL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable — the links below still work */
+    }
+  };
 
   const upcoming = useMemo(() => {
     const today = startOfToday();
@@ -129,6 +148,10 @@ export default function EventCalendar() {
           ...upcoming.slice(0, 10).map((e) => eventJsonLd(e)),
         ]}
       />
+      <Helmet>
+        <link rel="alternate" type="application/rss+xml" title="EventaDent — Upcoming Dental Events" href={RSS_FEED_URL} />
+        <link rel="alternate" type="text/calendar" title="EventaDent Dental Events Calendar" href={ICAL_FEED_URL} />
+      </Helmet>
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
       <div className="min-h-screen bg-background pt-24 pb-16">
@@ -149,6 +172,55 @@ export default function EventCalendar() {
               registration links. Updated automatically as new events are found.
             </p>
           </motion.div>
+
+          {/* Subscribe to the live feeds */}
+          <motion.section
+            aria-label="Subscribe to the event feed"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card rounded-2xl p-4 sm:p-5 mb-8"
+          >
+            <h2 className="font-display text-base sm:text-lg font-semibold text-foreground mb-1">
+              Subscribe to the calendar
+            </h2>
+            <p className="text-sm text-muted-foreground mb-4 max-w-2xl">
+              Add every upcoming event to Apple Calendar, Google Calendar or Outlook, or follow the feed in your reader.
+              New events appear automatically.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={WEBCAL_FEED_URL}
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/15 px-4 py-2 text-xs font-medium text-foreground hover:bg-primary/25 transition-colors"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" /> Add to calendar
+              </a>
+              <a
+                href={ICAL_FEED_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <CalendarDays className="w-3.5 h-3.5" /> Download .ics file
+              </a>
+              <a
+                href={RSS_FEED_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Rss className="w-3.5 h-3.5" /> RSS feed
+              </a>
+              <button
+                type="button"
+                onClick={copyFeedUrl}
+                aria-label="Copy calendar feed link"
+                className="press spring inline-flex items-center gap-1.5 rounded-full border border-border/60 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Link copied' : 'Copy feed link'}
+              </button>
+            </div>
+          </motion.section>
 
           {/* Filters */}
           <div className="glass-card rounded-2xl p-4 mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">

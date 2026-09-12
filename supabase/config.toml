@@ -12,3 +12,6 @@ verify_jwt = false
 [functions.newsletter-digest]
 verify_jwt = false
 
+[functions.event-feed]
+verify_jwt = false
+
