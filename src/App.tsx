@@ -15,6 +15,7 @@ const About = lazy(() => import("./pages/About"));
 const AIPage = lazy(() => import("./pages/AI"));
 const Auth = lazy(() => import("./pages/Auth"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const EventCalendar = lazy(() => import("./pages/EventCalendar"));
 import NotFound from "./pages/NotFound";
 import { ChatWidget } from "./components/EventaDentAI";
 
