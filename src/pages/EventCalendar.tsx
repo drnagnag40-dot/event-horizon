@@ -16,6 +16,13 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
+/** Public, no-auth feeds served by the event-feed backend function. */
+const FEED_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/event-feed`;
+const ICAL_FEED_URL = `${FEED_BASE}?format=ics`;
+const RSS_FEED_URL = `${FEED_BASE}?format=rss`;
+/** webcal:// makes calendar apps subscribe instead of downloading a one-off file. */
+const WEBCAL_FEED_URL = ICAL_FEED_URL.replace(/^https?:\/\//, 'webcal://');
+
 function startOfToday() {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
