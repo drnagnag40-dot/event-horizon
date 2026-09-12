@@ -76,6 +76,17 @@ export default function EventCalendar() {
   const discovered = useDiscoveredEvents();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<EventCategory | 'all'>('all');
+  const [copied, setCopied] = useState(false);
+
+  const copyFeedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(ICAL_FEED_URL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable — the links below still work */
+    }
+  };
 
   const upcoming = useMemo(() => {
     const today = startOfToday();
