@@ -15,6 +15,7 @@ const About = lazy(() => import("./pages/About"));
 const AIPage = lazy(() => import("./pages/AI"));
 const Auth = lazy(() => import("./pages/Auth"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const EventCalendar = lazy(() => import("./pages/EventCalendar"));
 import NotFound from "./pages/NotFound";
 import { ChatWidget } from "./components/EventaDentAI";
 
@@ -32,6 +33,7 @@ const App = () => (
             <Suspense fallback={<div className="min-h-screen bg-background" />}>
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/calendar" element={<EventCalendar />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/speakers" element={<Speakers />} />
                 <Route path="/jobs" element={<Jobs />} />

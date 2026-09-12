@@ -38,9 +38,9 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
           <button onClick={onMapClick} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Map className="w-4 h-4" /> {t('nav.map')}
           </button>
-          <button onClick={() => scrollTo('calendar-section')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/calendar" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <Calendar className="w-4 h-4" /> {t('nav.calendar')}
-          </button>
+          </Link>
           <Link to="/blog" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <FileText className="w-4 h-4" /> {t('nav.blog')}
           </Link>
@@ -129,7 +129,6 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
               {[
                 { icon: <Globe className="w-4 h-4" />, label: t('nav.explore'), onClick: () => scrollTo('timeline-section') },
                 { icon: <Map className="w-4 h-4" />, label: t('nav.map'), onClick: () => { onMapClick(); setMenuOpen(false); } },
-                { icon: <Calendar className="w-4 h-4" />, label: t('nav.calendar'), onClick: () => scrollTo('calendar-section') },
               ].map((item) => (
                 <button
                   key={item.label}
@@ -140,6 +139,13 @@ export default function Navbar({ onSearchClick, onMapClick, onLogoClick, onGetSt
                   {item.label}
                 </button>
               ))}
+              <Link
+                to="/calendar"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-3 rounded-xl hover:bg-muted/20"
+              >
+                <Calendar className="w-4 h-4" /> {t('nav.calendar')}
+              </Link>
               <Link
                 to="/blog"
                 onClick={() => setMenuOpen(false)}
