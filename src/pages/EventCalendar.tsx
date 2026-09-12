@@ -228,7 +228,7 @@ export default function EventCalendar() {
                                 <span className="inline-flex items-center gap-1.5 min-w-0">
                                   <MapPin className="w-3.5 h-3.5 shrink-0" />
                                   <span className="truncate">
-                                    {[event.location, event.city, event.country].filter(Boolean).join(', ')}
+                                    {formatVenue(event)}
                                   </span>
                                 </span>
                               </div>
