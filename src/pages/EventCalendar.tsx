@@ -148,6 +148,10 @@ export default function EventCalendar() {
           ...upcoming.slice(0, 10).map((e) => eventJsonLd(e)),
         ]}
       />
+      <Helmet>
+        <link rel="alternate" type="application/rss+xml" title="EventaDent — Upcoming Dental Events" href={RSS_FEED_URL} />
+        <link rel="alternate" type="text/calendar" title="EventaDent Dental Events Calendar" href={ICAL_FEED_URL} />
+      </Helmet>
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
       <div className="min-h-screen bg-background pt-24 pb-16">
