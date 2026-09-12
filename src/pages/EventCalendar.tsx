@@ -49,6 +49,21 @@ function monthKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`;
 }
 
+/** Joins venue, city and country while dropping repeated parts. */
+function formatVenue(event: DentalEvent) {
+  const seen = new Set<string>();
+  return [event.location, event.city, event.country]
+    .flatMap((part) => (part ? part.split(',') : []))
+    .map((part) => part.trim())
+    .filter((part) => {
+      const key = part.toLowerCase();
+      if (!part || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .join(', ');
+}
+
 export default function EventCalendar() {
   const discovered = useDiscoveredEvents();
   const [search, setSearch] = useState('');
