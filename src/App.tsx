@@ -33,6 +33,7 @@ const App = () => (
             <Suspense fallback={<div className="min-h-screen bg-background" />}>
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/calendar" element={<EventCalendar />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/speakers" element={<Speakers />} />
                 <Route path="/jobs" element={<Jobs />} />
