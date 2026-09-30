@@ -179,11 +179,27 @@ Deno.serve(async (req) => {
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
 
-    const events = [...(curated as FeedEvent[]), ...discovered]
-      .filter((e) => {
-        const end = new Date(e.endDate || e.date);
-        return !isNaN(end.getTime()) && end.getTime() >= today.getTime();
-      })
+    const isUpcoming = (e: FeedEvent) => {
+      const end = new Date(e.endDate || e.date);
+      return !isNaN(end.getTime()) && end.getTime() >= today.getTime();
+    };
+    const core = (t: string) =>
+      t.toLowerCase()
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/\b(19|20)\d{2}\b/g, " ")
+        .replace(/\d+(st|nd|rd|th)?\b/g, " ")
+        .replace(/[^a-z]/g, "");
+    const seen = new Set((curated as FeedEvent[]).map((e) => core(e.title)));
+    const extra: FeedEvent[] = [];
+    for (const e of discovered.filter(isUpcoming).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())) {
+      const k = core(e.title);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      extra.push(e);
+    }
+
+    const events = [...(curated as FeedEvent[]), ...extra]
+      .filter(isUpcoming)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     const isRss = format === "rss" || format === "xml";

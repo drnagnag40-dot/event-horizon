@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Clock, MapPin, ExternalLink, Search, CalendarPlus, Rss, Copy, Check } from 'lucide-react';
 import { MOCK_EVENTS, DentalEvent, CATEGORY_COLORS, EventCategory } from '@/data/events';
 import { useDiscoveredEvents } from '@/hooks/useDiscoveredContent';
+import { mergeWithoutRepeats } from '@/lib/eventDedup';
 import { getEventThumbnail } from '@/data/eventThumbnails';
 import SEO, { eventJsonLd, collectionPageJsonLd } from '@/components/SEO';
 import Navbar from '@/components/Navbar';
@@ -90,7 +91,12 @@ export default function EventCalendar() {
 
   const upcoming = useMemo(() => {
     const today = startOfToday();
-    return [...MOCK_EVENTS, ...discovered]
+    const isUpcoming = (e: DentalEvent) => {
+      const s = parseDate(e.date);
+      const en = e.endDate ? parseDate(e.endDate) : s;
+      return !!s && (en ?? s).getTime() >= today.getTime();
+    };
+    return mergeWithoutRepeats(MOCK_EVENTS, discovered.filter(isUpcoming))
       .filter((e) => {
         const start = parseDate(e.date);
         if (!start) return false;
