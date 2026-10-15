@@ -264,7 +264,7 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.4 }}
       onClick={() => onSelect(job)}
-      className={`group cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all hover:shadow-lg ${featured ? 'border-secondary/40 bg-secondary/5 hover:border-secondary/60' : 'border-border bg-card hover:border-primary/30'}`}
+      className={`group cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all hover:shadow-lg glass-card ${featured ? 'border-secondary/40 hover:border-secondary/60' : 'hover:border-primary/30'}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
          <div
