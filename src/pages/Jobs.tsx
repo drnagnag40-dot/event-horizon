@@ -21,6 +21,8 @@ export default function Jobs() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<JobCategory | 'all'>('all');
   const [selectedType, setSelectedType] = useState<JobType | 'all'>('all');
+  const [selectedCountry, setSelectedCountry] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'featured'>('newest');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
   const [globeOpen, setGlobeOpen] = useState(false);
   const [savedPanelOpen, setSavedPanelOpen] = useState(false);
