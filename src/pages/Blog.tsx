@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight, Rss, Copy, Check } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
 import { BlogArticle, MOCK_ARTICLES, ARTICLE_CATEGORIES } from '@/data/blogArticles';
 import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
@@ -26,6 +27,16 @@ const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [aiArticles, setAiArticles] = useState<BlogArticle[]>([]);
+  const [copied, setCopied] = useState(false);
+  const feedUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/blog-feed`;
+
+  const copyFeedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(feedUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
 
   // Load AI-generated posts from Lovable Cloud so ai-blog-writer output appears in the feed.
   useEffect(() => {
