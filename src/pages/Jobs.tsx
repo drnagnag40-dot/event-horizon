@@ -151,6 +151,42 @@ export default function Jobs() {
                 </button>
               ))}
             </div>
+
+            <div className="flex flex-wrap gap-2">
+              <span className="text-xs text-muted-foreground self-center mr-1">Country:</span>
+              <button
+                onClick={() => setSelectedCountry('all')}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${selectedCountry === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}
+              >
+                All
+              </button>
+              {countries.map(country => (
+                <button
+                  key={country}
+                  onClick={() => setSelectedCountry(country)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${selectedCountry === country ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}
+                >
+                  {country}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-border/40">
+              <p className="text-xs text-muted-foreground">
+                {filtered.length} {filtered.length === 1 ? 'job' : 'jobs'} found
+              </p>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                Sort by
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value as 'newest' | 'featured')}
+                  className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-foreground text-xs outline-none focus:border-primary/50 transition-colors"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="featured">Featured first</option>
+                </select>
+              </label>
+            </div>
           </motion.div>
 
           {/* Job Listings */}
