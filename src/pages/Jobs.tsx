@@ -29,14 +29,26 @@ export default function Jobs() {
 
   const { toggleFavorite, isFavorite, count: favCount } = useJobFavorites();
 
+  const countries = useMemo(() => {
+    const set = new Set<string>();
+    jobs.forEach(j => j.country && set.add(j.country));
+    return Array.from(set).sort();
+  }, [jobs]);
+
   const filtered = useMemo(() => {
-    return jobs.filter(j => {
-      const matchSearch = !search || j.title.toLowerCase().includes(search.toLowerCase()) || j.company.toLowerCase().includes(search.toLowerCase()) || j.location.toLowerCase().includes(search.toLowerCase());
+    const q = search.trim().toLowerCase();
+    const list = jobs.filter(j => {
+      const matchSearch = !q || j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.location.toLowerCase().includes(q) || j.country.toLowerCase().includes(q);
       const matchCategory = selectedCategory === 'all' || j.category === selectedCategory;
       const matchType = selectedType === 'all' || j.type === selectedType;
-      return matchSearch && matchCategory && matchType;
+      const matchCountry = selectedCountry === 'all' || j.country === selectedCountry;
+      return matchSearch && matchCategory && matchType && matchCountry;
     });
-  }, [jobs, search, selectedCategory, selectedType]);
+    return [...list].sort((a, b) => {
+      if (sortBy === 'featured') return Number(b.isFeatured) - Number(a.isFeatured) || new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
+      return new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
+    });
+  }, [jobs, search, selectedCategory, selectedType, selectedCountry, sortBy]);
 
   const featuredJobs = filtered.filter(j => j.isFeatured);
   const regularJobs = filtered.filter(j => !j.isFeatured);
