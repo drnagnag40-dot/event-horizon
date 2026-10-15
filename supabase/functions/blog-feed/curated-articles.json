@@ -1,0 +1,82 @@
+[
+  {
+    "id": "a1",
+    "title": "World Orthodontic Congress 2026: What to Expect in Tokyo",
+    "slug": "world-orthodontic-congress-2026-preview",
+    "excerpt": "A comprehensive preview of the biggest orthodontics gathering of the year, featuring AI-driven treatment planning and clear aligner innovations.",
+    "author": "Dr. Elena Vasquez",
+    "publishedAt": "2026-01-15",
+    "category": "Event Coverage",
+    "isPublished": true,
+    "tags": [
+      "Orthodontics",
+      "AI",
+      "Clear Aligners",
+      "Tokyo"
+    ]
+  },
+  {
+    "id": "a2",
+    "title": "Top 5 Dental Conferences You Can't Miss in 2026",
+    "slug": "top-5-dental-conferences-2026",
+    "excerpt": "Our curated list of the most impactful dental events coming up this year, from implantology to cosmetic dentistry.",
+    "author": "Editorial Team",
+    "publishedAt": "2026-01-20",
+    "category": "Recommendations",
+    "isPublished": true,
+    "tags": [
+      "Guide",
+      "Conferences",
+      "Implants",
+      "Cosmetic"
+    ]
+  },
+  {
+    "id": "a3",
+    "title": "How Digital Workflows Are Reshaping Orthodontics in 2026",
+    "slug": "digital-workflows-reshaping-orthodontics",
+    "excerpt": "From 3D scanning to AI treatment planning, the digital revolution in orthodontics is accelerating faster than ever.",
+    "author": "Dr. Marcus Chen",
+    "publishedAt": "2026-02-01",
+    "category": "Industry News",
+    "isPublished": true,
+    "tags": [
+      "Digital",
+      "Orthodontics",
+      "3D Printing",
+      "AI"
+    ]
+  },
+  {
+    "id": "a4",
+    "title": "A First-Timer's Guide to Dental Conferences",
+    "slug": "first-timers-guide-dental-conferences",
+    "excerpt": "Everything you need to know before attending your first major dental conference — from packing tips to networking strategies.",
+    "author": "Sarah Mitchell",
+    "publishedAt": "2026-02-05",
+    "category": "Tips & Guides",
+    "isPublished": true,
+    "tags": [
+      "Guide",
+      "Networking",
+      "Tips",
+      "First-Timer"
+    ]
+  },
+  {
+    "id": "a5",
+    "title": "The Best Dental Conferences to Attend in 2025: A Complete Guide",
+    "slug": "best-dental-conferences-2025-guide",
+    "excerpt": "A comprehensive guide to the top dental conferences of 2025, organized by specialty and region, with CE credits, registration deadlines, and what to expect at each event.",
+    "author": "Editorial Team",
+    "publishedAt": "2025-01-10",
+    "category": "Recommendations",
+    "isPublished": true,
+    "tags": [
+      "Guide",
+      "Conferences",
+      "2025",
+      "CE Credits"
+    ]
+  }
+]
