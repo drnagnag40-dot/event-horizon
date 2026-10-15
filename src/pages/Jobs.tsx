@@ -21,20 +21,34 @@ export default function Jobs() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<JobCategory | 'all'>('all');
   const [selectedType, setSelectedType] = useState<JobType | 'all'>('all');
+  const [selectedCountry, setSelectedCountry] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'featured'>('newest');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
   const [globeOpen, setGlobeOpen] = useState(false);
   const [savedPanelOpen, setSavedPanelOpen] = useState(false);
 
   const { toggleFavorite, isFavorite, count: favCount } = useJobFavorites();
 
+  const countries = useMemo(() => {
+    const set = new Set<string>();
+    jobs.forEach(j => j.country && set.add(j.country));
+    return Array.from(set).sort();
+  }, [jobs]);
+
   const filtered = useMemo(() => {
-    return jobs.filter(j => {
-      const matchSearch = !search || j.title.toLowerCase().includes(search.toLowerCase()) || j.company.toLowerCase().includes(search.toLowerCase()) || j.location.toLowerCase().includes(search.toLowerCase());
+    const q = search.trim().toLowerCase();
+    const list = jobs.filter(j => {
+      const matchSearch = !q || j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.location.toLowerCase().includes(q) || j.country.toLowerCase().includes(q);
       const matchCategory = selectedCategory === 'all' || j.category === selectedCategory;
       const matchType = selectedType === 'all' || j.type === selectedType;
-      return matchSearch && matchCategory && matchType;
+      const matchCountry = selectedCountry === 'all' || j.country === selectedCountry;
+      return matchSearch && matchCategory && matchType && matchCountry;
     });
-  }, [jobs, search, selectedCategory, selectedType]);
+    return [...list].sort((a, b) => {
+      if (sortBy === 'featured') return Number(b.isFeatured) - Number(a.isFeatured) || new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
+      return new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime();
+    });
+  }, [jobs, search, selectedCategory, selectedType, selectedCountry, sortBy]);
 
   const featuredJobs = filtered.filter(j => j.isFeatured);
   const regularJobs = filtered.filter(j => !j.isFeatured);
@@ -95,7 +109,7 @@ export default function Jobs() {
           </motion.div>
 
           {/* Search & Filters */}
-          <motion.div className="mb-8 space-y-4" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+          <motion.div className="mb-8 space-y-4 glass-card rounded-2xl p-4 sm:p-5" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
@@ -136,6 +150,42 @@ export default function Jobs() {
                   {type === 'all' ? 'All' : JOB_TYPE_LABELS[type]}
                 </button>
               ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <span className="text-xs text-muted-foreground self-center mr-1">Country:</span>
+              <button
+                onClick={() => setSelectedCountry('all')}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${selectedCountry === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}
+              >
+                All
+              </button>
+              {countries.map(country => (
+                <button
+                  key={country}
+                  onClick={() => setSelectedCountry(country)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${selectedCountry === country ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}
+                >
+                  {country}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-border/40">
+              <p className="text-xs text-muted-foreground">
+                {filtered.length} {filtered.length === 1 ? 'job' : 'jobs'} found
+              </p>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                Sort by
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value as 'newest' | 'featured')}
+                  className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-foreground text-xs outline-none focus:border-primary/50 transition-colors"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="featured">Featured first</option>
+                </select>
+              </label>
             </div>
           </motion.div>
 
@@ -214,7 +264,7 @@ function JobCard({ job, index, onSelect, featured, isFavorite, onToggleFavorite 
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.4 }}
       onClick={() => onSelect(job)}
-      className={`group cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all hover:shadow-lg ${featured ? 'border-secondary/40 bg-secondary/5 hover:border-secondary/60' : 'border-border bg-card hover:border-primary/30'}`}
+      className={`group cursor-pointer rounded-2xl border p-5 sm:p-6 transition-all hover:shadow-lg glass-card ${featured ? 'border-secondary/40 hover:border-secondary/60' : 'hover:border-primary/30'}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
          <div
