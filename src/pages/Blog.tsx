@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Clock, User, Tag, ChevronRight, Calendar, Search, ArrowRight, Rss, Copy, Check } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
 import { BlogArticle, MOCK_ARTICLES, ARTICLE_CATEGORIES } from '@/data/blogArticles';
 import { SponsoredAd, DEFAULT_ADS } from '@/data/sponsoredAds';
@@ -26,6 +27,16 @@ const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [aiArticles, setAiArticles] = useState<BlogArticle[]>([]);
+  const [copied, setCopied] = useState(false);
+  const feedUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/blog-feed`;
+
+  const copyFeedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(feedUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
 
   // Load AI-generated posts from Lovable Cloud so ai-blog-writer output appears in the feed.
   useEffect(() => {
@@ -151,6 +162,9 @@ const Blog = () => {
           breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.lovable.app' }, { name: 'Blog', url: 'https://eventadent.lovable.app/blog' }]),
         ]}
       />
+      <Helmet>
+        <link rel="alternate" type="application/rss+xml" title="EventaDent Blog RSS" href={feedUrl} />
+      </Helmet>
       <Navbar onSearchClick={() => {}} onMapClick={() => {}} />
 
       {/* Hero */}
@@ -178,6 +192,30 @@ const Blog = () => {
           >
             In-depth coverage, recommendations, and guides for the dental conference world.
           </motion.p>
+          <motion.div
+            className="mt-6 flex flex-wrap items-center gap-3"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <a
+              href={feedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-card spring inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-foreground"
+              aria-label="Subscribe to the EventaDent blog RSS feed"
+            >
+              <Rss className="w-4 h-4 text-primary" /> Subscribe via RSS
+            </a>
+            <button
+              onClick={copyFeedUrl}
+              className="glass-card press inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Copy the RSS feed link"
+            >
+              {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+              {copied ? 'Copied!' : 'Copy feed link'}
+            </button>
+          </motion.div>
         </div>
       </header>
 
