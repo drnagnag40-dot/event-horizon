@@ -33,4 +33,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://eventadent.com/sitemap.xml
+Sitemap: https://eventadent.lovable.app/sitemap.xml

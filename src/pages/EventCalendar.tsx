@@ -142,13 +142,13 @@ export default function EventCalendar() {
       <SEO
         title="Dental Event Calendar — Upcoming Conferences & Courses"
         description="Live calendar of upcoming dental conferences, congresses and hands-on courses with dates, times, locations and direct registration links."
-        canonical="https://eventadent.com/calendar"
+        canonical="https://eventadent.lovable.app/calendar"
         keywords="dental event calendar, upcoming dental conferences, dental congress dates, dental courses schedule"
         jsonLd={[
           collectionPageJsonLd({
             name: 'Dental Event Calendar',
             description: 'Upcoming dental events with dates, times and registration links',
-            url: 'https://eventadent.com/calendar',
+            url: 'https://eventadent.lovable.app/calendar',
             itemCount: upcoming.length,
           }),
           ...upcoming.slice(0, 10).map((e) => eventJsonLd(e)),
