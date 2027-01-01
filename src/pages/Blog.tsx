@@ -125,7 +125,7 @@ const Blog = () => {
         <SEO
           title={selectedArticle.title}
           description={selectedArticle.excerpt}
-          canonical={`https://eventadent.lovable.app/blog?article=${selectedArticle.slug}`}
+          canonical={`https://eventadent.com/blog?article=${selectedArticle.slug}`}
           ogType="article"
           ogImage={selectedArticle.coverImage}
           publishedTime={selectedArticle.publishedAt}
@@ -135,9 +135,9 @@ const Blog = () => {
           jsonLd={[
             articleJsonLd(selectedArticle),
             breadcrumbJsonLd([
-              { name: 'Home', url: 'https://eventadent.lovable.app' },
-              { name: 'Blog', url: 'https://eventadent.lovable.app/blog' },
-              { name: selectedArticle.title, url: `https://eventadent.lovable.app/blog?article=${selectedArticle.slug}` },
+              { name: 'Home', url: 'https://eventadent.com' },
+              { name: 'Blog', url: 'https://eventadent.com/blog' },
+              { name: selectedArticle.title, url: `https://eventadent.com/blog?article=${selectedArticle.slug}` },
             ]),
           ]}
         />
@@ -155,11 +155,11 @@ const Blog = () => {
       <SEO
         title="Dental Blog — Event News, Tips & Industry Insights"
         description="In-depth guides, recommendations, and expert coverage of dental conferences, CE credits, and industry trends for dental professionals."
-        canonical="https://eventadent.lovable.app/blog"
+        canonical="https://eventadent.com/blog"
         keywords="dental blog, dental event news, dental conference tips, dental industry insights, dental CE guides"
         jsonLd={[
-          collectionPageJsonLd({ name: 'EventaDent Blog', description: 'Dental event news, tips and industry insights', url: 'https://eventadent.lovable.app/blog', itemCount: articles.length }),
-          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.lovable.app' }, { name: 'Blog', url: 'https://eventadent.lovable.app/blog' }]),
+          collectionPageJsonLd({ name: 'EventaDent Blog', description: 'Dental event news, tips and industry insights', url: 'https://eventadent.com/blog', itemCount: articles.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Blog', url: 'https://eventadent.com/blog' }]),
         ]}
       />
       <Helmet>

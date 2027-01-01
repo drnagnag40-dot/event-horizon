@@ -4,10 +4,10 @@
 
 ## Core Pages
 
-- [Home](https://eventadent.lovable.app/): Browse 25+ upcoming dental events with interactive search, timeline, calendar, and 3D globe map.
-- [Blog](https://eventadent.lovable.app/blog): Dental event coverage, industry news, tips & guides for conference attendees.
-- [Speakers](https://eventadent.lovable.app/speakers): Directory of featured dental speakers and keynote presenters across specialties.
-- [Jobs](https://eventadent.lovable.app/jobs): 100+ dental job listings — clinical, academic, management, and industry roles in 30+ countries.
+- [Home](https://eventadent.com/): Browse 25+ upcoming dental events with interactive search, timeline, calendar, and 3D globe map.
+- [Blog](https://eventadent.com/blog): Dental event coverage, industry news, tips & guides for conference attendees.
+- [Speakers](https://eventadent.com/speakers): Directory of featured dental speakers and keynote presenters across specialties.
+- [Jobs](https://eventadent.com/jobs): 100+ dental job listings — clinical, academic, management, and industry roles in 30+ countries.
 
 ## Key Features
 

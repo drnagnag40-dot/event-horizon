@@ -573,7 +573,7 @@ var search_events_default = defineTool({
       city: e.city,
       country: e.country,
       category: e.category,
-      url: `https://eventadent.lovable.app/?event=${encodeURIComponent(e.id)}`
+      url: `https://eventadent.com/?event=${encodeURIComponent(e.id)}`
     }));
     return {
       content: [{ type: "text", text: JSON.stringify({ count: rows.length, events: rows }, null, 2) }],

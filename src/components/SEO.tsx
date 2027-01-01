@@ -18,8 +18,8 @@ interface SEOProps {
 }
 
 const SITE_NAME = 'EventaDent';
-const SITE_URL = 'https://eventadent.lovable.app';
-const DEFAULT_OG_IMAGE: string | undefined = undefined;
+const SITE_URL = 'https://eventadent.com';
+const DEFAULT_OG_IMAGE: string | undefined = `${SITE_URL}/og-image.jpg`;
 const SUPPORTED_LANGS = ['en', 'fr', 'es', 'ar'];
 
 export default function SEO({
@@ -162,7 +162,7 @@ export function eventJsonLd(event: {
       '@type': 'Offer',
       price: event.price.replace(/[^0-9.]/g, '') || '0',
       priceCurrency: 'USD',
-      url: event.registrationUrl || 'https://eventadent.lovable.app',
+      url: event.registrationUrl || 'https://eventadent.com',
       availability: event.attendees < event.maxAttendees
         ? 'https://schema.org/InStock'
         : 'https://schema.org/SoldOut',
@@ -171,7 +171,7 @@ export function eventJsonLd(event: {
     organizer: {
       '@type': 'Organization',
       name: 'EventaDent',
-      url: 'https://eventadent.lovable.app',
+      url: 'https://eventadent.com',
     },
     ...(event.category && {
       about: {
@@ -206,15 +206,15 @@ export function articleJsonLd(article: {
     publisher: {
       '@type': 'Organization',
       name: 'EventaDent',
-      url: 'https://eventadent.lovable.app',
+      url: 'https://eventadent.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://eventadent.lovable.app/favicon.png',
+        url: 'https://eventadent.com/favicon.png',
       },
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://eventadent.lovable.app/blog?article=${article.slug}`,
+      '@id': `https://eventadent.com/blog?article=${article.slug}`,
     },
     ...(article.coverImage && { image: [article.coverImage] }),
     ...(article.category && { articleSection: article.category }),
@@ -242,7 +242,7 @@ export function eventListJsonLd(events: { title: string; date: string; city: str
       '@type': 'ListItem',
       position: i + 1,
       name: e.title,
-      url: `https://eventadent.lovable.app/?event=${i + 1}`,
+      url: `https://eventadent.com/?event=${i + 1}`,
     })),
   };
 }
@@ -293,7 +293,7 @@ export function jobPostingJsonLd(job: {
     hiringOrganization: {
       '@type': 'Organization',
       name: job.company,
-      sameAs: 'https://eventadent.lovable.app',
+      sameAs: 'https://eventadent.com',
     },
     jobLocation: {
       '@type': 'Place',
@@ -360,7 +360,7 @@ export function collectionPageJsonLd(page: {
     isPartOf: {
       '@type': 'WebSite',
       name: 'EventaDent',
-      url: 'https://eventadent.lovable.app',
+      url: 'https://eventadent.com',
     },
   };
 }

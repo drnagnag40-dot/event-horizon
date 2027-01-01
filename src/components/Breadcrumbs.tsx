@@ -18,7 +18,7 @@ export default function Breadcrumbs({ items, className = '' }: Props) {
   const jsonLd = breadcrumbJsonLd(
     allItems.map((item) => ({
       name: item.label,
-      url: item.href ? `https://eventadent.lovable.app${item.href}` : '',
+      url: item.href ? `https://eventadent.com${item.href}` : '',
     }))
   );
 

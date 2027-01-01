@@ -1,5 +1,5 @@
 /**
- * EventaDentAI.jsx — AI Components for EventaDent (eventadent.lovable.app)
+ * EventaDentAI.jsx — AI Components for EventaDent (eventadent.com)
  * "Dental Events Reimagined" — Global search engine for dental events & jobs
  * Powered by One (withone.ai) Agent Infrastructure
  *
@@ -9,7 +9,7 @@
  *    VITE_ONE_AGENT_ID  = your agent ID from app.withone.ai/agents
  *
  * 2. In your One dashboard (app.withone.ai/agents), set your agent's system prompt to:
- *    "You are the EventaDent AI Assistant — the smart layer behind eventadent.lovable.app,
+ *    "You are the EventaDent AI Assistant — the smart layer behind eventadent.com,
  *     the global search engine for dental events and job opportunities.
  *     You help dental professionals worldwide — dentists, specialists, hygienists,
  *     dental nurses, practice managers, and dental students — discover conferences,
@@ -47,7 +47,7 @@ const ONE_AGENT_ID = import.meta.env.VITE_ONE_AGENT_ID || "";
 
 // ─── EventaDent-specific agent context injected into every prompt ─────────────
 const EVENTADENT_CONTEXT = `
-You are the EventaDent AI — built into eventadent.lovable.app, the global search engine for 
+You are the EventaDent AI — built into eventadent.com, the global search engine for 
 dental events and job opportunities. EventaDent helps dental professionals worldwide 
 discover conferences, congresses, CE courses, hands-on workshops, webinars, and 
 career opportunities across all dental specialties.
@@ -607,7 +607,7 @@ Return EXACTLY this JSON:
   "experience_level": "Student | Junior (0-3yr) | Mid (3-7yr) | Senior (7+yr) | Any",
   "ce_credits": true or false,
   "is_online": true or false,
-  "tags": ["max 5 concise tags relevant to eventadent.lovable.app"],
+  "tags": ["max 5 concise tags relevant to eventadent.com"],
   "summary": "One engaging sentence for the EventaDent listing card (max 20 words)"
 }
     `.trim();
@@ -749,7 +749,7 @@ export function ContentGenerator() {
     setError(""); setLoading(true); setOutput(null);
 
     const prompt = `
-You are the content writer for EventaDent (eventadent.lovable.app) — "Dental Events Reimagined".
+You are the content writer for EventaDent (eventadent.com) — "Dental Events Reimagined".
 EventaDent is the global search engine for dental events and job opportunities.
 
 Write professional content for this ${type === "event" ? "dental event listing" : "dental job listing"} on EventaDent.

@@ -60,11 +60,11 @@ export default function Jobs() {
       <SEO
         title="Dental Jobs — Find Dental Careers Worldwide"
         description="Browse 100+ dental job opportunities: clinical positions, practice management, academic research, and industry roles across 30+ countries."
-        canonical="https://eventadent.lovable.app/jobs"
+        canonical="https://eventadent.com/jobs"
         keywords="dental jobs, dentist careers, dental hygienist jobs, dental practice manager, dental industry careers, orthodontist positions"
         jsonLd={[
-          collectionPageJsonLd({ name: 'Dental Job Board', description: 'Find dental careers worldwide', url: 'https://eventadent.lovable.app/jobs', itemCount: jobs.length }),
-          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.lovable.app' }, { name: 'Jobs', url: 'https://eventadent.lovable.app/jobs' }]),
+          collectionPageJsonLd({ name: 'Dental Job Board', description: 'Find dental careers worldwide', url: 'https://eventadent.com/jobs', itemCount: jobs.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Jobs', url: 'https://eventadent.com/jobs' }]),
           ...(featuredJobs.slice(0, 5).map(j => jobPostingJsonLd(j))),
         ]}
       />

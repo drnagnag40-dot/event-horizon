@@ -185,11 +185,11 @@ export default function Speakers() {
       <SEO
         title={t('speakers.pageTitle')}
         description={t('speakers.pageDescription')}
-        canonical="https://eventadent.lovable.app/speakers"
+        canonical="https://eventadent.com/speakers"
         keywords="dental speakers, keynote dentists, dental conference speakers, dental professionals, dental thought leaders"
         jsonLd={[
-          collectionPageJsonLd({ name: 'Dental Speakers Directory', description: t('speakers.pageDescription'), url: 'https://eventadent.lovable.app/speakers', itemCount: allSpeakers.length }),
-          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.lovable.app' }, { name: 'Speakers', url: 'https://eventadent.lovable.app/speakers' }]),
+          collectionPageJsonLd({ name: 'Dental Speakers Directory', description: t('speakers.pageDescription'), url: 'https://eventadent.com/speakers', itemCount: allSpeakers.length }),
+          breadcrumbJsonLd([{ name: 'Home', url: 'https://eventadent.com' }, { name: 'Speakers', url: 'https://eventadent.com/speakers' }]),
           ...allSpeakers.filter(s => s.isFeatured).slice(0, 5).map(s => speakerJsonLd(s)),
         ]}
       />
