@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-const SITE_URL = "https://eventadent.lovable.app";
+const SITE_URL = "https://eventadent.com";
 const LANGUAGES = ["en", "fr", "es", "ar"];
 const today = new Date().toISOString().split("T")[0];
 
